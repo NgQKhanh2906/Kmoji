@@ -56,7 +56,7 @@ Các ứng dụng bàn phím sticker hiện nay (như Kibori/Coolboard) gặp 3 
 - [`docs/product.md`](docs/product.md): Tầm nhìn, chân dung người dùng, USP, phạm vi MVP/Phase 2 và KPIs.
 - [`docs/architecture.md`](docs/architecture.md): Kiến trúc tổng thể 100% Kotlin, vòng đời `KmojiStickerImeService`, Data Flow, bảo mật và tối ưu HyperOS.
 - [`docs/folder-structure.md`](docs/folder-structure.md): Cây thư mục dự án Kotlin thuần, phân định trách nhiệm và cấu hình `KmojiFileProvider`.
-- [`docs/roadmap.md`](docs/roadmap.md): Lộ trình 5 Phase / 16 Task (`TASK-01..TASK-16`) kèm danh sách file và tiêu chí nghiệm thu.
+- [`docs/roadmap.md`](docs/roadmap.md): Lộ trình chi tiết 6 Phase / 24 Task (`TASK-01..TASK-24`) kèm chữ ký hàm, các bước thực hiện và kiểm thử từng bước.
 - [`docs/worklog.md`](docs/worklog.md): Bảng theo dõi trạng thái thực thi khớp 100% với `roadmap.md`.
 - [`docs/git-workflow.md`](docs/git-workflow.md): Quy trình phân nhánh (`main`, `develop`, `feature/*`), Conventional Commits và an toàn Git.
 - [`docs/github-setup.md`](docs/github-setup.md): Cấu hình `.env.example`, `.gitignore`, GitHub Actions build APK trên Cloud và Issue templates.

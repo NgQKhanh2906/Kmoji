@@ -67,7 +67,7 @@ Mọi commit tuân thủ cấu trúc:
 
 ---
 
-## 3. Quy trình Làm việc Cho Từng Task (`TASK-01` đến `TASK-16`)
+## 3. Quy trình Làm việc Cho Từng Task (`TASK-01` đến `TASK-24`)
 
 1. Đồng bộ nhánh `develop` mới nhất:
    ```powershell

@@ -140,24 +140,23 @@ jobs:
 
       - name: Set up Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        with:
+          gradle-version: "8.10.2"
 
       - name: Run Unit Tests
         env:
           CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: gradle testDebugUnitTest --stacktrace
 
       - name: Run Android Lint
         env:
           CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
-        run: ./gradlew lintDebug
+        run: gradle lintDebug
 
       - name: Build Debug APK
         env:
           CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
@@ -198,6 +197,8 @@ jobs:
 
       - name: Set up Gradle Cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
 
       - name: Decode Release Keystore
         run: echo "${{ secrets.KMOJI_KEYSTORE_BASE64 }}" | base64 -d > kmoji-release.jks
@@ -209,9 +210,7 @@ jobs:
           KMOJI_KEYSTORE_PASSWORD: ${{ secrets.KMOJI_KEYSTORE_PASSWORD }}
           KMOJI_KEY_ALIAS: ${{ secrets.KMOJI_KEY_ALIAS }}
           KMOJI_KEY_PASSWORD: ${{ secrets.KMOJI_KEY_PASSWORD }}
-        run: |
-          chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease
+        run: gradle testDebugUnitTest assembleRelease
 
       - name: Generate SHA256SUMS.txt
         run: |
