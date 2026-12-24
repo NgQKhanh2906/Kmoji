@@ -1,0 +1,43 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+app/build/
+build/
+.gradle/
+captures/
+output-metadata.json
+
+# Local configuration & secrets (NEVER commit)
+local.properties
+.env
+.env.local
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+.navigation/
+
+# Python helper outputs (catalog scripts)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Temporary downloads & test artifacts
+catalog-static/tmp/
+*.zip.part
+*.hprof
+*.log
+_gemini_summary.md
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
