@@ -21,6 +21,7 @@ Vào **Settings > Secrets and variables > Actions** để khai báo khi cần:
 | Tên Secret | Mô tả | Cách tạo / Lấy giá trị |
 | :--- | :--- | :--- |
 | `CATALOG_BASE_URL` | URL gốc HTTPS của Static Catalog (kết thúc bằng `/v1/`) | Ví dụ: `https://<username>.github.io/kmoji-catalog/v1/` |
+| `KMOJI_RELEASE_CERT_SHA256` | Mã SHA-256 của chứng chỉ ký Release dùng cho `AppIntegrityGuard` | Chạy `keytool -list -v -keystore kmoji-release.jks` lấy SHA256 (bỏ dấu `:`) |
 | `KMOJI_KEYSTORE_BASE64` | Nội dung file `kmoji-release.jks` mã hóa Base64 (chỉ cần ở Phase 5 khi phát hành Release) | `[Convert]::ToBase64String([IO.File]::ReadAllBytes("kmoji-release.jks"))` |
 | `KMOJI_KEYSTORE_PASSWORD` | Mật khẩu mở keystore | Mật khẩu đặt khi tạo bằng `keytool` |
 | `KMOJI_KEY_ALIAS` | Tên alias khóa ký APK | Ví dụ: `kmoji_release` |
@@ -315,6 +316,55 @@ jobs:
 
           print(f"OK: Validated {len(packs)} packs successfully.")
           EOF
+```
+
+### 4.4. `.github/workflows/security-check.yml` (Security Gate)
+
+Tự động quét rò rỉ bí mật (`gitleaks`) và phân tích tĩnh Kotlin (`detekt` / quy tắc bảo mật) mỗi khi push hoặc mở Pull Request vào `develop` và `main`:
+
+```yaml
+name: Kmoji Security Gate
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  static-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run Security & Hardening Tests
+        run: gradle testDebugUnitTest --tests "com.kmoji.keyboard.security.*" --stacktrace
 ```
 
 ---
