@@ -1,6 +1,6 @@
 # Cấu trúc Thư mục Dự án (Folder Structure) — Kmoji
 
-Dự án **Kmoji** (`com.kmoji.keyboard`) áp dụng kiến trúc **100% Kotlin + Jetpack Compose** trên một module `:app` duy nhất (không có mã nguồn C++/Rust, không Android NDK, không fork HeliBoard). Toàn bộ mã nguồn được tổ chức theo tầng (`ime/`, `data/`, `features/`, `ui/`, `navigation/`) để dễ đọc, dễ viết Unit Test trên JVM và biên dịch tự động trên GitHub Actions.
+Dự án **Kmoji** (`com.kmoji.keyboard`) áp dụng kiến trúc **100% Kotlin + Jetpack Compose** trên một module `:app` duy nhất (không C++/Rust, không Android NDK, không fork HeliBoard), tổ chức từ gốc lên theo 6 tầng: **Hạ tầng & Bảo mật -> Database -> Backend/Domain -> Frontend Wireframe & Demo -> Frontend Thực tế -> Hardening & Release**.
 
 ---
 
@@ -12,16 +12,20 @@ Kmoji/
 |-- LICENSE                                    # Giấy phép MIT (cho mã nguồn Kmoji tự viết mới)
 |-- THIRD_PARTY_NOTICES.md                     # Ghi công giấy phép sticker mở (MIT, Apache 2.0, CC-BY-SA, CC0)
 |-- .gitignore                                 # Bỏ qua build/, local.properties, .env, keystore, file tạm
-|-- .env.example                               # Mẫu biến môi trường (CATALOG_BASE_URL, signing config keys)
-|-- build.gradle.kts                           # Cấu hình Gradle gốc (AGP, Kotlin, KSP, Serialization)
+|-- .env.example                               # Mẫu biến môi trường (CATALOG_BASE_URL, signing config, cert SHA-256)
+|-- build.gradle.kts                           # Cấu hình Gradle gốc (AGP, Kotlin, KSP, Serialization, Detekt)
 |-- settings.gradle.kts                        # Khai báo module dự án (:app)
 |-- gradle.properties                          # Cờ tối ưu Gradle, Compose, nonTransitiveRClass
+|-- config/
+|   `-- detekt/
+|       `-- detekt.yml                         # Bộ rule phân tích tĩnh & bảo mật Kotlin cho CI
 |-- gradle/
 |   `-- libs.versions.toml                     # Quản lý tập trung phiên bản toàn bộ thư viện (Version Catalog)
 |
 |-- .github/
 |   |-- workflows/
 |   |   |-- android-ci.yml                     # CI chạy Unit Test, Lint, assembleDebug và xuất Artifact APK
+|   |   |-- security-check.yml                 # Security Gate: Secret scan (gitleaks), Detekt & Lint Security
 |   |   |-- android-release.yml                # Workflow ký & phát hành APK Release khi đẩy tag v*
 |   |   `-- catalog-validate.yml               # Kiểm tra schema catalog.json, SHA-256 và kích thước WebP
 |   `-- ISSUE_TEMPLATE/
@@ -60,12 +64,20 @@ Kmoji/
 |       `-- test_build_catalog.py              # Unit test cho script build_catalog.py
 |
 `-- app/
-    |-- build.gradle.kts                       # Dependencies Kotlin thuần (Compose, Room, Coil, ML Kit, WorkManager, OkHttp)
-    |-- proguard-rules.pro                     # Quy tắc giữ class cho Room, Serialization, ML Kit & gỡ Log Release
+    |-- build.gradle.kts                       # Dependencies Kotlin thuần, R8 Full Mode, ABI Split & Signing config
+    |-- proguard-rules.pro                     # Obfuscation, giữ class Room/Serialization/ML Kit & xóa Log Release
     |-- schemas/                               # JSON schema Room DB tự sinh khi biên dịch KSP
     `-- src/
+        |-- debug/                             # Chỉ biên dịch ở bản Debug (tự động loại khỏi APK Release)
+        |   |-- AndroidManifest.xml            # Khai báo UiDemoActivity (exported="false") cho bản Demo UI/UX
+        |   `-- java/com/kmoji/keyboard/ui/demo/
+        |       |-- UiDemoActivity.kt          # Demo Hub mở các màn hình Wireframe trên điện thoại thật
+        |       |-- DemoFixtures.kt            # Dữ liệu mẫu tĩnh phục vụ bản Wireframe/Demo
+        |       |-- WireframeCompanionScreens.kt # Wireframe cho Catalog, PackDetail, MyPacks, Onboarding, Settings
+        |       `-- WireframeStudioAndImeScreens.kt # Wireframe cho Studio 5 bước & KmojiStickerImeService
+        |
         |-- main/
-        |   |-- AndroidManifest.xml            # Khai báo KmojiStickerImeService, Activities, FileProvider, <queries>
+        |   |-- AndroidManifest.xml            # allowBackup="false", exported="false", FileProvider, <queries>
         |   |-- assets/
         |   |   |-- kaomoji.json               # 45 mẫu Kaomoji & ký tự trang trí chia 5 nhóm
         |   |   |-- quick_phrases.json         # 8 mẫu trả lời nhanh mặc định
@@ -81,58 +93,39 @@ Kmoji/
         |   |           `-- 01_ok_la.webp ... 14_chot_don.webp
         |   |
         |   |-- res/
-        |   |   |-- drawable/                  # Vector Drawable icons (Material Symbols) & minh họa Onboarding
+        |   |   |-- drawable/                  # Vector Drawable icons & minh họa Onboarding
         |   |   |-- font/                      # 4 font OFL cho Sticker Maker Studio
         |   |   |-- mipmap-*/                  # App launcher icon Kmoji
         |   |   |-- values/
-        |   |   |   |-- strings.xml            # Chuỗi Tiếng Việt mặc định
+        |   |   |   |-- strings.xml
         |   |   |   `-- themes.xml
         |   |   |-- values-en/
-        |   |   |   `-- strings.xml            # Chuỗi Tiếng Anh dự phòng
+        |   |   |   `-- strings.xml
         |   |   `-- xml/
         |   |       |-- method.xml             # Khai báo InputMethod cho KmojiStickerImeService
         |   |       |-- file_paths.xml         # Đúng 5 thư mục chia sẻ an toàn cho KmojiFileProvider
-        |   |       `-- network_security_config.xml # Chặn cleartext HTTP, chỉ cho phép HTTPS
+        |   |       |-- network_security_config.xml # Chặn cleartext HTTP, chỉ cho phép HTTPS
+        |   |       |-- backup_rules.xml       # Chặn backup DB & DataStore (Android < 12)
+        |   |       `-- data_extraction_rules.xml # Chặn trích xuất DB & DataStore (Android 12+)
         |   |
         |   `-- java/com/kmoji/keyboard/       # 100% mã nguồn Kotlin của dự án Kmoji
-        |       |-- KmojiApplication.kt        # Khởi tạo AppContainer (DI thủ công), Seed DB, Coil ImageLoader
+        |       |-- KmojiApplication.kt        # Khởi tạo AppContainer, AppIntegrityGuard, Seed DB, Coil ImageLoader
         |       |-- di/
         |       |   `-- AppContainer.kt        # Quản lý singleton Repository, Database, OkHttp, DeliveryManager
         |       |-- MainActivity.kt            # Host điều hướng Compose cho Companion App
         |       |
-        |       |-- ime/
-        |       |   |-- KmojiStickerImeService.kt      # InputMethodService phụ cho Sticker/Kaomoji/Clipboard
-        |       |   |-- host/
-        |       |   |   `-- ImeComposeLifecycleOwner.kt # Gắn Lifecycle/ViewModel/SavedState cho ComposeView trong IME
-        |       |   |-- drawer/
-        |       |   |   |-- StickerDrawerViewModel.kt   # State tìm kiếm FTS4, gửi sticker, banner 5s
-        |       |   |   |-- StickerDrawerScreen.kt      # Header tìm kiếm + nút Quay lại Gboard + Lưới 4 cột + Pack Bar
-        |       |   |   |-- EmojiKaomojiPanel.kt        # Ngăn chọn Emoji, Kaomoji & ký tự trang trí
-        |       |   |   |-- ClipboardPanel.kt           # Hiển thị lịch sử Clipboard (lọc nhạy cảm) & Ghim
-        |       |   |   `-- QuickPhrasePanel.kt         # Chọn nhanh mẫu câu trả lời
-        |       |   |-- delivery/
-        |       |   |   |-- StickerDeliveryResult.kt    # Sealed interface kết quả gửi 4 tầng
-        |       |   |   |-- StickerDeliveryManager.kt   # Điều phối Pipeline gửi sticker 4 tầng (từ IME & App)
-        |       |   |   |-- MimeNegotiator.kt           # Đọc EditorInfo.contentMimeTypes & rule theo app đích
-        |       |   |   |-- GifTranscoder.kt            # Chuyển Static WebP -> GIF + LRU cache 50MB
-        |       |   |   |-- PngTranscoder.kt            # Chuyển Static WebP -> PNG tạm cho Tầng 3/4 (Zalo/WhatsApp)
-        |       |   |   |-- ClipboardFallbackHandler.kt # Nạp FileProvider URI vào ClipboardManager
-        |       |   |   |-- ShareIntentFallbackHandler.kt # Phát ACTION_SEND sang Zalo/WhatsApp
-        |       |   |   `-- FallbackBannerView.kt       # Banner dán 1 chạm / nút Gửi nhanh (5 giây)
-        |       |   |-- clipboard/
-        |       |   |   `-- ClipboardMonitor.kt         # Lắng nghe thay đổi Clipboard (kiểm tra EXTRA_IS_SENSITIVE)
-        |       |   `-- redmi/
-        |       |       |-- XiaomiDeviceDetector.kt     # Nhận diện Xiaomi/Redmi/POCO & HyperOS/MIUI
-        |       |       |-- HyperOsInsetsHelper.kt      # Bù động WindowInsetsCompat.Type.navigationBars()
-        |       |       `-- GestureExclusionHelper.kt   # Đăng ký setSystemGestureExclusionRects cho cạnh ngăn sticker
+        |       |-- security/                  # Hạ tầng bảo mật & chống phá hoại (Phase 1)
+        |       |   |-- AppIntegrityGuard.kt   # Kiểm tra chữ ký APK Release & phát hiện debugger/tamper
+        |       |   |-- InputSanitizer.kt      # Làm sạch FTS query, pack_id regex, HTTPS URL, clipboard text
+        |       |   `-- ImageMagicBytesValidator.kt # Kiểm tra header bytes JPEG/PNG/WEBP & chống Image Bomb
         |       |
-        |       |-- data/
+        |       |-- data/                      # Tầng Database & Lưu trữ Cục bộ + Remote (Phase 2 & 3)
         |       |   |-- local/
-        |       |   |   |-- KmojiDatabase.kt       # Cấu hình Room DB WAL + FTS4 (`stickers_fts`)
+        |       |   |   |-- KmojiDatabase.kt       # Room DB WAL + FTS4 (`stickers_fts`)
         |       |   |   |-- entity/
         |       |   |   |   |-- StickerPackEntity.kt
         |       |   |   |   |-- StickerEntity.kt
-        |       |   |   |   |-- StickerFtsEntity.kt     # Bảng ảo FTS4 `stickers_fts`
+        |       |   |   |   |-- StickerFtsEntity.kt
         |       |   |   |   |-- RecentStickerEntity.kt
         |       |   |   |   |-- ClipboardItemEntity.kt
         |       |   |   |   |-- QuickPhraseEntity.kt
@@ -144,72 +137,107 @@ Kmoji/
         |       |   |   |   |-- ClipboardDao.kt
         |       |   |   |   |-- KaomojiRecentDao.kt
         |       |   |   |   `-- QuickPhraseDao.kt
-        |       |   |   |-- StickerFileStore.kt    # Quản lý đọc/ghi/xóa WebP nội bộ & kiểm tra dung lượng >= 50MB
-        |       |   |   |-- GifCacheStore.kt       # Quản lý LRU cache GIF (giới hạn 50MB)
-        |       |   |   |-- PngCacheStore.kt       # Quản lý cache PNG tạm (giới hạn 30MB)
-        |       |   |   |-- BundledPackSeeder.kt   # Giải nén 2 bộ nhúng sẵn vào DB ở lần chạy đầu
-        |       |   |   |-- KmojiPreferences.kt    # DataStore lưu cài đặt & cờ onboarding
+        |       |   |   |-- StickerFileStore.kt    # Đọc/ghi/xóa WebP, check >= 50MB, chống path traversal
+        |       |   |   |-- GifCacheStore.kt       # LRU cache GIF (giới hạn 50MB)
+        |       |   |   |-- PngCacheStore.kt       # LRU cache PNG tạm (giới hạn 30MB)
+        |       |   |   |-- BundledPackSeeder.kt   # Giải nén 2 bộ nhúng sẵn vào DB (idempotent)
+        |       |   |   |-- KmojiPreferences.kt    # DataStore lưu cài đặt có clamp biên
         |       |   |   `-- KmojiFileProvider.kt   # FileProvider xuất content:// URI an toàn
         |       |   |-- remote/
-        |       |   |   |-- CatalogApiService.kt   # Tải catalog.json và zip qua OkHttp (ETag, HTTPS-only)
+        |       |   |   |-- CatalogApiService.kt   # OkHttp (ETag, HTTPS-only, response size cap, URL resolver)
         |       |   |   `-- dto/
         |       |   |       |-- CatalogDto.kt
         |       |   |       `-- PackManifestDto.kt
         |       |   `-- repository/
-        |       |       |-- VietnameseTagNormalizer.kt # Chuẩn hóa từ khóa Việt có/không dấu & làm sạch truy vấn FTS4
-        |       |       |-- StickerRepository.kt   # Nguồn dữ liệu duy nhất cho cả IME và App (kèm CRUD bộ cá nhân)
+        |       |       |-- VietnameseTagNormalizer.kt # Chuẩn hóa từ khóa Việt có/không dấu
+        |       |       |-- StickerRepository.kt   # Nguồn dữ liệu duy nhất cho IME và App (CRUD nguyên tử)
         |       |       |-- CatalogRepository.kt   # Đồng bộ catalog tĩnh + cache JSON ngoại tuyến
         |       |       `-- UtilityRepository.kt   # Quản lý Clipboard, Kaomoji, Quick Phrases
         |       |
-        |       |-- features/
+        |       |-- ime/                       # Tầng Delivery & Bàn phím Sticker Phụ (Phase 3 & 5)
+        |       |   |-- KmojiStickerImeService.kt      # InputMethodService phụ cho Sticker/Kaomoji/Clipboard
+        |       |   |-- host/
+        |       |   |   `-- ImeComposeLifecycleOwner.kt # Lifecycle/ViewModel/SavedState cho ComposeView trong IME
+        |       |   |-- drawer/
+        |       |   |   |-- StickerDrawerViewModel.kt   # State tìm kiếm FTS4, gửi sticker, banner 5s
+        |       |   |   |-- StickerDrawerScreen.kt      # Tìm kiếm + nút Quay lại Gboard + Lưới 4 cột + Pack Bar
+        |       |   |   |-- EmojiKaomojiPanel.kt
+        |       |   |   |-- ClipboardPanel.kt
+        |       |   |   `-- QuickPhrasePanel.kt
+        |       |   |-- delivery/
+        |       |   |   |-- StickerDeliveryResult.kt
+        |       |   |   |-- StickerDeliveryManager.kt   # Điều phối Pipeline 4 tầng (IME & App)
+        |       |   |   |-- MimeNegotiator.kt
+        |       |   |   |-- GifTranscoder.kt            # WebP -> GIF (timeout 3s + LRU 50MB)
+        |       |   |   |-- PngTranscoder.kt            # WebP -> PNG (LRU 30MB)
+        |       |   |   |-- ClipboardFallbackHandler.kt
+        |       |   |   |-- ShareIntentFallbackHandler.kt
+        |       |   |   `-- FallbackBannerView.kt
+        |       |   |-- clipboard/
+        |       |   |   `-- ClipboardMonitor.kt         # Lắng nghe Clipboard (lọc EXTRA_IS_SENSITIVE)
+        |       |   `-- redmi/
+        |       |       |-- XiaomiDeviceDetector.kt
+        |       |       |-- HyperOsInsetsHelper.kt
+        |       |       `-- GestureExclusionHelper.kt
+        |       |
+        |       |-- features/                  # Tầng Nghiệp vụ & Màn hình Companion App (Phase 3, 4, 5, 6)
         |       |   |-- catalog/
-        |       |   |   |-- CatalogScreen.kt       # Duyệt danh mục, tìm kiếm & xem trạng thái tải
-        |       |   |   |-- PackDetailScreen.kt    # Xem trước lưới sticker trước khi tải
+        |       |   |   |-- CatalogScreen.kt
+        |       |   |   |-- PackDetailScreen.kt
         |       |   |   |-- CatalogViewModel.kt
-        |       |   |   `-- PackDownloadWorker.kt  # WorkManager tải nền, verify SHA-256, chống Zip Slip
+        |       |   |   `-- PackDownloadWorker.kt  # Resume Range, SHA-256, Zip Slip & Zip Bomb Guard
         |       |   |-- studio/
-        |       |   |   |-- StickerStudioActivity.kt    # Activity mở từ App hoặc nút "+" trên bàn phím
-        |       |   |   |-- StickerStudioScreen.kt      # Giao diện Canvas + Cọ + Viền + Chữ + Sheet Lưu
+        |       |   |   |-- StickerStudioActivity.kt
+        |       |   |   |-- StickerStudioScreen.kt
         |       |   |   |-- StickerStudioViewModel.kt
-        |       |   |   |-- ImageImportHelper.kt        # Decode an toàn, xoay EXIF, scale cạnh dài <= 1024px
-        |       |   |   |-- SubjectSegmenterHelper.kt   # Wrapper Google ML Kit Subject Segmentation offline
-        |       |   |   |-- MaskBrushEngine.kt          # Cọ tẩy/khôi phục + lịch sử Undo/Redo 15 bước
-        |       |   |   |-- StickerOutlineRenderer.kt   # Tạo viền trắng/màu bằng alpha dilation/threshold
-        |       |   |   |-- TextOverlayState.kt         # Trạng thái kéo/xoay/phóng to tối đa 3 lớp chữ
-        |       |   |   `-- WebpStickerExporter.kt      # Render & xuất Static WebP 512x512 lossless/<=150KB
+        |       |   |   |-- ImageImportHelper.kt        # Decode + EXIF + scale <= 1024px + MagicBytes check
+        |       |   |   |-- SubjectSegmenterHelper.kt   # ML Kit Subject Segmentation offline + manual fallback
+        |       |   |   |-- MaskBrushEngine.kt          # Cọ tẩy/khôi phục + Undo/Redo 15 bước
+        |       |   |   |-- StickerOutlineRenderer.kt   # Viền 8 màu (0-24px)
+        |       |   |   |-- TextOverlayState.kt         # Tối đa 3 lớp chữ Tiếng Việt
+        |       |   |   `-- WebpStickerExporter.kt      # Xuất Static WebP 512x512 <= 150 KB
         |       |   |-- packs/
-        |       |   |   |-- MyPacksScreen.kt       # Quản lý bộ đã tải/cá nhân, kéo thả thứ tự tab, gửi trực tiếp
-        |       |   |   |-- PackEditorScreen.kt    # Tạo/đổi tên bộ, sửa tags, chuyển/xóa sticker
+        |       |   |   |-- MyPacksScreen.kt
+        |       |   |   |-- PackEditorScreen.kt
         |       |   |   `-- MyPacksViewModel.kt
         |       |   |-- onboarding/
-        |       |   |   |-- OnboardingScreen.kt    # Bật bàn phím Sticker phụ, hướng dẫn chuyển với Gboard
-        |       |   |   `-- RedmiOptimizationChecklist.kt # Hướng dẫn Autostart, Pin & lề ngang HyperOS
+        |       |   |   |-- OnboardingScreen.kt
+        |       |   |   `-- RedmiOptimizationChecklist.kt
         |       |   `-- settings/
-        |       |       |-- SettingsViewModel.kt   # Quản lý cài đặt DataStore & dọn cache GIF/PNG
-        |       |       |-- SettingsScreen.kt      # Giao diện, chiều cao ngăn sticker, lề, xóa cache, giấy phép
+        |       |       |-- SettingsViewModel.kt
+        |       |       |-- SettingsScreen.kt
         |       |       `-- QuickPhraseEditorScreen.kt
         |       |
         |       |-- navigation/
-        |       |   `-- KmojiNavHost.kt            # Biểu đồ điều hướng giữa các tab Companion App
+        |       |   `-- KmojiNavHost.kt
         |       `-- ui/
         |           |-- theme/
-        |           |   |-- Color.kt               # Token màu Light/Dark & 8 màu viền sticker
-        |           |   |-- Type.kt                # Cấu hình Typography & 4 font Studio
-        |           |   `-- Theme.kt               # KmojiTheme Material 3
+        |           |   |-- Color.kt
+        |           |   |-- Type.kt
+        |           |   `-- Theme.kt
         |           `-- components/
         |               |-- CatalogPackCard.kt
-        |               |-- StickerAsyncImage.kt   # Wrapper Coil tối ưu hiển thị WebP trên 120Hz
-        |               `-- StateViews.kt          # Loading shimmer, Empty, Error, Offline view dùng chung
+        |               |-- StickerAsyncImage.kt
+        |               `-- StateViews.kt
         |
-        `-- test/java/com/kmoji/keyboard/          # Unit Tests + Robolectric chạy nhanh trên JVM & GitHub Actions
+        `-- test/java/com/kmoji/keyboard/          # Unit Tests + Robolectric + Security Tests (JVM & CI)
             |-- AppConfigTest.kt
+            |-- security/
+            |   |-- ManifestSecurityTest.kt
+            |   |-- AppIntegrityGuardTest.kt
+            |   |-- InputSanitizerTest.kt
+            |   |-- ImageMagicBytesValidatorTest.kt
+            |   `-- SecurityHardeningTest.kt
             |-- data/
             |   |-- KmojiPreferencesTest.kt
+            |   |-- EntitiesCompilationTest.kt
             |   |-- KmojiDatabaseTest.kt
-            |   |-- FileStorageTest.kt
+            |   |-- StickerFileStoreTest.kt
+            |   |-- MediaCacheStoreTest.kt
             |   |-- BundledPackSeederTest.kt
             |   |-- VietnameseTagNormalizerTest.kt
-            |   |-- StickerRepositoryTest.kt
+            |   |-- StickerRepositoryReadTest.kt
+            |   |-- StickerRepositoryCrudTest.kt
             |   |-- UtilityRepositoryTest.kt
             |   `-- CatalogApiServiceTest.kt
             |-- delivery/
@@ -217,7 +245,10 @@ Kmoji/
             |   |-- TranscoderTest.kt
             |   `-- StickerDeliveryManagerTest.kt
             |-- ui/
-            |   `-- ThemeAndNavTest.kt
+            |   |-- ThemeAndComponentsTest.kt
+            |   |-- WireframeCompanionTest.kt
+            |   |-- WireframeStudioImeTest.kt
+            |   `-- UiDemoNavigationTest.kt
             |-- catalog/
             |   |-- PackDownloadWorkerTest.kt
             |   `-- CatalogViewModelTest.kt
@@ -227,7 +258,8 @@ Kmoji/
             |   |-- ImageImportHelperTest.kt
             |   |-- MaskBrushEngineTest.kt
             |   |-- StickerOutlineRendererTest.kt
-            |   `-- WebpStickerExporterTest.kt
+            |   |-- WebpStickerExporterTest.kt
+            |   `-- StickerStudioViewModelTest.kt
             |-- ime/
             |   |-- ImeComposeLifecycleOwnerTest.kt
             |   |-- StickerDrawerViewModelTest.kt

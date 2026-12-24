@@ -56,10 +56,10 @@ Các ứng dụng bàn phím sticker hiện nay (như Kibori/Coolboard) gặp 3 
 - [`docs/product.md`](docs/product.md): Tầm nhìn, chân dung người dùng, USP, phạm vi MVP/Phase 2 và KPIs.
 - [`docs/architecture.md`](docs/architecture.md): Kiến trúc tổng thể 100% Kotlin, vòng đời `KmojiStickerImeService`, Data Flow, bảo mật và tối ưu HyperOS.
 - [`docs/folder-structure.md`](docs/folder-structure.md): Cây thư mục dự án Kotlin thuần, phân định trách nhiệm và cấu hình `KmojiFileProvider`.
-- [`docs/roadmap.md`](docs/roadmap.md): Lộ trình chi tiết 6 Phase / 24 Task (`TASK-01..TASK-24`) kèm chữ ký hàm, các bước thực hiện và kiểm thử từng bước.
+- [`docs/roadmap.md`](docs/roadmap.md): Lộ trình chi tiết 6 Phase / 36 Task (`TASK-01..TASK-36`) xây dựng từ gốc lên (Hạ tầng & Bảo mật -> Database -> Backend -> Wireframe/Demo -> Frontend -> Hardening & Release) kèm kiểm thử từng bước.
 - [`docs/worklog.md`](docs/worklog.md): Bảng theo dõi trạng thái thực thi khớp 100% với `roadmap.md`.
-- [`docs/git-workflow.md`](docs/git-workflow.md): Quy trình phân nhánh (`main`, `develop`, `feature/*`), Conventional Commits và an toàn Git.
-- [`docs/github-setup.md`](docs/github-setup.md): Cấu hình `.env.example`, `.gitignore`, GitHub Actions build APK trên Cloud và Issue templates.
+- [`docs/git-workflow.md`](docs/git-workflow.md): Quy trình phân nhánh, Layer Gates, Task Gate 9 bước, Conventional Commits và an toàn bảo mật Git.
+- [`docs/github-setup.md`](docs/github-setup.md): Cấu hình `.env.example`, `.gitignore`, GitHub Actions build APK + Security Gate trên Cloud và Issue templates.
 
 *Lưu ý đồng bộ:* Các tài liệu đặc tả chi tiết cấp thấp ([`docs/spec.md`](docs/spec.md), [`docs/design-system.md`](docs/design-system.md), [`docs/assets.md`](docs/assets.md), [`docs/database.md`](docs/database.md), [`docs/api.md`](docs/api.md), [`docs/deploy.md`](docs/deploy.md)) đang giữ từ bản thiết kế trước (có phần mô tả fork HeliBoard/Telex) và sẽ được đồng bộ chi tiết ở lượt cập nhật tiếp theo.
 

@@ -205,12 +205,17 @@ sequenceDiagram
 
 | Bề mặt rủi ro | Giải pháp kỹ thuật bắt buộc |
 | :--- | :--- |
+| **Bảo vệ chống đóng gói lại / Tamper APK** | `AppIntegrityGuard` kiểm tra chữ ký chứng chỉ Release (`GET_SIGNING_CERTIFICATES`) và phát hiện cờ `FLAG_DEBUGGABLE` / debugger ở bản Release. Bật R8 Full Mode làm rối mã nguồn và xóa `Log.v`/`Log.d`/`Log.i`. |
+| **Chặn trích xuất dữ liệu qua Backup** | Đặt `android:allowBackup="false"` kèm `backup_rules.xml` & `data_extraction_rules.xml` để chặn sao lưu/trích xuất `kmoji_database.db` và `DataStore` qua `adb backup` hay cloud backup. |
+| **Khóa Exported Components** | Mọi component nội bộ (`StickerStudioActivity`, `UiDemoActivity`, `KmojiFileProvider`) đặt `android:exported="false"`, không cho app ngoài gọi chui Intent nội bộ. |
+| **Chống Image Bomb / Giả mạo MIME** | `ImageMagicBytesValidator` đọc header bytes thực tế (JPEG/PNG/WEBP), từ chối file giả mạo đuôi và chặn ảnh `> 4096px` hoặc `> 15 MB` trước khi decode bitmap. |
+| **Chống SQL/FTS4 Injection** | 100% truy vấn dùng Room parameterized queries; `InputSanitizer` lọc ký tự đặc biệt trước khi đưa vào `MATCH` của `stickers_fts`. |
 | **Quyền riêng tư (Offline-First)** | Không gửi nội dung clipboard, tag cá nhân hay ảnh Studio lên server. Loại bỏ `Log.d`/`Log.v` ở bản Release bằng R8 `assumenosideeffects`. |
 | **Ô nhập nhạy cảm** | Khi `EditorInfo.inputType` là `password`, `email`, `uri` hoặc `number`: tạm dừng ghi `ClipboardMonitor` và ẩn gợi ý không cần thiết. |
 | **Clipboard nhạy cảm (Android 13+)** | `ClipboardMonitor` kiểm tra `clipDescription.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE)`; nếu `true` thì bỏ qua tuyệt đối. |
 | **Rò rỉ file qua `KmojiFileProvider`** | Authority `com.kmoji.keyboard.fileprovider` (`exported="false"`, `grantUriPermissions="true"`). Tệp `res/xml/file_paths.xml` chỉ mở đúng **5 thư mục con**: `files/packs/`, `files/custom_packs/`, `cache/gif_cache/`, `cache/png_cache/`, `cache/camera_temp/`. |
 | **Android 11+ Package Visibility** | Khai báo `<queries>` tường minh trong `AndroidManifest.xml` cho các app chat (`org.telegram.messenger`, `com.facebook.orca`, `com.facebook.mlite`, `com.zing.zalo`, `com.whatsapp`, `com.instagram.android`, `com.ss.android.ugc.trill`) và Intent `ACTION_IMAGE_CAPTURE` / `miui.intent.action.OP_AUTO_START`. |
-| **Tấn công Zip Slip & Toàn vẹn Pack** | `PackDownloadWorker` kiểm tra `destFile.canonicalPath.startsWith(packTargetDir.canonicalPath + File.separator)` cho mọi `ZipEntry`, đối chiếu `SHA-256` trước khi giải nén và ghi Room DB trong `@Transaction`. |
+| **Tấn công Zip Slip, Zip Bomb & Toàn vẹn Pack** | `PackDownloadWorker` kiểm tra `destFile.canonicalPath.startsWith(packTargetDir.canonicalPath + File.separator)` cho mọi `ZipEntry`, giới hạn tổng dung lượng giải nén (`<= 30 MB`, `<= 100` entries) chống **Zip Bomb**, đối chiếu `SHA-256` trước khi ghi Room DB trong `@Transaction`. |
 | **Cấu hình mạng an toàn** | Dùng `network_security_config.xml` chặn cleartext HTTP (`cleartextTrafficPermitted="false"`), chỉ cho phép HTTPS với Static Catalog. |
 | **Ghép URL Static Catalog an toàn** | `CATALOG_BASE_URL` kết thúc bằng `/v1/` và mọi đường dẫn tương đối trong `catalog.json`/`pack.json` **không có dấu `/` đầu** (hoặc dùng helper `resolveCatalogUrl(baseUrl, relativePath)` chuẩn hóa) để tránh mất `/v1`. |
 
