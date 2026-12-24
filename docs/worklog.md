@@ -1,50 +1,63 @@
-# Nhật ký Tiến độ Thực thi (Worklog) — Kmoji
+# Nhật ký Thực thi Dự án (Worklog) — Kmoji
 
-Tài liệu này theo dõi trạng thái thực thi của toàn bộ **24 Task (`TASK-01` đến `TASK-24`)** khớp chính xác 100% với [`docs/roadmap.md`](roadmap.md).
+Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** (`com.kmoji.keyboard`), đồng bộ 100% mã Task (`TASK-01` đến `TASK-36`) với [`docs/roadmap.md`](roadmap.md).
+
+---
 
 ## Quy ước Trạng thái
-- `TODO`: Chưa bắt đầu thực hiện.
-- `IN_PROGRESS`: Đang triển khai trên nhánh `feature/*` hoặc `fix/*`.
-- `DONE`: Đã hoàn tất code, chạy pass kiểm thử và merge vào `develop`.
+- `TODO`: Chưa bắt đầu.
+- `IN_PROGRESS`: Đang thực hiện trên nhánh theo quy trình trong [`docs/git-workflow.md`](git-workflow.md).
+- `DONE`: Đã hoàn thành tất cả các Step trong `docs/roadmap.md`, pass toàn bộ CI (`android-ci.yml`, `security-check.yml`) và kiểm chứng đầu ra tương ứng.
+- `BLOCKED`: Đang gặp vướng mắc cần xử lý.
 
 ---
 
-## Bảng Theo dõi Tiến độ 24 Task
+## Bảng Theo dõi Tiến độ 36 Task
 
-| Mã Task | Tên Task | Trạng thái | Ngày cập nhật | Ghi chú kỹ thuật / Lỗi phát sinh |
-| :--- | :--- | :--- | :--- | :--- |
-| `TASK-01` | Khởi tạo kho fork HeliBoard và xác minh build gốc | `TODO` | 2026-12-21 | Chờ khởi tạo mã nguồn tại `d:\Khanh\Duan\Kmoji\` |
-| `TASK-02` | Thiết lập `KmojiDatabase` (Room WAL + FTS4) và `KmojiPreferences` | `TODO` | 2026-12-21 | Thiết kế chi tiết đã khóa tại `docs/database.md` |
-| `TASK-03` | Chuẩn bị tài nguyên tĩnh và `BundledPackSeeder` | `TODO` | 2026-12-21 | Dùng 2 bộ mở hợp pháp (30 WebP) từ `docs/assets.md` |
-| `TASK-04` | Thiết lập `KmojiFileProvider`, `StickerFileStore` và `KmojiApplication` | `TODO` | 2026-12-21 | Authority `com.kmoji.keyboard.fileprovider` |
-| `TASK-05` | Triển khai `TonePlacementRules` và `EnglishWordFilter` | `TODO` | 2026-12-21 | Hỗ trợ kiểu dấu mới (mặc định) và kiểu cũ |
-| `TASK-06` | Triển khai `TelexProcessor` và bộ Unit Test đầy đủ | `TODO` | 2026-12-21 | Mục tiêu tối thiểu 50 test case, độ trễ `< 1ms/phím` |
-| `TASK-07` | Triển khai `VniProcessor`, `VietnameseEngine` và Hook #2 (`InputLogic.java`) | `TODO` | 2026-12-21 | Tự tắt trên ô mật khẩu, email, URI, số |
-| `TASK-08` | Triển khai lớp tương thích Redmi HyperOS (Hook #1 & Hook #4) | `TODO` | 2026-12-21 | Kiểm tra trực tiếp 3 nút & cử chỉ trên Redmi Note 13 Pro 5G |
-| `TASK-09` | Triển khai `ImeComposeLifecycleOwner`, `KmojiToolbarView` và `StickerSuggestionBar` | `TODO` | 2026-12-21 | Toolbar cố định `44dp`, debounce FTS4 `80ms` |
-| `TASK-10` | Triển khai `StickerRepository` và `VietnameseTagNormalizer` | `TODO` | 2026-12-21 | Tìm kiếm có dấu/không dấu `< 5ms` |
-| `TASK-11` | Triển khai Ngăn Sticker trên bàn phím (Hook #3 `KeyboardSwitcher.java`) | `TODO` | 2026-12-21 | Lưới 4 cột, Coil decode `160x160`, mở `< 150ms` |
-| `TASK-12` | Triển khai Pipeline Gửi Sticker 4 Tầng (`StickerDeliveryManager`) | `TODO` | 2026-12-21 | `commitContent` -> GIF LRU `50MB` -> Clipboard -> `ACTION_SEND` |
-| `TASK-13` | Triển khai Ngăn Emoji, Kaomoji, Clipboard Manager & Quick Phrases | `TODO` | 2026-12-21 | Bắt buộc bỏ qua `EXTRA_IS_SENSITIVE` trên API 33+ |
-| `TASK-14` | Thiết lập `MainActivity`, `KmojiNavHost`, `KmojiTheme` và UI dùng chung | `TODO` | 2026-12-21 | Áp dụng token Light/Dark AMOLED tại `docs/design-system.md` |
-| `TASK-15` | Xây dựng `catalog-static/` (5 bộ mẫu mở) và `build_catalog.py` | `TODO` | 2026-12-21 | Host miễn phí GitHub Pages hoặc Cloudflare R2 |
-| `TASK-16` | Triển khai `CatalogApiService`, `CatalogRepository`, `CatalogScreen` & `PackDetailScreen` | `TODO` | 2026-12-21 | Hỗ trợ `ETag` (`304`) và cache ngoại tuyến `catalog_cache` |
-| `TASK-17` | Triển khai `PackDownloadWorker` (Resume, SHA-256 & Chống Zip Slip) | `TODO` | 2026-12-21 | Kiểm tra ngưỡng trống `>= 50 MB` trước khi giải nén |
-| `TASK-18` | Triển khai `MyPacksScreen` và `PackEditorScreen` | `TODO` | 2026-12-21 | Kéo thả thứ tự tab, đồng bộ `< 1s` lên IME |
-| `TASK-19` | Triển khai `StickerStudioActivity` và `SubjectSegmenterHelper` (ML Kit) | `TODO` | 2026-12-21 | Scale cạnh dài `<= 1024px`, tách nền offline `~200 KB` APK |
-| `TASK-20` | Triển khai `MaskBrushEngine` (Cọ Tẩy/Khôi phục + Kính lúp + Undo/Redo) | `TODO` | 2026-12-21 | Tối đa 15 bước Undo/Redo, zoom/pan 2 ngón |
-| `TASK-21` | Triển khai Crop, `StickerOutlineRenderer` và `TextOverlayState` | `TODO` | 2026-12-21 | Viền `0-24px` (8 màu), 4 font OFL, tối đa 3 lớp chữ |
-| `TASK-22` | Triển khai `WebpStickerExporter` và Đồng bộ Tức thời sang Bàn phím | `TODO` | 2026-12-21 | Xuất Static WebP `512x512` `< 150 KB`, quay lại app chat |
-| `TASK-23` | Triển khai `OnboardingScreen`, `RedmiOptimizationChecklist` & `SettingsScreen` | `TODO` | 2026-12-21 | Autostart, Battery Saver No restrictions, GPL-3.0 notices |
-| `TASK-24` | Kiểm thử Tổng thể trên Redmi Note 13 Pro 5G, CI & Build Release `v1.0.0` | `TODO` | 2026-12-21 | Xác minh KPI `meminfo`/`gfxinfo`, CI xanh, APK `< 25 MB` |
+| Mã Task | Giai đoạn | Tên Task | Nhánh Git | Trạng thái | Ghi chú & Kết quả Kiểm thử |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TASK-01` | Phase 1 | Khởi tạo Gradle Project Kotlin/Compose & Workflow `android-ci.yml` | `feature/task-01-project-setup` | `IN_PROGRESS` | Đã khởi tạo đầy đủ file TASK-01, chờ GitHub Actions CI chạy xanh |
+| `TASK-02` | Phase 1 | Khóa Bảo mật `AndroidManifest.xml`, `network_security_config.xml`, `backup_rules` & `proguard-rules.pro` | `—` | `TODO` | — |
+| `TASK-03` | Phase 1 | Triển khai `AppIntegrityGuard` (Chống Tamper APK, Kiểm tra Chữ ký & Debugger) | `—` | `TODO` | — |
+| `TASK-04` | Phase 1 | Triển khai `InputSanitizer` & `ImageMagicBytesValidator` (Chống FTS Injection, Image Bomb & Giả mạo MIME) | `—` | `TODO` | — |
+| `TASK-05` | Phase 1 | Triển khai `KmojiPreferences` (DataStore) & `AppContainer` DI | `—` | `TODO` | — |
+| `TASK-06` | Phase 1 | Thiết lập CI Security Gate (`.github/workflows/security-check.yml` & `detekt.yml`) | `—` | `TODO` | — |
+| `TASK-07` | Phase 2 | Định nghĩa 8 Room Entities & Bảng ảo `stickers_fts` FTS4 | `—` | `TODO` | — |
+| `TASK-08` | Phase 2 | Triển khai 5 Room DAO Interfaces | `—` | `TODO` | — |
+| `TASK-09` | Phase 2 | Thiết lập `KmojiDatabase` (WAL + Foreign Keys + Export Schema) & Test Tích hợp DB | `—` | `TODO` | — |
+| `TASK-10` | Phase 2 | Thiết lập `KmojiFileProvider` (5 thư mục cô lập) & `StickerFileStore` | `—` | `TODO` | — |
+| `TASK-11` | Phase 2 | Triển khai `GifCacheStore` (`50 MB` LRU) & `PngCacheStore` (`30 MB` LRU) | `—` | `TODO` | — |
+| `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `—` | `TODO` | — |
+| `TASK-13` | Phase 3 | Triển khai `VietnameseTagNormalizer` & `StickerRepository` (Read/Search/Favorite/Recent) | `—` | `TODO` | — |
+| `TASK-14` | Phase 3 | Hoàn thiện CRUD Bộ cá nhân & Giao dịch Nguyên tử (`@Transaction`) trong `StickerRepository` | `—` | `TODO` | — |
+| `TASK-15` | Phase 3 | Triển khai `UtilityRepository` & `ClipboardMonitor` (Chống lộ dữ liệu nhạy cảm) | `—` | `TODO` | — |
+| `TASK-16` | Phase 3 | Xây dựng `catalog-static/` (5 bộ mẫu mở), `build_catalog.py` & `catalog-validate.yml` | `—` | `TODO` | — |
+| `TASK-17` | Phase 3 | Triển khai `CatalogApiService` (HTTPS-only + `ETag` + Response Cap) & `CatalogRepository` | `—` | `TODO` | — |
+| `TASK-18` | Phase 3 | Triển khai `PackDownloadWorker` (Resume `Range`, SHA-256, Zip Slip & Zip Bomb Guard) | `—` | `TODO` | — |
+| `TASK-19` | Phase 3 | Triển khai `PngTranscoder`, `GifTranscoder` & `MimeNegotiator` | `—` | `TODO` | — |
+| `TASK-20` | Phase 3 | Triển khai `ClipboardFallbackHandler`, `ShareIntentFallbackHandler` & `StickerDeliveryManager` | `—` | `TODO` | — |
+| `TASK-21` | Phase 3 | Triển khai Studio Core (`ImageImportHelper`, `SubjectSegmenterHelper`, `MaskBrushEngine`) | `—` | `TODO` | — |
+| `TASK-22` | Phase 3 | Triển khai Studio Export (`StickerOutlineRenderer`, `TextOverlayState`, `WebpStickerExporter`) | `—` | `TODO` | — |
+| `TASK-23` | Phase 4 | Thiết lập `KmojiTheme` (Light/Dark AMOLED) & Shared UI Component Kit | `—` | `TODO` | — |
+| `TASK-24` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Companion App (Kho Sticker, Chi tiết, Bộ của tôi, Cài đặt) | `—` | `TODO` | — |
+| `TASK-25` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Sticker Studio & Bàn phím Phụ (`KmojiStickerImeService` Preview) | `—` | `TODO` | — |
+| `TASK-26` | Phase 4 | Đóng gói Interactive UI Demo APK (`UiDemoActivity`) & Nghiệm thu UI/UX trên Điện thoại Thật | `—` | `TODO` | — |
+| `TASK-27` | Phase 5 | Kết nối `MainActivity`, `KmojiNavHost`, `CatalogScreen` & `PackDetailScreen` | `—` | `TODO` | — |
+| `TASK-28` | Phase 5 | Kết nối `MyPacksScreen`, `PackEditorScreen` & Chia sẻ Trực tiếp từ App | `—` | `TODO` | — |
+| `TASK-29` | Phase 5 | Kết nối `StickerStudioActivity`, `StickerStudioScreen` & `StickerStudioViewModel` | `—` | `TODO` | — |
+| `TASK-30` | Phase 5 | Triển khai `KmojiStickerImeService`, `ImeComposeLifecycleOwner` & Lớp Tương thích HyperOS | `—` | `TODO` | — |
+| `TASK-31` | Phase 5 | Kết nối `StickerDrawerScreen`, `StickerDrawerViewModel` & `FallbackBannerView` | `—` | `TODO` | — |
+| `TASK-32` | Phase 5 | Kết nối `EmojiKaomojiPanel`, `ClipboardPanel` & `QuickPhrasePanel` | `—` | `TODO` | — |
+| `TASK-33` | Phase 5 | Kết nối `OnboardingScreen`, `RedmiOptimizationChecklist`, `SettingsScreen` & `QuickPhraseEditorScreen` | `—` | `TODO` | — |
+| `TASK-34` | Phase 6 | Bộ Kiểm thử Bảo mật & Chống Phá hoại (`SecurityHardeningTest`) | `—` | `TODO` | — |
+| `TASK-35` | Phase 6 | Cấu hình R8 Full Mode, ABI Split (`arm64-v8a < 25 MB`) & Workflow `android-release.yml` | `—` | `TODO` | — |
+| `TASK-36` | Phase 6 | Nghiệm thu Thiết bị Thật (Redmi Note 13 Pro 5G) & Phát hành `v1.0.0` | `—` | `TODO` | — |
 
 ---
 
-## Nhật ký Mốc Quan trọng (Milestone Log)
+## Nhật ký Mốc Quan trọng (Changelog)
 
-| Ngày | Mốc | Chi tiết |
-| :--- | :--- | :--- |
-| 2026-12-21 | Hoàn tất Nghiên cứu & Chốt thiết kế | Khảo sát `kibori.app` và App Store `id6746079579`, phân tích đối thủ, nguyên nhân Gboard gõ nhanh hơn Coolboard, chọn fork **HeliBoard** (GPL-3.0) + ML Kit offline cho **Redmi Note 13 Pro 5G**. |
-| 2026-12-21 | Hoàn tất Đợt 1 (6 files) | Tạo `README.md`, `docs/product.md`, `docs/spec.md`, `docs/design-system.md`, `docs/assets.md`, `docs/folder-structure.md`. |
-| 2026-12-21 | Hoàn tất Đợt 2 (3 files) | Tạo `docs/architecture.md`, `docs/database.md`, `docs/api.md` và xác nhận đồng bộ chéo DB - API. |
-| 2026-12-21 | Hoàn tất Đợt 3 (5 files) | Tạo `docs/git-workflow.md`, `docs/github-setup.md`, `docs/deploy.md`, `docs/roadmap.md`, `docs/worklog.md`. Hoàn tất trọn bộ 14 file Spec sẵn sàng chuyển sang giai đoạn code `TASK-01`. |
+### 2026-12-25 — Nâng cấp lên Lộ trình 36 Task từ Gốc lên & Gia cố Bảo mật
+- Tái cấu trúc `docs/roadmap.md` thành **6 Phase / 36 Task** theo đúng trình tự đáy-lên: Hạ tầng & Bảo mật -> Database -> Backend/Domain -> Frontend Wireframe & Demo APK -> Frontend Thực tế -> Security Audit & Release.
+- Bổ sung lớp bảo mật chống dịch ngược, chống tamper và chống khai thác đầu vào (`AppIntegrityGuard`, `InputSanitizer`, `ImageMagicBytesValidator`, `Zip Bomb Guard`, `allowBackup=false`, `exported=false`, CI Security Gate).
+- Bổ sung quy trình làm việc chi tiết (Layer Gates, Task Gate 9 bước, quy trình phối hợp Cloud Build) trong `docs/git-workflow.md`.

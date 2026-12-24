@@ -1,35 +1,34 @@
 # Kiến trúc Hệ thống (System Architecture) — Kmoji
 
-Tài liệu này mô tả kiến trúc tổng thể, 4 điểm móc nối (integration hooks) vào nhân **HeliBoard**, luồng dữ liệu (Data Flow), cơ chế bảo mật/quyền riêng tư, quản lý vòng đời Jetpack Compose trong `InputMethodService`, tối ưu riêng cho **Redmi Note 13 Pro 5G** (HyperOS/MIUI 120Hz) và lý do lựa chọn Tech Stack của dự án **Kmoji** (`com.kmoji.keyboard`).
+Tài liệu này mô tả kiến trúc tổng thể **100% Kotlin + Jetpack Compose** (không C++, không Rust, không Android NDK), luồng dữ liệu chính (Data Flow), vòng đời Jetpack Compose trong `InputMethodService`, cơ chế bảo mật/toàn vẹn dữ liệu, tối ưu cho **Redmi Note 13 Pro 5G** (HyperOS 120Hz) và các quyết định kiến trúc (ADR) của dự án **Kmoji** (`com.kmoji.keyboard`).
 
 ---
 
-## 1. Tổng quan Kiến trúc (Layered + Modular Hybrid Architecture)
+## 1. Tổng quan Kiến trúc (Single-Module Kotlin + Compose Architecture)
 
-Kmoji được đóng gói trong **một APK duy nhất** (`com.kmoji.keyboard`), trong đó dịch vụ bàn phím (`LatinIME`) và ứng dụng đồng hành (`MainActivity`, `StickerStudioActivity`) chạy chung tiến trình mặc định của Android để chia sẻ trực tiếp cơ sở dữ liệu **Room WAL (`kmoji_database.db`)** và kho file nội bộ (`StickerFileStore`) với độ trễ đồng bộ dưới `1 giây`.
-
-Về mặt mã nguồn, dự án cô lập rõ 2 vùng:
-1. **`helium314.keyboard.*` (Core IME Upstream — GPL-3.0):** Giữ nguyên toàn bộ engine cảm ứng đa điểm (`MotionEvent` theo `pointerId`), thuật toán proximity correction, hình học phím sát Gboard và bộ từ điển C++ JNI. Chỉ chèn đúng 4 điểm móc nối tối thiểu.
-2. **`com.kmoji.keyboard.*` (Kmoji Extension Layer — Kotlin):** Chứa toàn bộ bộ gõ Tiếng Việt Telex/VNI, thanh toolbar 44dp, ngăn kéo Sticker/Emoji/Kaomoji/Clipboard/Quick Phrases, Pipeline gửi sticker 4 tầng, Kho Sticker tĩnh, Sticker Maker Studio và lớp tương thích HyperOS.
+Kmoji được đóng gói thành **một APK duy nhất** (`com.kmoji.keyboard`), chia thành 2 bề mặt tương tác dùng chung tiến trình và dùng chung **Room SQLite WAL (`kmoji_database.db`)** + **StickerFileStore**:
+1. **Companion App (`MainActivity`, `StickerStudioActivity`):** Trung tâm duyệt Kho Sticker, quản lý bộ sticker cá nhân, tạo sticker offline bằng Studio, chia sẻ trực tiếp vào app chat và cấu hình ứng dụng. Hoạt động độc lập như một Android app chuẩn ngay cả khi người dùng chưa bật bàn phím phụ.
+2. **Bàn phím Sticker & Tiện ích phụ (`KmojiStickerImeService`):** Kế thừa trực tiếp `android.inputmethodservice.InputMethodService` (không fork HeliBoard), hiển thị bằng Jetpack Compose thông qua `ImeComposeLifecycleOwner`. Phục vụ chọn nhanh Sticker, tìm kiếm FTS4, Emoji, Kaomoji, Clipboard, Quick Phrases và có nút **`Quay lại Gboard`** 1 chạm.
 
 ### 1.1. Sơ đồ Kiến trúc Tổng thể
 
 ```mermaid
 flowchart TD
     subgraph OS["Android OS & HyperOS (Redmi Note 13 Pro 5G)"]
+        Gboard["Gboard (Bàn phím gõ chữ chính)"]
         ChatApp["Ứng dụng chat (Telegram / Messenger / Zalo / WhatsApp)"]
         PhotoPicker["Android Photo Picker / Camera"]
         GMS["Google Play Services (ML Kit Model)"]
         SystemUI["SystemUI / WindowInsets / Gesture Bar"]
     end
 
-    subgraph PRES["Tầng Presentation (IME + Companion App)"]
-        subgraph IME_UI["Kmoji InputMethodService (LatinIME)"]
-            CoreKeys["MainKeyboardView (Lưới phím AOSP LatinIME)"]
-            Toolbar["KmojiToolbarView (44dp + Suggestion + FallbackBanner)"]
-            Drawer["StickerDrawerComposeView (Sticker / Emoji / Kaomoji / Clipboard)"]
+    subgraph PRES["Tầng Presentation (100% Jetpack Compose)"]
+        subgraph IME_UI["KmojiStickerImeService (Bàn phím Sticker phụ)"]
+            ImeHeader["Top Bar (Tìm kiếm FTS4 + Nút Quay lại Gboard + Cài đặt)"]
+            ImeDrawer["Sticker / Emoji / Kaomoji / Clipboard / Quick Phrases"]
+            FallbackBar["FallbackBanner (Dán 1 chạm / Gửi nhanh)"]
         end
-        subgraph APP_UI["Companion App (Jetpack Compose M3)"]
+        subgraph APP_UI["Companion App (Material 3)"]
             CatalogUI["CatalogScreen & PackDetailScreen"]
             StudioUI["StickerStudioActivity & Canvas"]
             PacksUI["MyPacksScreen & PackEditorScreen"]
@@ -37,35 +36,34 @@ flowchart TD
         end
     end
 
-    subgraph DOMAIN["Tầng Domain & Engine (Kotlin)"]
-        VNEngine["VietnameseEngine (Telex / VNI / EnglishFilter)"]
-        Delivery["StickerDeliveryManager (4-Tier Pipeline)"]
+    subgraph DOMAIN["Tầng Xử lý & Tương thích (Kotlin)"]
+        Delivery["StickerDeliveryManager (Pipeline 4 tầng + PngTranscoder + GifTranscoder)"]
         StudioEng["SubjectSegmenter + MaskBrush + OutlineRenderer + WebpExporter"]
         ClipMon["ClipboardMonitor (Lọc EXTRA_IS_SENSITIVE)"]
         RedmiFix["HyperOsInsetsHelper & GestureExclusionHelper"]
     end
 
     subgraph DATA["Tầng Dữ liệu (Local-First & Static Remote)"]
+        AppCont["AppContainer (DI thủ công)"]
         Repo["StickerRepository / CatalogRepository / UtilityRepository"]
-        RoomDB["KmojiDatabase (Room SQLite WAL + FTS4)"]
+        RoomDB["KmojiDatabase (Room SQLite WAL + stickers_fts)"]
         DataStore["KmojiPreferences (Jetpack DataStore)"]
-        FileStore["StickerFileStore & GifCacheStore (LRU 50MB)"]
-        FileProv["KmojiFileProvider (com.kmoji.keyboard.fileprovider)"]
+        FileStore["StickerFileStore / GifCacheStore / PngCacheStore"]
+        FileProv["KmojiFileProvider (5 thư mục con an toàn)"]
         Worker["PackDownloadWorker (WorkManager + SHA-256 + ZipSlip Guard)"]
-        Api["CatalogApiService (OkHttp + ETag)"]
+        Api["CatalogApiService (OkHttp + ETag + Kotlinx Serialization)"]
     end
 
-    subgraph REMOTE["Static Hosting Miễn phí"]
+    subgraph REMOTE["Static Hosting & Cloud Build Miễn phí"]
         CDN["GitHub Pages / Cloudflare R2 (catalog.json & pack.zip)"]
+        CI["GitHub Actions (Biên dịch APK Debug/Release tự động)"]
     end
 
+    Gboard <-->|"Chuyển đổi 1 chạm (switchToPreviousInputMethod)"| IME_UI
     SystemUI --> RedmiFix
-    RedmiFix --> CoreKeys
-    CoreKeys --> VNEngine
-    VNEngine --> ChatApp
-    VNEngine --> Toolbar
-    Toolbar --> Drawer
-    Drawer --> Delivery
+    RedmiFix --> IME_UI
+    IME_UI --> Delivery
+    APP_UI --> Delivery
     Delivery --> FileProv
     FileProv --> ChatApp
     Delivery --> ChatApp
@@ -86,8 +84,8 @@ flowchart TD
 
     PacksUI --> Repo
     OnboardUI --> DataStore
-    Drawer --> Repo
-    Toolbar --> Repo
+    IME_UI --> Repo
+    AppCont --> Repo
     Repo --> RoomDB
     Repo --> DataStore
     Repo --> FileStore
@@ -95,93 +93,72 @@ flowchart TD
 
 ---
 
-## 2. Bốn Điểm Móc nối Tối thiểu vào Nhân HeliBoard
+## 2. Cơ chế Phối hợp Gboard <-> `KmojiStickerImeService`
 
-Để đảm bảo khả năng đồng bộ bản vá lỗi từ upstream HeliBoard và không làm suy giảm tốc độ gõ phím, Kmoji chỉ chèn 4 hook sau:
-
-| Vị trí Hook (Upstream HeliBoard) | Thời điểm gọi | Thành phần Kmoji nhận lời gọi | Trách nhiệm chi tiết |
-| :--- | :--- | :--- | :--- |
-| **`LatinIME.java`** | `onCreate()`, `onCreateInputView()`, `onStartInputView()`, `onFinishInputView()`, `onDestroy()` | `ImeComposeLifecycleOwner`, `HyperOsInsetsHelper`, `KmojiToolbarView`, `ClipboardMonitor` | Khởi tạo Owner cho `ComposeView`, gắn listener `WindowInsetsCompat.Type.navigationBars()` lên root view IME, chèn thanh `KmojiToolbarView` cố định `44dp`, báo `EditorInfo` mới cho `VietnameseEngine` và `StickerDeliveryManager`, giải phóng tài nguyên ở `onDestroy()`. |
-| **`InputLogic.java`** | `onCodeInput()` (phím chữ/số/Backspace/dấu câu) | `VietnameseEngine`, `StickerSuggestionBar` | Khi subtype đang bật Tiếng Việt (`Telex` hoặc `VNI`) và ô nhập không thuộc loại nhạy cảm (`password`, `email`, `uri`, `number`), chuyển sự kiện phím sang `VietnameseEngine` để biến đổi buffer composing qua `InputConnection.setComposingText()`. Đồng thời gửi từ đang soạn (bất đồng bộ) cho `StickerSuggestionBar.onComposingWordChanged(word)`. |
-| **`KeyboardSwitcher.java`** | `showKmojiDrawer(DrawerTab)`, `hideKmojiDrawer()` | `StickerDrawerComposeView` | Ẩn/hiện `StickerDrawerComposeView` đè khít lên vùng chiều cao của `MainKeyboardView` (giữ nguyên tổng chiều cao cửa sổ IME để tránh giật giao diện app chat phía dưới). |
-| **`MainKeyboardView.java`** | `onLayout()` | `GestureExclusionHelper` | Sau mỗi lần tính lại khung phím, gọi `GestureExclusionHelper.applyExclusionRects(this)` để loại trừ cử chỉ vuốt Back cạnh trái/phải của HyperOS trên vùng lưới phím chữ. |
-
-*Nguyên tắc vàng tại hook:* Mọi thao tác trong `MainKeyboardView.onTouchEvent()` (kể cả key preview popup và haptic tick ở `ACTION_DOWN`) **không** được gọi bất kỳ tác vụ Room DB, I/O file hay mạng nào.
+Vì Kmoji không thay thế lõi gõ chữ của Gboard ở MVP, trải nghiệm chuyển đổi qua lại phải nhanh và không gây kẹt bàn phím:
+- **Từ Gboard sang Kmoji:** Người dùng nhấn nút đổi bàn phím (biểu tượng quả cầu trên Gboard hoặc nút bàn phím trên thanh điều hướng hệ thống) để mở `KmojiStickerImeService`.
+- **Từ Kmoji quay lại Gboard:**
+  - Nút **`ABC / Gboard`** luôn ghim cố định trên thanh đầu/đáy của `KmojiStickerImeService`.
+  - Khi bấm, gọi `switchToPreviousInputMethod()` (API chuẩn của `InputMethodService`). Nếu hệ thống không ghi nhận bàn phím trước đó (trường hợp mở Kmoji trực tiếp), fallback mở `InputMethodManager.showInputMethodPicker()`.
+  - Có tùy chọn **"Tự quay lại bàn phím trước sau khi gửi sticker"** trong `KmojiPreferences` (mặc định tắt để gửi liên tiếp nhiều sticker, bật nếu chỉ muốn gửi 1 cái rồi gõ chữ tiếp).
+- **Chiều cao Ngăn Bàn phím Phụ:** Không bị trói buộc vào chiều cao lưới phím QWERTY; mặc định cao `300dp` (hoặc theo cấu hình người dùng `260dp–340dp`) cộng thêm `paddingBottom` động từ `HyperOsInsetsHelper`, đủ không gian thoải mái cho thanh tìm kiếm (`44dp`), lưới sticker 4 cột và thanh pack bar (`44dp`).
 
 ---
 
 ## 3. Sơ đồ Luồng Dữ liệu Chi tiết (Data Flows)
 
-### 3.1. Flow A: Gõ phím Telex + Gợi ý Sticker không chặn Main Thread (Ngân sách `< 16ms` ở 120Hz)
+### 3.1. Flow A: Pipeline Gửi Sticker 4 Tầng (`StickerDeliveryManager`)
+
+Pipeline này dùng chung cho cả **bàn phím phụ `KmojiStickerImeService`** và **nút Gửi từ Companion App** (khi gọi từ Companion App sẽ đi thẳng tới Tầng 3/4):
 
 ```mermaid
 sequenceDiagram
     actor User as Người dùng
-    participant KeyView as MainKeyboardView (UI Thread)
-    participant VN as VietnameseEngine (UI Thread, O(1))
-    participant IC as InputConnection (App Chat)
-    participant Bar as StickerSuggestionBar (Debounce 80ms)
-    participant DB as KmojiDatabase FTS4 (Dispatchers.IO)
-
-    User->>KeyView: Chạm phím (ACTION_DOWN)
-    activate KeyView
-    KeyView-->>User: Hiện KeyPreviewPopup + Rung Haptic (< 16ms)
-    KeyView->>VN: onCharacterTyped(codePoint)
-    VN->>VN: Biến đổi Telex / Lọc từ tiếng Anh (< 1ms)
-    VN->>IC: setComposingText("ngủ", 1)
-    VN-->>Bar: onComposingWordChanged("ngủ")
-    deactivate KeyView
-
-    Note over Bar,DB: Chạy bất đồng bộ, không chặn phím tiếp theo
-    Bar->>Bar: Hủy Job cũ, chờ debounce 80ms
-    Bar->>DB: MATCH stickers_fts ("ngu*" OR "ngủ*") LIMIT 2
-    DB-->>Bar: Danh sách tối đa 2 Sticker (thumbnail WebP)
-    Bar-->>User: Hiển thị fade-in 120ms trên KmojiToolbar (cao cố định 44dp)
-```
-
-### 3.2. Flow B: Pipeline Gửi Sticker 4 Tầng (`StickerDeliveryManager`)
-
-```mermaid
-sequenceDiagram
-    actor User as Người dùng
-    participant Drawer as StickerDrawerScreen
+    participant UI as KmojiStickerImeService
     participant Deliv as StickerDeliveryManager
     participant Mime as MimeNegotiator
-    participant Gif as GifTranscoder & GifCacheStore
+    participant Trans as GifTranscoder / PngTranscoder
     participant Prov as KmojiFileProvider
     participant Chat as Ứng dụng Chat Đích
 
-    User->>Drawer: Nhấn 1 chạm vào Sticker
-    Drawer->>Deliv: sendSticker(sticker, editorInfo, inputConnection)
+    User->>UI: Chạm 1 lần vào Sticker (Static WebP)
+    UI->>Deliv: sendSticker(sticker, editorInfo, inputConnection)
     Deliv->>Mime: inspect(editorInfo)
 
     alt Tầng 1: App hỗ trợ image/webp hoặc image/png (Telegram)
-        Deliv->>Prov: getUriForFile(webpPath)
-        Deliv->>Chat: InputConnectionCompat.commitContent(webp/png)
+        Deliv->>Prov: getUriForFile(webpOrTranscodedPngFile)
+        Deliv->>Chat: InputConnectionCompat.commitContent(mimeType)
         Chat-->>Deliv: true (Thành công)
-        Deliv-->>Drawer: StickerDeliveryResult.DeliveredDirect
-    else Tầng 2: Từ chối WebP/PNG nhưng nhận image/gif (Messenger, IG DM)
-        Deliv->>Gif: getOrTranscodeGif(sticker.fileSha256, webpPath)
-        Note over Gif: Trả ngay nếu đã có trong cache LRU 50MB
-        Gif-->>Deliv: gifFile
+        Deliv-->>UI: DeliveredDirect
+    else Tầng 2: Messenger (ưu tiên image/gif) hoặc app từ chối WebP nhưng nhận GIF
+        Deliv->>Trans: getOrTranscodeGif(sticker.fileSha256, webpPath)
+        Note over Trans: Trả ngay nếu đã có trong cache/gif_cache/ (LRU 50MB)
+        Trans-->>Deliv: gifFile
         Deliv->>Prov: getUriForFile(gifFile)
         Deliv->>Chat: InputConnectionCompat.commitContent(image/gif)
         Chat-->>Deliv: true (Thành công)
-        Deliv-->>Drawer: StickerDeliveryResult.DeliveredAsGif
-    else Tầng 3: App không hỗ trợ hoặc từ chối (Zalo, WhatsApp, TikTok)
-        Deliv->>Prov: getUriForFile(pngOrWebpFile)
-        Deliv->>Deliv: ClipboardFallbackHandler.copyUri(uri)
-        Deliv-->>Drawer: StickerDeliveryResult.CopiedToClipboard
-        Drawer-->>User: Hiện FallbackBanner 5s + nút "Gửi nhanh"
+        Deliv-->>UI: DeliveredAsGif
+    else Tầng 3: App từ chối commitContent (Zalo, WhatsApp, TikTok)
+        Deliv->>Trans: getOrTranscodePng(sticker.fileSha256, webpPath)
+        Note over Trans: Xuất PNG thực vào cache/png_cache/ (LRU 30MB)
+        Trans-->>Deliv: pngFile
+        Deliv->>Prov: getUriForFile(pngFile)
+        Deliv->>Deliv: ClipboardFallbackHandler.copyUri(uri, "image/png")
+        Deliv-->>UI: CopiedToClipboard
+        UI-->>User: Hiện FallbackBanner 5s + nút "Gửi nhanh"
         opt Tầng 4: Người dùng bấm "Gửi nhanh"
-            User->>Drawer: Chạm nút "Gửi nhanh"
-            Deliv->>Chat: startActivity(ACTION_SEND, EXTRA_STREAM = uri, targetPackage)
-            Deliv-->>Drawer: StickerDeliveryResult.SharedViaIntent
+            User->>UI: Chạm nút "Gửi nhanh"
+            Deliv->>Chat: startActivity(ACTION_SEND, type = "image/png", EXTRA_STREAM = uri, targetPackage)
+            Deliv-->>UI: SharedViaIntent
         end
     end
 ```
 
-### 3.3. Flow C: Tạo Sticker Offline trong Studio & Đồng bộ Tức thời (`< 1s`) sang IME
+*Quy tắc `MimeNegotiator`:*
+- Với `com.facebook.orca` / `com.facebook.mlite` (Messenger): ưu tiên kiểm tra `image/gif -> image/png -> image/webp` trong `EditorInfo.contentMimeTypes` để tối ưu hiển thị sticker động/nền trong suốt trên Messenger.
+- Với các app khác: ưu tiên Tầng 1 (`image/webp`, `image/png`) trước; nếu thất bại mới sang Tầng 2 (`image/gif`), rồi tới Tầng 3/4.
+
+### 3.2. Flow B: Tạo Sticker Offline trong Studio & Đồng bộ Tức thời (`< 1s`)
 
 ```mermaid
 sequenceDiagram
@@ -191,77 +168,75 @@ sequenceDiagram
     participant Render as MaskBrush + OutlineRenderer
     participant Export as WebpStickerExporter
     participant Repo as StickerRepository (Room WAL)
-    participant Drawer as StickerDrawerScreen (IME)
+    participant IME as KmojiStickerImeService
 
-    User->>Studio: Chọn ảnh từ Android Photo Picker
+    User->>Studio: Chọn ảnh (Photo Picker) hoặc chụp Camera (cache/camera_temp/)
     Studio->>Studio: Decode + xoay EXIF + thu nhỏ cạnh dài <= 1024px
     Studio->>ML: segmentForeground(scaledBitmap)
     ML-->>Studio: Alpha Mask & Foreground Bitmap (offline ~1s)
-    User->>Studio: Cọ tẩy/vẽ + Bo viền trắng 12px + Chèn chữ
+    User->>Studio: Cọ tẩy/vẽ + Kính lúp + Bo viền 10px + Chèn chữ
     Studio->>Render: Cập nhật preview (Undo/Redo tối đa 15 bước)
     User->>Studio: Nhập tags & bấm "Lưu Sticker"
     Studio->>Export: exportWebp512(finalLayers)
     Export-->>Studio: File WebP 512x512 (< 150 KB) + file_sha256
     Studio->>Repo: saveCustomSticker(packId, file, tags)
-    Note over Repo: Transaction ghi stickers + cập nhật sticker_count + FTS4
-    Repo-->>Drawer: Room Flow phát danh sách mới (< 1s)
-    Drawer-->>User: Sticker mới nằm ngay đầu tab "Sticker của tôi"
+    Note over Repo: Transaction ghi stickers (files/custom_packs/) + cập nhật sticker_count + stickers_fts
+    Repo-->>IME: Room Flow phát danh sách mới (< 1s)
+    IME-->>User: Sticker mới nằm ngay đầu tab "Sticker của tôi"
 ```
 
 ---
 
 ## 4. Quản lý Vòng đời Jetpack Compose trong `InputMethodService`
 
-Vì `InputMethodService` kế thừa `Service` chứ không phải `Activity`, việc nhúng `ComposeView` vào `StickerDrawerComposeView` và `KmojiToolbarView` bắt buộc thông qua lớp wrapper **`ImeComposeLifecycleOwner`** để tránh crash (`ViewTreeLifecycleOwner not found`) và tránh rò rỉ bộ nhớ (memory leak):
-
-- Implement đồng thời 3 interface: `LifecycleOwner`, `ViewModelStoreOwner`, `SavedStateRegistryOwner`.
-- Sử dụng `LifecycleRegistry` điều phối trạng thái:
-  - `LatinIME.onCreate()` -> khởi tạo `SavedStateRegistryController.performRestore(null)` và đẩy trạng thái lên `CREATED`.
-  - `LatinIME.onWindowShown()` -> đẩy trạng thái lên `STARTED`, sau đó `RESUMED`.
-  - `LatinIME.onWindowHidden()` -> hạ trạng thái về `CREATED` (tạm dừng animation shimmer/coroutine UI).
-  - `LatinIME.onDestroy()` -> xóa `ViewModelStore.clear()` và đẩy trạng thái về `DESTROYED`.
-- Gắn cả 3 `ViewTree*Owner` trực tiếp lên `window?.window?.decorView` **và** trên `ComposeView`.
-- Đặt `setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)` để Compose tự hủy slot table khi bàn phím bị tái tạo.
+`KmojiStickerImeService` kế thừa `InputMethodService` (là `Service`, không phải `Activity`), nên toàn bộ UI Compose trong bàn phím phụ được quản lý qua **`ImeComposeLifecycleOwner`**:
+- Implement đồng thời `LifecycleOwner`, `ViewModelStoreOwner`, `SavedStateRegistryOwner`.
+- Điều phối trạng thái `LifecycleRegistry`:
+  - `onCreate()`: gọi `SavedStateRegistryController.performRestore(null)` và chuyển trạng thái lên `CREATED`.
+  - `onWindowShown()`: đẩy trạng thái lên `STARTED`, rồi `RESUMED`.
+  - `onWindowHidden()`: hạ trạng thái về `CREATED` (tạm dừng animation/coroutine đang hiển thị).
+  - `onDestroy()`: gọi `ViewModelStore.clear()` và đẩy trạng thái về `DESTROYED`.
+- Gắn `ViewTreeLifecycleOwner`, `ViewTreeViewModelStoreOwner`, `ViewTreeSavedStateRegistryOwner` lên cả `window?.window?.decorView` và `ComposeView`.
+- Dùng `ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed` để tránh rò rỉ bộ nhớ khi bàn phím được tạo lại.
 
 ---
 
-## 5. Cơ chế Bảo mật, Quyền riêng tư & Toàn vẹn Dữ liệu
+## 5. Bảo mật, Quyền riêng tư & Toàn vẹn Dữ liệu
 
-| Bề mặt rủi ro | Giải pháp kỹ thuật bắt buộc trong Kmoji |
+| Bề mặt rủi ro | Giải pháp kỹ thuật bắt buộc |
 | :--- | :--- |
-| **Lộ dữ liệu phím bấm (Keystroke Privacy)** | Package `ime/vietnamese/` không có bất kỳ dependency mạng nào. Không ghi nội dung gõ phím, tag cá nhân hoặc nội dung clipboard ra `Log` trong bản build Release (loại bỏ bằng R8/ProGuard `assumenosideeffects`). |
-| **Ô nhập nhạy cảm (Password / OTP / Email)** | Kiểm tra `EditorInfo.inputType` bằng `InputType.TYPE_MASK_VARIATION` và `TYPE_MASK_CLASS`. Khi là mật khẩu, email, URI hoặc số: tắt `VietnameseEngine`, tắt gợi ý sticker FTS4, và tạm dừng ghi Clipboard. |
-| **Clipboard nhạy cảm (Android 13+)** | `ClipboardMonitor` bắt buộc đọc `clipDescription.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE)` và bỏ qua nếu bằng `true`. |
-| **Rò rỉ file nội bộ qua URI** | `KmojiFileProvider` (`com.kmoji.keyboard.fileprovider`, `exported="false"`, `grantUriPermissions="true"`) chỉ khai báo đúng 3 thư mục con trong `res/xml/file_paths.xml`: `files/packs/`, `files/custom_packs/` và `cache/gif_cache/`. Chỉ cấp quyền đọc tạm thời `FLAG_GRANT_READ_URI_PERMISSION` cho từng URI khi gửi. |
-| **Tấn công Zip Slip khi tải Pack** | Trong `PackDownloadWorker`, mọi `ZipEntry` trước khi ghi đều kiểm tra `destFile.canonicalPath.startsWith(packTargetDir.canonicalPath + File.separator)`. Nếu sai phạm -> hủy giải nén, xóa file tạm, trả mã lỗi `KMOJI_ERR_ZIP_SLIP`. |
-| **File tải về bị hỏng / giả mạo** | So sánh checksum `SHA-256` của file `.zip` (và từng file `.webp` theo `pack.json`) trước khi ghi vào Room DB. Không khớp -> từ chối cài đặt (`KMOJI_ERR_CHECKSUM_MISMATCH`). |
+| **Bảo vệ chống đóng gói lại / Tamper APK** | `AppIntegrityGuard` kiểm tra chữ ký chứng chỉ Release (`GET_SIGNING_CERTIFICATES`) và phát hiện cờ `FLAG_DEBUGGABLE` / debugger ở bản Release. Bật R8 Full Mode làm rối mã nguồn và xóa `Log.v`/`Log.d`/`Log.i`. |
+| **Chặn trích xuất dữ liệu qua Backup** | Đặt `android:allowBackup="false"` kèm `backup_rules.xml` & `data_extraction_rules.xml` để chặn sao lưu/trích xuất `kmoji_database.db` và `DataStore` qua `adb backup` hay cloud backup. |
+| **Khóa Exported Components** | Mọi component nội bộ (`StickerStudioActivity`, `UiDemoActivity`, `KmojiFileProvider`) đặt `android:exported="false"`, không cho app ngoài gọi chui Intent nội bộ. |
+| **Chống Image Bomb / Giả mạo MIME** | `ImageMagicBytesValidator` đọc header bytes thực tế (JPEG/PNG/WEBP), từ chối file giả mạo đuôi và chặn ảnh `> 4096px` hoặc `> 15 MB` trước khi decode bitmap. |
+| **Chống SQL/FTS4 Injection** | 100% truy vấn dùng Room parameterized queries; `InputSanitizer` lọc ký tự đặc biệt trước khi đưa vào `MATCH` của `stickers_fts`. |
+| **Quyền riêng tư (Offline-First)** | Không gửi nội dung clipboard, tag cá nhân hay ảnh Studio lên server. Loại bỏ `Log.d`/`Log.v` ở bản Release bằng R8 `assumenosideeffects`. |
+| **Ô nhập nhạy cảm** | Khi `EditorInfo.inputType` là `password`, `email`, `uri` hoặc `number`: tạm dừng ghi `ClipboardMonitor` và ẩn gợi ý không cần thiết. |
+| **Clipboard nhạy cảm (Android 13+)** | `ClipboardMonitor` kiểm tra `clipDescription.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE)`; nếu `true` thì bỏ qua tuyệt đối. |
+| **Rò rỉ file qua `KmojiFileProvider`** | Authority `com.kmoji.keyboard.fileprovider` (`exported="false"`, `grantUriPermissions="true"`). Tệp `res/xml/file_paths.xml` chỉ mở đúng **5 thư mục con**: `files/packs/`, `files/custom_packs/`, `cache/gif_cache/`, `cache/png_cache/`, `cache/camera_temp/`. |
+| **Android 11+ Package Visibility** | Khai báo `<queries>` tường minh trong `AndroidManifest.xml` cho các app chat (`org.telegram.messenger`, `com.facebook.orca`, `com.facebook.mlite`, `com.zing.zalo`, `com.whatsapp`, `com.instagram.android`, `com.ss.android.ugc.trill`) và Intent `ACTION_IMAGE_CAPTURE` / `miui.intent.action.OP_AUTO_START`. |
+| **Tấn công Zip Slip, Zip Bomb & Toàn vẹn Pack** | `PackDownloadWorker` kiểm tra `destFile.canonicalPath.startsWith(packTargetDir.canonicalPath + File.separator)` cho mọi `ZipEntry`, giới hạn tổng dung lượng giải nén (`<= 30 MB`, `<= 100` entries) chống **Zip Bomb**, đối chiếu `SHA-256` trước khi ghi Room DB trong `@Transaction`. |
+| **Cấu hình mạng an toàn** | Dùng `network_security_config.xml` chặn cleartext HTTP (`cleartextTrafficPermitted="false"`), chỉ cho phép HTTPS với Static Catalog. |
+| **Ghép URL Static Catalog an toàn** | `CATALOG_BASE_URL` kết thúc bằng `/v1/` và mọi đường dẫn tương đối trong `catalog.json`/`pack.json` **không có dấu `/` đầu** (hoặc dùng helper `resolveCatalogUrl(baseUrl, relativePath)` chuẩn hóa) để tránh mất `/v1`. |
 
 ---
 
-## 6. Kiến trúc Tối ưu Riêng cho Redmi Note 13 Pro 5G (HyperOS / MIUI & 120Hz)
+## 6. Tối ưu Riêng cho Redmi Note 13 Pro 5G (HyperOS & 120Hz)
 
-1. **Xử lý thanh đệm đáy động (`HyperOsInsetsHelper`):**
-   - Lắng nghe `ViewCompat.setOnApplyWindowInsetsListener` trên root layout của IME để lấy giá trị `WindowInsetsCompat.Type.navigationBars().bottom`.
-   - Áp dụng đúng `paddingBottom` động cho nền `ime.background`, đảm bảo tọa độ phím không bị đẩy lệch dù người dùng bật thanh điều hướng 3 nút, bật thanh cử chỉ HyperOS, hay ẩn hoàn toàn indicator.
-2. **Loại trừ cử chỉ Back cạnh màn hình (`GestureExclusionHelper`):**
-   - Trên Android 10+ (API 29+), gọi `View.setSystemGestureExclusionRects(rects)` với 2 vùng chữ nhật trái/phải rộng `24dp` và cao tối đa `200dp` tính từ cạnh dưới lưới phím lên (tuân thủ giới hạn hệ điều hành).
-   - Kết hợp tùy chọn lề ngang (`horizontal_margin_dp` từ `0dp` đến `12dp`) để tránh thuật toán chống chạm mép (Edge Touch Rejection) của HyperOS nuốt phím `Q`, `A`, `P`, `L`, `Shift`, `Backspace`.
-3. **Chống Power Keeper giết tiến trình IME (`XiaomiDeviceDetector`):**
-   - Nhận diện thiết bị qua `Build.MANUFACTURER` / `Build.BRAND` (`xiaomi`, `redmi`, `poco`) và đọc thuộc tính hệ thống HyperOS/MIUI.
-   - Cung cấp Intent mở trực tiếp `miui.intent.action.OP_AUTO_START` (fallback về `ACTION_APPLICATION_DETAILS_SETTINGS` nếu HyperOS chặn intent sâu) và nhắc người dùng chọn **Battery Saver: No restrictions**.
-4. **Đạt chuẩn 120Hz mượt & RAM thấp:**
-   - Trong `KmojiApplication.kt`, cấu hình `ImageLoader` (Coil 3) dùng memory cache tối đa `20%` RAM heap, disk cache `40 MB`, decode kích thước thực tế cho ô lưới (`160x160 px` thay vì nạp nguyên `512x512 px` vào VRAM cho 16-24 ô cùng lúc).
-   - Kích hoạt R8 fullMode + Baseline Profile ở bản Release để giảm thời gian khởi động IME (cold start mở ngăn Sticker dưới `300ms`).
+1. **Đệm đáy động (`HyperOsInsetsHelper`):** Lắng nghe `ViewCompat.setOnApplyWindowInsetsListener` lấy `WindowInsetsCompat.Type.navigationBars().bottom` áp dụng vào đáy của `KmojiStickerImeService` để khớp cả chế độ cử chỉ toàn màn hình và 3 nút.
+2. **Né cử chỉ Back cạnh màn hình (`GestureExclusionHelper`):** Gọi `setSystemGestureExclusionRects` ở 2 cạnh trái/phải của ngăn Sticker (`24dp x <= 200dp`) kết hợp tùy chọn `horizontal_margin_dp` (`0–12dp`).
+3. **Giữ tiến trình ổn định trên HyperOS (`XiaomiDeviceDetector`):** Cung cấp hướng dẫn và nút mở nhanh cài đặt **Autostart** và **Battery Saver: No restrictions** trong Onboarding.
+4. **Mượt 120Hz & RAM thấp:** Coil 3 `ImageLoader` giới hạn memory cache tối đa `20%` RAM heap, disk cache `40 MB`, decode thumbnail lưới ở kích thước `160x160 px` thay vì `512x512 px`.
 
 ---
 
 ## 7. Quyết định Kiến trúc & Đánh đổi Kỹ thuật (ADR Summary)
 
-| Quyết định | Lựa chọn chốt | Đánh đổi chấp nhận | Hướng nâng cấp Phase 2 |
+| Quyết định | Lựa chọn chốt | Đánh đổi chấp nhận | Hướng mở rộng sau MVP |
 | :--- | :--- | :--- | :--- |
-| **Nền tảng IME** | Fork `HeliBoard` (GPL-3.0) | Phải công khai mã nguồn nếu phát hành APK; phần phím dùng XML/View thay vì Compose | Giữ đồng bộ các bản vá cảm ứng & từ điển từ upstream |
-| **Engine Tiếng Việt** | Thuần Kotlin (`TelexProcessor`, `VniProcessor`) | Không có sẵn toàn bộ từ điển kiểm tra chính tả sâu như `OpenKey` C++ | Bổ sung Telex nâng cao & từ điển tiếng lóng Việt Nam |
-| **Tìm kiếm & Gợi ý Sticker** | Room SQLite + bảng ảo `FTS4` + `tags_normalized` | Không hiểu ngữ nghĩa AI (chỉ khớp từ khóa/tiền tố) | Thêm bảng đồng nghĩa nhỏ cục bộ (synonym map) |
-| **Kho Sticker Hệ thống** | Static Catalog JSON trên GitHub Pages / Cloudflare R2 | Không có tương tác xã hội (like, comment, upload công khai) | Bổ sung Workers/API nhẹ nếu mở rộng cộng đồng |
-| **Tách nền Offline** | Google ML Kit Subject Segmentation (`~200 KB`) | Yêu cầu thiết bị có Google Play Services (ROM Quốc tế/VN) | Nhúng fallback ONNX / MediaPipe nếu hỗ trợ China ROM |
-| **Định dạng Sticker Maker** | Static WebP `512x512` (native `Bitmap.compress`) | Chưa hỗ trợ tạo sticker động ở bản 1.0 | Tích hợp `libwebp` (`WebPAnimEncoder`) qua NDK/JNI |
+| **Tách Gboard & Kmoji IME** | Giữ Gboard gõ chữ; Kmoji chỉ làm `KmojiStickerImeService` phụ | Cần thêm 1 chạm chuyển bàn phím khi đang gõ để gửi sticker | Bổ sung bàn phím QWERTY + Telex sau khi lõi Sticker ổn định |
+| **Ngôn ngữ & Stack** | **100% Kotlin + Jetpack Compose** (không C++, không Rust, không NDK) | Chưa làm Animated WebP encoding tốc độ cao ở MVP | Có thể gắn `libwebp` hoặc crate Rust qua `cargo-ndk` ở Phase 2 nếu cần |
+| **Dependency Injection** | **DI thủ công (`AppContainer`)** | Phải truyền dependency tường minh khi thêm màn hình mới | Chuyển sang Hilt/Koin nếu số lượng module phình lớn ở Phase 2 |
+| **Mạng & JSON** | **OkHttp 4.12.x + Kotlinx Serialization** (không Retrofit/Ktor) | Tự viết vài hàm request HTTP đơn giản trong `CatalogApiService` | Dễ nâng cấp nếu sau này có API backend phức tạp |
+| **Build & Phát hành** | **GitHub Actions Cloud Build** | Đợi 3–5 phút mỗi lần CI biên dịch APK trên cloud | Có thể cài thêm JDK 17 + Command-Line Tools nếu muốn build local nhanh hơn |
+| **Tách nền Offline** | Google ML Kit Subject Segmentation (~200 KB) | Yêu cầu máy có Google Play Services (ROM Global/VN) | Nhúng fallback ONNX/MediaPipe cho China ROM ở Phase 2 |

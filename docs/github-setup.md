@@ -1,26 +1,28 @@
-# Cấu hình Kho Lưu trữ GitHub & CI/CD (GitHub Setup) — Kmoji
+# Cấu hình Kho Lưu trữ GitHub & Cloud CI/CD (GitHub Setup) — Kmoji
 
-Tài liệu này cung cấp đầy đủ thiết lập kho lưu trữ GitHub, nội dung chuẩn của `.env.example`, `.gitignore`, 2 workflow GitHub Actions (CI build Android và kiểm định Static Catalog) cùng 2 mẫu Issue cho dự án **Kmoji** (`com.kmoji.keyboard`).
+Tài liệu này cung cấp cấu hình kho lưu trữ GitHub, nội dung chuẩn của `.env.example`, `.gitignore`, các workflow **GitHub Actions** giúp tự động biên dịch APK trên Cloud (không cần cài Android Studio trên máy) và 2 mẫu Issue cho dự án **Kmoji** (`com.kmoji.keyboard`).
 
 ---
 
 ## 1. Cấu hình Kho Lưu trữ & Bảo mật GitHub
 
 ### 1.1. Thiết lập Nhánh & Quyền
-- **Default branch:** `main` (hoặc đặt `develop` làm mặc định trong lúc phát triển MVP và chỉ merge sang `main` mỗi khi chốt Release).
-- **Branch Protection Rules (áp dụng cho `main`):**
+- **Default branch:** `main` (hoặc đặt `develop` làm mặc định trong giai đoạn MVP và merge sang `main` theo từng mốc ổn định).
+- **Branch Protection Rules (áp dụng cho `main` và khuyến nghị cho `develop`):**
+  - Bật `Require a pull request before merging`.
   - Bật `Require status checks to pass before merging` (chọn check `build-and-test` từ `android-ci.yml`).
   - Bật `Block force pushes` và `Restrict deletions`.
-- **GitHub Pages (nếu chọn host Static Catalog miễn phí trên GitHub):**
-  - Vào **Settings > Pages > Source**, chọn **GitHub Actions** hoặc nhánh `gh-pages` trỏ nội dung thư mục `catalog-static/`.
+- **GitHub Pages (khi host Static Catalog miễn phí trên GitHub):**
+  - Vào **Settings > Pages > Source**, chọn **GitHub Actions** hoặc nhánh `gh-pages` xuất nội dung `catalog-static/` vào thư mục `/v1`.
 
-### 1.2. Danh sách GitHub Actions Secrets (phục vụ ký Release APK tự động)
-Vào **Settings > Secrets and variables > Actions** để khai báo khi chuẩn bị phát hành:
+### 1.2. Danh sách GitHub Actions Secrets (phục vụ Static Catalog & Ký Release APK trên Cloud)
+Vào **Settings > Secrets and variables > Actions** để khai báo khi cần:
 
 | Tên Secret | Mô tả | Cách tạo / Lấy giá trị |
 | :--- | :--- | :--- |
-| `CATALOG_BASE_URL` | URL gốc HTTPS của Static Catalog | Ví dụ: `https://<username>.github.io/kmoji-catalog/v1` |
-| `KMOJI_KEYSTORE_BASE64` | Nội dung file `kmoji-release.jks` mã hóa Base64 | Chạy `[Convert]::ToBase64String([IO.File]::ReadAllBytes("kmoji-release.jks"))` trên PowerShell |
+| `CATALOG_BASE_URL` | URL gốc HTTPS của Static Catalog (kết thúc bằng `/v1/`) | Ví dụ: `https://<username>.github.io/kmoji-catalog/v1/` |
+| `KMOJI_RELEASE_CERT_SHA256` | Mã SHA-256 của chứng chỉ ký Release dùng cho `AppIntegrityGuard` | Chạy `keytool -list -v -keystore kmoji-release.jks` lấy SHA256 (bỏ dấu `:`) |
+| `KMOJI_KEYSTORE_BASE64` | Nội dung file `kmoji-release.jks` mã hóa Base64 (chỉ cần ở Phase 5 khi phát hành Release) | `[Convert]::ToBase64String([IO.File]::ReadAllBytes("kmoji-release.jks"))` |
 | `KMOJI_KEYSTORE_PASSWORD` | Mật khẩu mở keystore | Mật khẩu đặt khi tạo bằng `keytool` |
 | `KMOJI_KEY_ALIAS` | Tên alias khóa ký APK | Ví dụ: `kmoji_release` |
 | `KMOJI_KEY_PASSWORD` | Mật khẩu riêng của alias | Mật khẩu đặt khi tạo bằng `keytool` |
@@ -29,17 +31,17 @@ Vào **Settings > Secrets and variables > Actions** để khai báo khi chuẩn 
 
 ## 2. Nội dung Chuẩn File `.env.example`
 
-Sao chép thành `.env` (hoặc nạp vào `local.properties` / biến môi trường hệ thống khi build local). **Không bao giờ commit file `.env` thật.**
+Dùng tham khảo cấu hình biến môi trường cho GitHub Actions Secrets (hoặc khi sau này cần build tại máy với `local.properties`). **Không bao giờ commit file `.env` thật.**
 
 ```dotenv
 # === Static Sticker Catalog ===
-# URL goc HTTPS tro toi noi host catalog.json (GitHub Pages hoac Cloudflare R2)
-CATALOG_BASE_URL=https://your-username.github.io/kmoji-catalog/v1
+# URL goc HTTPS tro toi noi host catalog.json (luon ket thuc bang /v1/)
+CATALOG_BASE_URL=https://your-username.github.io/kmoji-catalog/v1/
 
 # Thoi gian cache mac dinh (phut) truoc khi kiem tra ETag lai
 CATALOG_REFRESH_TTL_MINUTES=360
 
-# === Cau hinh Ky so APK Release (de trong khi chi build Debug) ===
+# === Cau hinh Ky so APK Release (chi dung cho Release workflow) ===
 KMOJI_KEYSTORE_PATH=path/to/kmoji-release.jks
 KMOJI_KEYSTORE_PASSWORD=replace_with_keystore_password
 KMOJI_KEY_ALIAS=kmoji_release
@@ -49,6 +51,8 @@ KMOJI_KEY_PASSWORD=replace_with_key_password
 KMOJI_VERSION_NAME=1.0.0
 KMOJI_VERSION_CODE=1
 ```
+
+*Quy ước đọc trong `app/build.gradle.kts`:* Ưu tiên đọc `System.getenv("CATALOG_BASE_URL")` (từ GitHub Actions) -> dự phòng `local.properties` -> fallback giá trị mặc định `https://example.invalid/v1/`.
 
 ---
 
@@ -63,7 +67,6 @@ KMOJI_VERSION_CODE=1
 app/build/
 build/
 .gradle/
-.cxx/
 captures/
 output-metadata.json
 
@@ -82,14 +85,6 @@ google-services.json
 *.iws
 *.ipr
 .navigation/
-.externalNativeBuild/
-
-# NDK / C++ native build outputs
-obj/
-libs/armeabi-v7a/*.so
-libs/arm64-v8a/*.so
-libs/x86/*.so
-libs/x86_64/*.so
 
 # Python helper outputs (catalog scripts)
 __pycache__/
@@ -110,11 +105,11 @@ desktop.ini
 
 ---
 
-## 4. Cấu hình GitHub Actions Workflows
+## 4. Cấu hình GitHub Actions Workflows (Cloud Build APK)
 
 ### 4.1. `.github/workflows/android-ci.yml`
 
-Tự động kiểm tra Unit Test, Lint và biên dịch `app-debug.apk` mỗi khi push hoặc mở Pull Request vào `develop` và `main`.
+Tự động chạy Unit Test, Lint và biên dịch `app-debug.apk` mỗi khi push hoặc mở Pull Request vào `develop` và `main`. Bạn tải trực tiếp file `.apk` tại mục **Artifacts -> `kmoji-debug-apk`** để cài vào điện thoại.
 
 ```yaml
 name: Kmoji Android CI
@@ -132,6 +127,63 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run Unit Tests
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Run Android Lint
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+        run: gradle lintDebug
+
+      - name: Build Debug APK
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+        run: gradle assembleDebug
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmoji-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+```
+
+### 4.2. `.github/workflows/android-release.yml` (Phát hành APK Release Ký số trên Cloud)
+
+Khi đẩy tag `v*` (ví dụ `v1.0.0`), GitHub Actions tự giải mã keystore từ Secrets, build APK Release đã bật R8, tạo `SHA256SUMS.txt` và đăng lên **GitHub Releases**:
+
+```yaml
+name: Kmoji Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 25
 
     steps:
@@ -146,36 +198,40 @@ jobs:
 
       - name: Set up Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Run Unit Tests
-        env:
-          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1' }}
-        run: ./gradlew testDebugUnitTest --stacktrace
-
-      - name: Run Android Lint
-        env:
-          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1' }}
-        run: ./gradlew lintDebug
-
-      - name: Build Debug APK
-        env:
-          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1' }}
-        run: ./gradlew assembleDebug
-
-      - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
         with:
-          name: kmoji-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 7
+          gradle-version: "8.10.2"
+
+      - name: Decode Release Keystore
+        run: echo "${{ secrets.KMOJI_KEYSTORE_BASE64 }}" | base64 -d > kmoji-release.jks
+
+      - name: Build Signed Release APK
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL }}
+          KMOJI_KEYSTORE_PATH: ${{ github.workspace }}/kmoji-release.jks
+          KMOJI_KEYSTORE_PASSWORD: ${{ secrets.KMOJI_KEYSTORE_PASSWORD }}
+          KMOJI_KEY_ALIAS: ${{ secrets.KMOJI_KEY_ALIAS }}
+          KMOJI_KEY_PASSWORD: ${{ secrets.KMOJI_KEY_PASSWORD }}
+        run: gradle testDebugUnitTest assembleRelease
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          sha256sum app/build/outputs/apk/release/*.apk > SHA256SUMS.txt
+
+      - name: Cleanup Keystore
+        if: always()
+        run: rm -f kmoji-release.jks
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            app/build/outputs/apk/release/*.apk
+            SHA256SUMS.txt
 ```
 
-### 4.2. `.github/workflows/catalog-validate.yml`
+### 4.3. `.github/workflows/catalog-validate.yml`
 
-Tự động kiểm định cấu trúc `catalog-static/catalog.json`, đối chiếu mã băm `sha256` của từng file `.zip` và giới hạn kích thước mỗi sticker khi cập nhật Kho Sticker hệ thống.
+Tự động kiểm định cấu trúc `catalog-static/catalog.json`, đối chiếu mã băm `sha256` của từng file `.zip`, ảnh `previews/`, đường dẫn không bắt đầu bằng `/` và giới hạn `250 KB` mỗi sticker WebP:
 
 ```yaml
 name: Validate Static Sticker Catalog
@@ -222,17 +278,18 @@ jobs:
           required_pack_keys = {
               "pack_id", "name", "author", "license", "category",
               "version", "sticker_count", "size_bytes", "sha256",
-              "cover_url", "manifest_url", "download_url"
+              "cover_url", "manifest_url", "download_url", "preview_urls"
           }
-          allowed_licenses = {"MIT", "Apache-2.0", "CC0", "CC-BY-SA-4.0", "CC-BY-4.0"}
+          allowed_licenses = {"MIT", "Apache-2.0", "CC0", "CC-BY-SA-4.0"}
 
           for p in packs:
               missing = required_pack_keys - set(p.keys())
               assert not missing, f"Pack {p.get('pack_id')} missing keys: {missing}"
               assert p["license"] in allowed_licenses, f"Disallowed license: {p['license']}"
+              for url_key in ("cover_url", "manifest_url", "download_url"):
+                  assert not p[url_key].startswith("/"), f"{url_key} must be relative without leading '/'"
 
-              zip_rel = p["download_url"].lstrip("/")
-              zip_path = os.path.join(root, zip_rel)
+              zip_path = os.path.join(root, p["download_url"])
               assert os.path.isfile(zip_path), f"Missing zip file: {zip_path}"
 
               h = hashlib.sha256()
@@ -261,6 +318,55 @@ jobs:
           EOF
 ```
 
+### 4.4. `.github/workflows/security-check.yml` (Security Gate)
+
+Tự động quét rò rỉ bí mật (`gitleaks`) và phân tích tĩnh Kotlin (`detekt` / quy tắc bảo mật) mỗi khi push hoặc mở Pull Request vào `develop` và `main`:
+
+```yaml
+name: Kmoji Security Gate
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  static-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run Security & Hardening Tests
+        run: gradle testDebugUnitTest --tests "com.kmoji.keyboard.security.*" --stacktrace
+```
+
 ---
 
 ## 5. Mẫu Issue Templates
@@ -270,7 +376,7 @@ jobs:
 ```markdown
 ---
 name: Báo lỗi (Bug Report)
-about: Báo cáo lỗi gõ phím, gửi sticker, tạo sticker hoặc giao diện trên Android
+about: Báo cáo lỗi Studio, gửi sticker, bàn phím phụ hoặc giao diện trên Android
 title: "[BUG] "
 labels: ["bug"]
 ---
@@ -291,8 +397,8 @@ labels: ["bug"]
 2. Thực hiện thao tác ...
 3. Kết quả thực tế: ...
 
-## Log lỗi (`adb logcat`) hoặc ảnh chụp màn hình
-(Dán đoạn log liên quan nếu có; xóa nội dung tin nhắn riêng tư trước khi đăng.)
+## Log lỗi hoặc ảnh chụp màn hình
+(Dán ảnh chụp hoặc log liên quan nếu có; xóa nội dung tin nhắn riêng tư trước khi đăng.)
 ```
 
 ### 5.2. `.github/ISSUE_TEMPLATE/pack_request.md`

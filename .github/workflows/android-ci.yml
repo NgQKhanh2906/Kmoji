@@ -1,0 +1,62 @@
+name: Kmoji Android CI
+
+on:
+  push:
+    branches: [develop, main, "feature/**"]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run Unit Tests
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Run Android Lint
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle lintDebug
+
+      - name: Build Debug APK
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle assembleDebug
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmoji-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
