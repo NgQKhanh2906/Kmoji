@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "pack_id": "kmoji_fluent_reactions",
+  "name": "Biểu cảm 3D",
+  "author": "Microsoft Fluent Emoji",
+  "license": "MIT",
+  "attribution_url": "https://github.com/microsoft/fluentui-emoji",
+  "category": "fluent_3d",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "kmoji_fluent_reactions_01",
+      "file": "01_laugh.webp",
+      "sha256": "08b96de2a40b076a917ae906628e2600206cdd58ce97134badc6723f5fa971df",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24040,
+      "position": 1,
+      "tags": [
+        "cười",
+        "haha",
+        "hehe",
+        "lol",
+        "vui",
+        "laugh"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_02",
+      "file": "02_rofl.webp",
+      "sha256": "04d9bd235c74dd79aa21e68a5127ae34ea737815001c9284b9c9157fac8800df",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 26200,
+      "position": 2,
+      "tags": [
+        "cười lăn",
+        "hahaha",
+        "xỉu",
+        "hài",
+        "rofl"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_03",
+      "file": "03_smile_hearts.webp",
+      "sha256": "97eee97dc40cf97d4febb84b425ea3cc6963d9a62d398b4395689d5cd3b80074",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22270,
+      "position": 3,
+      "tags": [
+        "yêu",
+        "thương",
+        "thích",
+        "mê",
+        "crush",
+        "love"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_04",
+      "file": "04_heart_hug.webp",
+      "sha256": "4771ad8e1fe47a2d0ceebab3dd3872d6caac4059484dcce5b79116d48af46f64",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 27986,
+      "position": 4,
+      "tags": [
+        "iu",
+        "tim",
+        "thả tim",
+        "cảm ơn",
+        "heart"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_05",
+      "file": "05_cry_loud.webp",
+      "sha256": "268073607f852bf93c82981347e3cde5ed93d3870e64f1ba1ee3d3001380fffd",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22472,
+      "position": 5,
+      "tags": [
+        "khóc",
+        "buồn",
+        "hu hu",
+        "tủi thân",
+        "cry",
+        "sad"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_06",
+      "file": "06_sad_pleading.webp",
+      "sha256": "f08fbf5101fa72801291bc92c5b3c864bf063f38c8de31c37e641dff10742b00",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23964,
+      "position": 6,
+      "tags": [
+        "năn nỉ",
+        "xin",
+        "làm ơn",
+        "tội",
+        "please"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_07",
+      "file": "07_angry.webp",
+      "sha256": "c64dcc1cf25a96eae42392327233415cbb9e49f1ae2cfb6b2504f06a1878dae8",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23136,
+      "position": 7,
+      "tags": [
+        "giận",
+        "tức",
+        "bực",
+        "cay",
+        "angry",
+        "mad"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_08",
+      "file": "08_shocked.webp",
+      "sha256": "738d99018bc9227c656e03755194f37f64d6bb98f7423f0f9389d62090ae67a2",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23066,
+      "position": 8,
+      "tags": [
+        "sốc",
+        "bất ngờ",
+        "ủa",
+        "trời ơi",
+        "omg",
+        "shock"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_09",
+      "file": "09_thinking.webp",
+      "sha256": "dcc52255ef217ea37f13d4a8f6585ef703c826bf1f880d895f29837dd66b0039",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 25716,
+      "position": 9,
+      "tags": [
+        "nghĩ",
+        "hmmm",
+        "thắc mắc",
+        "khó hiểu",
+        "think"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_10",
+      "file": "10_sleepy.webp",
+      "sha256": "ab48d46a6248b00e50a3f9aac92d089e87a182231cee16f23efb37b69ed4caac",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23686,
+      "position": 10,
+      "tags": [
+        "ngủ",
+        "buồn ngủ",
+        "gục",
+        "mệt",
+        "sleep",
+        "zzz"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_11",
+      "file": "11_cool.webp",
+      "sha256": "eccdb4ec5550b4729e8b2c9c5d2dd8cf7c27d909ee1aa7ef8a3f165065a7c5a3",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 25462,
+      "position": 11,
+      "tags": [
+        "ngầu",
+        "chất",
+        "đỉnh",
+        "vip",
+        "cool"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_12",
+      "file": "12_thumbs_up.webp",
+      "sha256": "3bfb1f3db274f2a2b0ce74128cfae5470d9feff6789820ca68e32c888f5c5d97",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18528,
+      "position": 12,
+      "tags": [
+        "ok",
+        "oke",
+        "đồng ý",
+        "duyệt",
+        "chuẩn",
+        "like"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_13",
+      "file": "13_clap.webp",
+      "sha256": "425839a0c5292b4af2503b075ad2b5ef2a4ce723f5d0552098b50d9db1b40e9f",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 25832,
+      "position": 13,
+      "tags": [
+        "vỗ tay",
+        "giỏi",
+        "xuất sắc",
+        "tuyệt",
+        "clap"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_14",
+      "file": "14_mind_blown.webp",
+      "sha256": "8aa9242d16059c343fd48a980da580f6d4fb94544a676acdfea4d54826ea9e2b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 30550,
+      "position": 14,
+      "tags": [
+        "nổ não",
+        "lag",
+        "lú",
+        "hết cứu",
+        "mindblown"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_15",
+      "file": "15_party.webp",
+      "sha256": "a557662d0ec832b44480ec53beefc51f37459e84f14eec053a3066069bf920ba",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 27370,
+      "position": 15,
+      "tags": [
+        "chúc mừng",
+        "vui quá",
+        "quẩy",
+        "party",
+        "yay"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_fluent_reactions_16",
+      "file": "16_sweat.webp",
+      "sha256": "753185f28648bb3567811a0b3d3f357ba922b42d70377013c98373c361b71c65",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23404,
+      "position": 16,
+      "tags": [
+        "hơi quê",
+        "ngại",
+        "cười trừ",
+        "á",
+        "oof",
+        "sweat"
+      ]
+    }
+  ]
+}
