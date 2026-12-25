@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -209,19 +210,23 @@ class UtilityRepository(
             while (keys.hasNext()) {
                 val category = keys.next()
                 val array = root.optJSONArray(category) ?: continue
-                val items = ArrayList<String>(array.length())
-                for (index in 0 until array.length()) {
-                    val value = array.optString(index, "").trim()
-                    if (value.isNotEmpty()) {
-                        items.add(value)
-                    }
-                }
-                result[category] = items
+                result[category] = extractNonBlankStrings(array)
             }
             result
         } catch (_: JSONException) {
             emptyMap()
         }
+    }
+
+    private fun extractNonBlankStrings(array: JSONArray): List<String> {
+        val items = ArrayList<String>(array.length())
+        for (index in 0 until array.length()) {
+            val value = array.optString(index, "").trim()
+            if (value.isNotEmpty()) {
+                items.add(value)
+            }
+        }
+        return items
     }
 
     companion object {

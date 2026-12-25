@@ -68,7 +68,8 @@ class ClipboardMonitor(
     }
 
     suspend fun processClipData(clipData: ClipData?): Boolean {
-        if (!monitoringEnabled || sensitiveFieldActive || clipData == null || clipData.itemCount <= 0) {
+        val isActive = monitoringEnabled && !sensitiveFieldActive
+        if (!isActive || clipData == null || clipData.itemCount <= 0) {
             return false
         }
         val description = clipData.description
