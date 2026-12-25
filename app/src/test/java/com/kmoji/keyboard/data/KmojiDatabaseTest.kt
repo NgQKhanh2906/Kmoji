@@ -35,7 +35,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun fts4SyncsOnInsertUpdateAndDelete() = runBlocking {
+    fun fts4SyncsOnInsertUpdateAndDelete(): Unit = runBlocking {
         val dao = database.stickerDao()
         dao.insertPack(
             StickerPackEntity(
@@ -68,7 +68,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun deletingPackCascadesToStickersAndRecents() = runBlocking {
+    fun deletingPackCascadesToStickersAndRecents(): Unit = runBlocking {
         val dao = database.stickerDao()
         dao.insertPack(
             StickerPackEntity(
@@ -100,7 +100,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun upsertRecentStickerIncrementsUseCountAndUpdatesTimestamp() = runBlocking {
+    fun upsertRecentStickerIncrementsUseCountAndUpdatesTimestamp(): Unit = runBlocking {
         val dao = database.stickerDao()
         dao.insertPack(
             StickerPackEntity(
@@ -132,7 +132,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun trimUnpinnedClipboardKeepsLatest30UnpinnedAndAllPinned() = runBlocking {
+    fun trimUnpinnedClipboardKeepsLatest30UnpinnedAndAllPinned(): Unit = runBlocking {
         val clipboardDao = database.clipboardDao()
         for (i in 1..5) {
             clipboardDao.insert(
@@ -170,7 +170,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun fts4SearchOn200StickersCompletesWithin20Ms() = runBlocking {
+    fun fts4SearchOn200StickersCompletesWithin20Ms(): Unit = runBlocking {
         val dao = database.stickerDao()
         dao.insertPack(
             StickerPackEntity(
@@ -206,7 +206,7 @@ class KmojiDatabaseTest {
     }
 
     @Test
-    fun foreignKeysPragmaEnabledAndAuxiliaryDaosWork() = runBlocking {
+    fun foreignKeysPragmaEnabledAndAuxiliaryDaosWork(): Unit = runBlocking {
         val fkEnabled = database.openHelper.writableDatabase.query("PRAGMA foreign_keys").use { cursor ->
             if (cursor.moveToFirst()) cursor.getInt(0) else 0
         }
