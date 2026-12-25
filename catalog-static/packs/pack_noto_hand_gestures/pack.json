@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "pack_id": "pack_noto_hand_gestures",
+  "name": "Cử chỉ Tay & Phản ứng",
+  "author": "Google Noto Emoji",
+  "license": "Apache-2.0",
+  "attribution_url": "https://github.com/googlefonts/noto-emoji",
+  "category": "fluent_3d",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "pack_noto_hand_gestures_01",
+      "file": "01_ok.webp",
+      "sha256": "f656f8c39e13c0554f1f8e1bfbc35c6bc0b2325f288dd8bc5024bdcae57f983e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16268,
+      "position": 1,
+      "tags": [
+        "ok",
+        "đồng ý",
+        "duyệt",
+        "chuẩn",
+        "okay"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_02",
+      "file": "02_thumbs_up.webp",
+      "sha256": "0a2fab2c4ba8fcced38758a1a671af7e0e12595c96d446ba381202e0a02da0f2",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16452,
+      "position": 2,
+      "tags": [
+        "like",
+        "ngon",
+        "chuẩn",
+        "đồng ý",
+        "thumbs up"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_03",
+      "file": "03_thumbs_down.webp",
+      "sha256": "d183f6f3323854c2bb02114fa469f3bffb8e4b33d55251b4fbcdd578c371b3b0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15896,
+      "position": 3,
+      "tags": [
+        "không",
+        "chán",
+        "tệ",
+        "no",
+        "dislike"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_04",
+      "file": "04_clap.webp",
+      "sha256": "0ff1afceda08d251f4f9651d7c7bd018e84bd30aa4297492684520edd96965e5",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15980,
+      "position": 4,
+      "tags": [
+        "vỗ tay",
+        "giỏi",
+        "tuyệt",
+        "clap",
+        "applause"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_05",
+      "file": "05_wave_hi.webp",
+      "sha256": "43c00802bcdcafa6256c835748074ba69f19e1cef1f2c8204b2b0788cee7d250",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17172,
+      "position": 5,
+      "tags": [
+        "hi",
+        "chào",
+        "xin chào",
+        "wave",
+        "hello"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_06",
+      "file": "06_peace.webp",
+      "sha256": "40ace7b0e6f1a88366a0c9a025c2fb9a4b9cec757241df21a65015600f93e903",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15174,
+      "position": 6,
+      "tags": [
+        "peace",
+        "hi",
+        "chụp ảnh",
+        "vui",
+        "yay"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_07",
+      "file": "07_heart_hand.webp",
+      "sha256": "dd85ccc6c60ef06fddd28e0319b82bf3173969ef6b36bf1d2967ac1d8f2f703c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15600,
+      "position": 7,
+      "tags": [
+        "thả tim",
+        "iu",
+        "yêu",
+        "love",
+        "heart"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_08",
+      "file": "08_pray_sorry.webp",
+      "sha256": "e0a931027cc77d334c725e9e79470ced681ca911491dfd250e1d0e3b14a167db",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15568,
+      "position": 8,
+      "tags": [
+        "xin lỗi",
+        "cảm ơn",
+        "làm ơn",
+        "sorry",
+        "please"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_09",
+      "file": "09_fist_bump.webp",
+      "sha256": "2b3cd412467f7630bb60d7e453b17f4207c14508bb793e477914ca508346f3ff",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16598,
+      "position": 9,
+      "tags": [
+        "chốt",
+        "cố lên",
+        "fist bump",
+        "chiến",
+        "ok"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_10",
+      "file": "10_flex_strong.webp",
+      "sha256": "c25289c971392472f463e4ee36fccdd680922776adfb7700d2bdbb847d08fb20",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16310,
+      "position": 10,
+      "tags": [
+        "cố lên",
+        "mạnh mẽ",
+        "chiến",
+        "strong",
+        "power"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_11",
+      "file": "11_raise_hand.webp",
+      "sha256": "a5991154490f412addb4252546c1e2b861d187706060717a39298452dc2a4dfe",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17370,
+      "position": 11,
+      "tags": [
+        "có mặt",
+        "em đây",
+        "điểm danh",
+        "hi",
+        "hand"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_12",
+      "file": "12_stop_wait.webp",
+      "sha256": "a7587a22232f1b8c6d8ef89b143da5b3b219bf19bc284ef9d775f66767d0285d",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16336,
+      "position": 12,
+      "tags": [
+        "dừng",
+        "khoan",
+        "chờ chút",
+        "stop",
+        "wait"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_13",
+      "file": "13_call_me.webp",
+      "sha256": "97333e57bbb368660ae211d6ac86d7fe15fa0f4cdbd76da5f0ffcfa2bf306b73",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16480,
+      "position": 13,
+      "tags": [
+        "gọi",
+        "alo",
+        "liên hệ",
+        "call",
+        "phone"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_14",
+      "file": "14_point_up.webp",
+      "sha256": "06159efec98c5aac9e0a4da59161e4051e5de6b3ed9f55caa2dd5f20057a3951",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16912,
+      "position": 14,
+      "tags": [
+        "chú ý",
+        "ý hay",
+        "này nhé",
+        "note",
+        "up"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_15",
+      "file": "15_rock_on.webp",
+      "sha256": "f48cd705e3e63db651552ff6cb78d507fec547995914e6e996e2bc2af6c5cb20",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 16674,
+      "position": 15,
+      "tags": [
+        "quẩy",
+        "ngầu",
+        "rock",
+        "chất",
+        "yay"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_16",
+      "file": "16_crossed.webp",
+      "sha256": "b1a5e71c36c0f4aabe98f9fa4597f8ab2bbc4cf5d46ea4e6a81d973752459d9e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15774,
+      "position": 16,
+      "tags": [
+        "may mắn",
+        "cầu nguyện",
+        "thi tốt",
+        "luck",
+        "wish"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_17",
+      "file": "17_snap_done.webp",
+      "sha256": "9c850d4c3797bf3b60f1ac19a8d552cb34e280797240e6106e94e60cbdbc56f7",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15644,
+      "position": 17,
+      "tags": [
+        "xong",
+        "hoàn tất",
+        "nhanh",
+        "done",
+        "check"
+      ]
+    },
+    {
+      "sticker_id": "pack_noto_hand_gestures_18",
+      "file": "18_salute.webp",
+      "sha256": "9bbaa8d307bdfa702b310bc365ab28d1099095fad140b1deb4a2cb2825cfa404",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18260,
+      "position": 18,
+      "tags": [
+        "rõ",
+        "tuân lệnh",
+        "nghiêm túc",
+        "salute",
+        "sir"
+      ]
+    }
+  ]
+}

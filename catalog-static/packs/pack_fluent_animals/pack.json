@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "pack_id": "pack_fluent_animals",
+  "name": "Thú cưng 3D Đáng yêu",
+  "author": "Microsoft Fluent Emoji",
+  "license": "MIT",
+  "attribution_url": "https://github.com/microsoft/fluentui-emoji",
+  "category": "cute",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "pack_fluent_animals_01",
+      "file": "01_cat_happy.webp",
+      "sha256": "b3d76faafb59e2e7140c686bca18aa5786686648351d3a039455ef84a63305c0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22292,
+      "position": 1,
+      "tags": [
+        "mèo",
+        "meo meo",
+        "cute",
+        "cat",
+        "dễ thương"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_02",
+      "file": "02_dog_shiba.webp",
+      "sha256": "5eabc98de16ae208ab82d9c348e8a903a580edde3722579f14c57d43608c24eb",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20730,
+      "position": 2,
+      "tags": [
+        "chó",
+        "shiba",
+        "cún",
+        "dog",
+        "gâu"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_03",
+      "file": "03_bear_brown.webp",
+      "sha256": "bc1b6c5f873b7b3ae1ab1c944dc83ef5ce69889637ad7ce0ef9fb2c7d2b81909",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22604,
+      "position": 3,
+      "tags": [
+        "gấu",
+        "gấu nâu",
+        "ôm",
+        "bear",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_04",
+      "file": "04_bunny_pink.webp",
+      "sha256": "e1bed42d887430067dedf3aa3f0029bb3b8ca8399f4d360e632c1cf6539c6215",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19550,
+      "position": 4,
+      "tags": [
+        "thỏ",
+        "bunny",
+        "rabbit",
+        "tai dài",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_05",
+      "file": "05_duck_yellow.webp",
+      "sha256": "a60832cda4c2ee5b3543cef23c7d09c0e129c3188b061bee80e4f697c95696ba",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17536,
+      "position": 5,
+      "tags": [
+        "vịt",
+        "quạc",
+        "duck",
+        "vàng",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_06",
+      "file": "06_frog_happy.webp",
+      "sha256": "2797b4b87938954639ca76338b1e202c418655a8394f3478df28958e3e2959db",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20258,
+      "position": 6,
+      "tags": [
+        "ếch",
+        "frog",
+        "xanh",
+        "meme",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_07",
+      "file": "07_fox_orange.webp",
+      "sha256": "72c29e98dfcdc34bf8d4f60b51a5e05e44ee6b7c1ac304bd53dc1e7cf3450fc0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24458,
+      "position": 7,
+      "tags": [
+        "cáo",
+        "fox",
+        "cam",
+        "tinh nghịch",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_08",
+      "file": "08_panda_cute.webp",
+      "sha256": "9946d9e563003a4387ee2b604ef1bd6f816d9561a629b9aa8abcbfeeacd3aa2e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20882,
+      "position": 8,
+      "tags": [
+        "gấu trúc",
+        "panda",
+        "cute",
+        "trắng đen",
+        "ngủ"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_09",
+      "file": "09_pig_pink.webp",
+      "sha256": "3a5984e4e0a8324c7f702c0ce4b5f9adc7d41c74985965819c96b96798031c0c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20126,
+      "position": 9,
+      "tags": [
+        "heo",
+        "lợn",
+        "pig",
+        "ủn ỉn",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_10",
+      "file": "10_tiger_cub.webp",
+      "sha256": "0344ebacda0dd63fe1c7834700f9927fb7d9e78d651a9f637aca2ce97710b451",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23658,
+      "position": 10,
+      "tags": [
+        "hổ",
+        "tiger",
+        "mạnh mẽ",
+        "cọp",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_11",
+      "file": "11_hamster.webp",
+      "sha256": "839d6b61a0a40634b40b2b0f1c4d7738dbbd124b141baefadf88ba702632ac0b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21674,
+      "position": 11,
+      "tags": [
+        "hamster",
+        "chuột",
+        "mũm mĩm",
+        "ăn",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_12",
+      "file": "12_koala.webp",
+      "sha256": "be68b9134bbbfeb15ee626e757a1a221fc319a243a15f62b783ac64eaac91c86",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20574,
+      "position": 12,
+      "tags": [
+        "koala",
+        "gấu túi",
+        "lười",
+        "ngủ",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_13",
+      "file": "13_penguin.webp",
+      "sha256": "6929fd8f5e07fb7aaea957b794980a14bfdeb973dd039bcd0fd37a5adeb3c61b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18892,
+      "position": 13,
+      "tags": [
+        "chim cánh cụt",
+        "penguin",
+        "lạnh",
+        "cute",
+        "lắc lư"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_14",
+      "file": "14_chick.webp",
+      "sha256": "c98de73368e8af2953fe7347d80ebdf2d7561daf018de28f4dd4bcc2e5e1dd36",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18020,
+      "position": 14,
+      "tags": [
+        "gà con",
+        "chick",
+        "chíp chíp",
+        "bé",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_15",
+      "file": "15_cow_milk.webp",
+      "sha256": "0350c552859f1a882bb05f07c6bd3f0506a389ec5ce0daa187d330d3d2ea22e8",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19724,
+      "position": 15,
+      "tags": [
+        "bò sữa",
+        "cow",
+        "sữa",
+        "úm bò",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_16",
+      "file": "16_sheep_fluff.webp",
+      "sha256": "64f79c0b6fc191d4dabfe821c08659217ecc1221b99acef9f23b4182ecaa9631",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18270,
+      "position": 16,
+      "tags": [
+        "cừu",
+        "sheep",
+        "bông",
+        "ngủ ngon",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_17",
+      "file": "17_raccoon.webp",
+      "sha256": "ffd24d5f833ab1808d3481d123f2de1c4e8df4484ebd0a69a27072df7441389d",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21138,
+      "position": 17,
+      "tags": [
+        "gấu mèo",
+        "raccoon",
+        "lầy",
+        "cute",
+        "ăn đêm"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_18",
+      "file": "18_owl_smart.webp",
+      "sha256": "bd5de68ecdc579b6e95f4b3c02d2491bf769caf60f20398fc389b07c02c49c93",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21730,
+      "position": 18,
+      "tags": [
+        "cú mèo",
+        "owl",
+        "thức đêm",
+        "học",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_19",
+      "file": "19_cat_black.webp",
+      "sha256": "ceef21b6fd7728f76888122e521489eb80b7d90c608f2933597fe77aacfe0dc9",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21052,
+      "position": 19,
+      "tags": [
+        "mèo đen",
+        "black cat",
+        "ngầu",
+        "cute",
+        "meo"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_animals_20",
+      "file": "20_red_panda.webp",
+      "sha256": "49869f0363e78d6bb2c675ec5286729457c05a30566cefeb3025bd1ab44f9fd7",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24402,
+      "position": 20,
+      "tags": [
+        "gấu trúc đỏ",
+        "red panda",
+        "dễ thương",
+        "cute",
+        "chậm rãi"
+      ]
+    }
+  ]
+}

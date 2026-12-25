@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "pack_id": "pack_kmoji_student_pack",
+  "name": "Sinh viên & Deadline",
+  "author": "Kmoji Original",
+  "license": "CC0",
+  "attribution_url": "https://github.com/NgQKhanh2906/Kmoji",
+  "category": "vn_meme",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "pack_kmoji_student_pack_01",
+      "file": "01_chay_deadline.webp",
+      "sha256": "d5cefafa6b85232c4c1dfc6cd01410afc5d7ecf6cf6d43db99f9e69c0654861a",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19118,
+      "position": 1,
+      "tags": [
+        "deadline",
+        "chạy bài",
+        "bận",
+        "code",
+        "thức đêm"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_02",
+      "file": "02_qua_mon.webp",
+      "sha256": "29635fbde69076a887111688fa997b3d5528e72eac0e8427ff64107bd658835a",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19626,
+      "position": 2,
+      "tags": [
+        "qua môn",
+        "điểm cao",
+        "vui",
+        "thi tốt",
+        "cố lên"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_03",
+      "file": "03_het_tien.webp",
+      "sha256": "519aca8db4e36d36c9282f39e60f134b65bb198367770f8c39cbf224d30224f0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18996,
+      "position": 3,
+      "tags": [
+        "hết tiền",
+        "nghèo",
+        "cháy túi",
+        "ví rỗng",
+        "sinh viên"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_04",
+      "file": "04_ngu_gat.webp",
+      "sha256": "08c3276224b8e609a5e8e4d6191a08e51e3bb9752ecd05b69720a12a5c8ffd29",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20750,
+      "position": 4,
+      "tags": [
+        "ngủ",
+        "buồn ngủ",
+        "ngủ gật",
+        "mệt",
+        "học"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_05",
+      "file": "05_ca_phe_dem.webp",
+      "sha256": "38b7aa9acd52bce7cfd4c18b1bb751f16e33bd76fc2847a80af2d2df7926d53c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18542,
+      "position": 5,
+      "tags": [
+        "cà phê",
+        "thức đêm",
+        "code",
+        "ôn thi",
+        "tỉnh táo"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_06",
+      "file": "06_xin_diem.webp",
+      "sha256": "f932b73a260980190dd3f266792b48ce812e3a94129fa3b85a55222a4ac9b091",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19370,
+      "position": 6,
+      "tags": [
+        "điểm",
+        "xin điểm",
+        "thi",
+        "thầy",
+        "cầu cứu"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_07",
+      "file": "07_nao_lag.webp",
+      "sha256": "e3b53f901b23dc48a99b0801cd93109aa93fed5284f7b3ae306e949c47e326a4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19248,
+      "position": 7,
+      "tags": [
+        "lag",
+        "lú",
+        "khó hiểu",
+        "học",
+        "brain"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_08",
+      "file": "08_toang_roi.webp",
+      "sha256": "7baca1775bf9e7e17bfec92a9d2c326850391cd77b7d2bf434a9a763c0dee91e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20120,
+      "position": 8,
+      "tags": [
+        "toang",
+        "hết cứu",
+        "xong",
+        "thi",
+        "deadline"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_09",
+      "file": "09_hoc_bai_di.webp",
+      "sha256": "4aa080aa4635eaccd40676c43c9abd44a4efddca084edcd12527d930e371f6bd",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18702,
+      "position": 9,
+      "tags": [
+        "học bài",
+        "ôn thi",
+        "tập trung",
+        "bài tập",
+        "nhắc"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_10",
+      "file": "10_thi_xong.webp",
+      "sha256": "a05c77b317a789e3c4e20a2d697c0d188fb7d0f00505493e52198b6f4f199d7d",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20460,
+      "position": 10,
+      "tags": [
+        "thi xong",
+        "nghỉ",
+        "đi chơi",
+        "vui",
+        "chill"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_11",
+      "file": "11_bao_cao.webp",
+      "sha256": "b4ef9d2485ede9dd36f1f7a7fccf708300ad592d90fc8d014a67d68c8acec76c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18356,
+      "position": 11,
+      "tags": [
+        "báo cáo",
+        "slide",
+        "thuyết trình",
+        "nộp bài",
+        "nhóm"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_12",
+      "file": "12_do_an.webp",
+      "sha256": "6e266af15370c501a6cdc5811301364c91b164004bacbb77bebc8fe2b47d17d0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19714,
+      "position": 12,
+      "tags": [
+        "đồ án",
+        "khó",
+        "code",
+        "bug",
+        "cứu"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_13",
+      "file": "13_co_len.webp",
+      "sha256": "d9a4cf6ed8b9d0bfa3340d4de1c6560390a295af6687ad50b40c7d803b4a207a",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20250,
+      "position": 13,
+      "tags": [
+        "cố lên",
+        "quyết tâm",
+        "sắp xong",
+        "chiến",
+        "thi"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_14",
+      "file": "14_doi_bung.webp",
+      "sha256": "4d05060c2f07cedad7017220c466fee0ead2b7760d081c07244964b3b8a9b1ce",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21650,
+      "position": 14,
+      "tags": [
+        "đói",
+        "ăn gì",
+        "cơm",
+        "trà sữa",
+        "học"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_15",
+      "file": "15_ok_thay.webp",
+      "sha256": "3abcf1b11c5bf633b401faf86cd995f9934ce590b05e69cca972bdefecb01817",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18012,
+      "position": 15,
+      "tags": [
+        "ok",
+        "dạ",
+        "vâng",
+        "thầy",
+        "nhóm"
+      ]
+    },
+    {
+      "sticker_id": "pack_kmoji_student_pack_16",
+      "file": "16_tot_nghiep.webp",
+      "sha256": "56259b0f50c475a9a26ea5326a3418de9e6637d1a873d93d411dad00a1f99abd",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19306,
+      "position": 16,
+      "tags": [
+        "tốt nghiệp",
+        "ra trường",
+        "đại học",
+        "vui",
+        "mừng"
+      ]
+    }
+  ]
+}
