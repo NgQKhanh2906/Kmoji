@@ -1,0 +1,68 @@
+name: Kmoji Security Gate
+
+on:
+  push:
+    branches: [develop, main, "ci/**", "security/**"]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: security-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  static-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Run Detekt Static Analysis
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle detekt --stacktrace
+
+      - name: Run Android Lint Security Checks
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle lintDebug
+
+      - name: Run Security Test Suite
+        env:
+          CATALOG_BASE_URL: ${{ secrets.CATALOG_BASE_URL || 'https://example.invalid/v1/' }}
+          KMOJI_RELEASE_CERT_SHA256: ${{ secrets.KMOJI_RELEASE_CERT_SHA256 || '' }}
+        run: gradle testDebugUnitTest --tests "com.kmoji.keyboard.security.*" --stacktrace

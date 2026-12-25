@@ -1,0 +1,43 @@
+buildUponDefaultConfig: true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated:
+      - "Composable"
+
+exceptions:
+  SwallowedException:
+    active: true
+    allowedExceptionNameRegex: "^(_|(ignore|expected).*)"
+  TooGenericExceptionCaught:
+    active: true
+    allowedExceptionNameRegex: "^(_|(ignore|expected).*)"
+  PrintStackTrace:
+    active: true
+
+potential-bugs:
+  UnsafeCast:
+    active: true
+  UnsafeCallOnNullableType:
+    active: true
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+    excludeCommentStatements: true
+  ReturnCount:
+    active: true
+    max: 5
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: "javax.net.ssl.X509TrustManager"
+        reason: "Custom TrustManager disables certificate validation unless reviewed explicitly."
+      - value: "javax.net.ssl.HostnameVerifier"
+        reason: "Custom HostnameVerifier risks MITM bypass."
+      - value: "org.apache.http.*"
+        reason: "Legacy Apache HTTP client is insecure and deprecated."
