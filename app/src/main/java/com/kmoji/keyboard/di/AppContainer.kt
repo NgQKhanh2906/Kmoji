@@ -8,6 +8,7 @@ import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
 import com.kmoji.keyboard.data.repository.StickerRepository
+import com.kmoji.keyboard.data.repository.UtilityRepository
 import com.kmoji.keyboard.ime.delivery.ClipboardFallbackHandler
 import com.kmoji.keyboard.ime.delivery.GifTranscoder
 import com.kmoji.keyboard.ime.delivery.MimeNegotiator
@@ -49,6 +50,14 @@ class AppContainer(context: Context) {
             stickerFileStore = stickerFileStore,
             gifCacheStore = gifCacheStore,
             pngCacheStore = pngCacheStore
+        )
+    }
+
+    val utilityRepository: UtilityRepository by lazy {
+        UtilityRepository(
+            context = applicationContext,
+            database = database,
+            stickerFileStore = stickerFileStore
         )
     }
 
