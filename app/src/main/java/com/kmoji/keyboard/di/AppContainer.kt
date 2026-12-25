@@ -1,12 +1,15 @@
 package com.kmoji.keyboard.di
 
 import android.content.Context
+import com.kmoji.keyboard.BuildConfig
 import com.kmoji.keyboard.data.local.BundledPackSeeder
 import com.kmoji.keyboard.data.local.GifCacheStore
 import com.kmoji.keyboard.data.local.KmojiDatabase
 import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
+import com.kmoji.keyboard.data.remote.CatalogApiService
+import com.kmoji.keyboard.data.repository.CatalogRepository
 import com.kmoji.keyboard.data.repository.StickerRepository
 import com.kmoji.keyboard.data.repository.UtilityRepository
 import com.kmoji.keyboard.ime.delivery.ClipboardFallbackHandler
@@ -58,6 +61,17 @@ class AppContainer(context: Context) {
             context = applicationContext,
             database = database,
             stickerFileStore = stickerFileStore
+        )
+    }
+
+    val catalogApiService: CatalogApiService by lazy {
+        CatalogApiService(baseUrl = BuildConfig.CATALOG_BASE_URL)
+    }
+
+    val catalogRepository: CatalogRepository by lazy {
+        CatalogRepository(
+            database = database,
+            apiService = catalogApiService
         )
     }
 
