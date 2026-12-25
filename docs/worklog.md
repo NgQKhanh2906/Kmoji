@@ -27,7 +27,7 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-09` | Phase 2 | Thiết lập `KmojiDatabase` (WAL + Foreign Keys + Export Schema) & Test Tích hợp DB | `feature/task-09-kmoji-database` | `DONE` | CI runs `51796545461`, `51796541322` & `51796545477` pass (`KmojiDatabaseTest`, KSP schema, `detekt`, `lintDebug`, `assembleDebug`); PR #18 |
 | `TASK-10` | Phase 2 | Thiết lập `KmojiFileProvider` (5 thư mục cô lập) & `StickerFileStore` | `feature/task-10-file-provider-store` | `DONE` | CI run `51780801131` pass (`StickerFileStoreTest`, `lintDebug`, `assembleDebug`); PR #10 |
 | `TASK-11` | Phase 2 | Triển khai `GifCacheStore` (`50 MB` LRU) & `PngCacheStore` (`30 MB` LRU) | `feature/task-11-media-cache-stores` | `DONE` | CI runs `51780895645` & `51780903931` pass (`MediaCacheStoreTest`, `lintDebug`, `assembleDebug`); PR #11 |
-| `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `—` | `TODO` | — |
+| `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `feature/task-12-bundled-assets-seeder` | `DONE` | CI runs `51801484146`, `51801484118` & `51801476296` pass (`BundledPackSeederTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #20 |
 | `TASK-13` | Phase 3 | Triển khai `VietnameseTagNormalizer` & `StickerRepository` (Read/Search/Favorite/Recent) | `—` | `TODO` | — |
 | `TASK-14` | Phase 3 | Hoàn thiện CRUD Bộ cá nhân & Giao dịch Nguyên tử (`@Transaction`) trong `StickerRepository` | `—` | `TODO` | — |
 | `TASK-15` | Phase 3 | Triển khai `UtilityRepository` & `ClipboardMonitor` (Chống lộ dữ liệu nhạy cảm) | `—` | `TODO` | — |
