@@ -49,7 +49,7 @@ import kotlin.coroutines.CoroutineContext
 class StickerDeliveryManagerTest {
 
     @Test
-    fun tier1TelegramCommitsWebpAndPngOnlyAppCommitsPng() = runBlocking {
+    fun tier1TelegramCommitsWebpAndPngOnlyAppCommitsPng(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val tgSticker = createStickerFixture(context, "pack_tg", "tg_01.webp", "1111aaaa2222bbbb")
         val tgCommitted = mutableListOf<Pair<String, Uri>>()
@@ -91,7 +91,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun tier2MessengerTranscodesGifAndHitsCacheOnSecondCall() = runBlocking {
+    fun tier2MessengerTranscodesGifAndHitsCacheOnSecondCall(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val sticker = createStickerFixture(context, "pack_msg", "msg_01.webp", "3333cccc4444dddd")
         val committedMimes = mutableListOf<String>()
@@ -117,7 +117,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun tier2GifTimeoutFallsThroughToClipboard() = runBlocking {
+    fun tier2GifTimeoutFallsThroughToClipboard(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val sticker = createStickerFixture(context, "pack_to", "to_01.webp", "4444dddd5555eeee")
         val scheduler = Executors.newSingleThreadScheduledExecutor()
@@ -151,7 +151,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun tier3ZaloWithEmptyMimesCopiesPngUriToClipboard() = runBlocking {
+    fun tier3ZaloWithEmptyMimesCopiesPngUriToClipboard(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val sticker = createStickerFixture(context, "pack_zalo", "zalo_01.webp", "5555eeee6666ffff")
         var commitCalled = false
@@ -187,7 +187,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun tier3CommitRejectedFallsThroughToClipboard() = runBlocking {
+    fun tier3CommitRejectedFallsThroughToClipboard(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val sticker = createStickerFixture(context, "pack_rej", "rej_01.webp", "6666ffff77770000")
         val attemptedMimes = mutableListOf<String>()
@@ -215,7 +215,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun tier4SharePreparedUriAndShareFromAppEmitSendIntent() = runBlocking {
+    fun tier4SharePreparedUriAndShareFromAppEmitSendIntent(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val sticker = createStickerFixture(context, "pack_share", "share_01.webp", "7777000088881111")
         val launched = mutableListOf<Intent>()
@@ -257,7 +257,7 @@ class StickerDeliveryManagerTest {
     }
 
     @Test
-    fun missingSourceFileReturnsFileMissingError() = runBlocking {
+    fun missingSourceFileReturnsFileMissingError(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val manager = createManager(context = context)
         val missing = StickerEntity(

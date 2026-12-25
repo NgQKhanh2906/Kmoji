@@ -37,7 +37,7 @@ class ClipboardFallbackHandler(
 
     private fun writeToSystemClipboard(uri: Uri, label: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: throw IllegalStateException("ClipboardManager unavailable")
+            ?: error("ClipboardManager unavailable")
         val clip = ClipData.newUri(context.contentResolver, label, uri)
         clipboard.setPrimaryClip(clip)
     }
