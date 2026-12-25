@@ -28,16 +28,16 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-10` | Phase 2 | Thiết lập `KmojiFileProvider` (5 thư mục cô lập) & `StickerFileStore` | `feature/task-10-file-provider-store` | `DONE` | CI run `51780801131` pass (`StickerFileStoreTest`, `lintDebug`, `assembleDebug`); PR #10 |
 | `TASK-11` | Phase 2 | Triển khai `GifCacheStore` (`50 MB` LRU) & `PngCacheStore` (`30 MB` LRU) | `feature/task-11-media-cache-stores` | `DONE` | CI runs `51780895645` & `51780903931` pass (`MediaCacheStoreTest`, `lintDebug`, `assembleDebug`); PR #11 |
 | `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `feature/task-12-bundled-assets-seeder` | `DONE` | CI runs `51801484146`, `51801484118` & `51801476296` pass (`BundledPackSeederTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #20 |
-| `TASK-13` | Phase 3 | Triển khai `VietnameseTagNormalizer` & `StickerRepository` (Read/Search/Favorite/Recent) | `—` | `TODO` | — |
-| `TASK-14` | Phase 3 | Hoàn thiện CRUD Bộ cá nhân & Giao dịch Nguyên tử (`@Transaction`) trong `StickerRepository` | `—` | `TODO` | — |
-| `TASK-15` | Phase 3 | Triển khai `UtilityRepository` & `ClipboardMonitor` (Chống lộ dữ liệu nhạy cảm) | `—` | `TODO` | — |
-| `TASK-16` | Phase 3 | Xây dựng `catalog-static/` (5 bộ mẫu mở), `build_catalog.py` & `catalog-validate.yml` | `—` | `TODO` | — |
-| `TASK-17` | Phase 3 | Triển khai `CatalogApiService` (HTTPS-only + `ETag` + Response Cap) & `CatalogRepository` | `—` | `TODO` | — |
-| `TASK-18` | Phase 3 | Triển khai `PackDownloadWorker` (Resume `Range`, SHA-256, Zip Slip & Zip Bomb Guard) | `—` | `TODO` | — |
-| `TASK-19` | Phase 3 | Triển khai `PngTranscoder`, `GifTranscoder` & `MimeNegotiator` | `—` | `TODO` | — |
-| `TASK-20` | Phase 3 | Triển khai `ClipboardFallbackHandler`, `ShareIntentFallbackHandler` & `StickerDeliveryManager` | `—` | `TODO` | — |
-| `TASK-21` | Phase 3 | Triển khai Studio Core (`ImageImportHelper`, `SubjectSegmenterHelper`, `MaskBrushEngine`) | `—` | `TODO` | — |
-| `TASK-22` | Phase 3 | Triển khai Studio Export (`StickerOutlineRenderer`, `TextOverlayState`, `WebpStickerExporter`) | `—` | `TODO` | — |
+| `TASK-13` | Phase 3 | Triển khai `VietnameseTagNormalizer` & `StickerRepository` (Read/Search/Favorite/Recent) | `feature/task-13-sticker-repository-read` | `DONE` | CI runs `51815402384` & `51815402386` pass (`VietnameseTagNormalizerTest`, `StickerRepositoryReadTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #22 |
+| `TASK-14` | Phase 3 | Hoàn thiện CRUD Bộ cá nhân & Giao dịch Nguyên tử (`@Transaction`) trong `StickerRepository` | `feature/task-14-sticker-repository-crud` | `DONE` | CI runs `51816648026` & `51816648052` pass (`StickerRepositoryCrudTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #23 |
+| `TASK-15` | Phase 3 | Triển khai `UtilityRepository` & `ClipboardMonitor` (Chống lộ dữ liệu nhạy cảm) | `feature/task-15-utility-clipboard` | `DONE` | CI runs `51818680668` & `51818680682` pass (`UtilityRepositoryTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #24 |
+| `TASK-16` | Phase 3 | Xây dựng `catalog-static/` (5 bộ mẫu mở), `build_catalog.py` & `catalog-validate.yml` | `feature/task-16-catalog-static` | `DONE` | CI runs `51783875882`, `51783875994` & `51783875953` (`Kmoji Catalog Validate`) pass (`test_build_catalog.py`, 5 bộ mẫu + `catalog.json`); PR #15 |
+| `TASK-17` | Phase 3 | Triển khai `CatalogApiService` (HTTPS-only + `ETag` + Response Cap) & `CatalogRepository` | `feature/task-17-catalog-api-repository` | `DONE` | CI runs `51819779470` & `51819779533` pass (`CatalogApiServiceTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #25 |
+| `TASK-18` | Phase 3 | Triển khai `PackDownloadWorker` (Resume `Range`, SHA-256, Zip Slip & Zip Bomb Guard) | `feature/task-18-pack-download-worker` | `DONE` | CI runs `51830108766` & `51830108707` pass (`PackDownloadWorkerTest`: low storage, Zip Slip, Zip Bomb size/entries, SHA-256, Range 206 resume, Room FTS4, HTTPS/404, `detekt`, `lintDebug`, `assembleDebug`); PR #26 |
+| `TASK-19` | Phase 3 | Triển khai `PngTranscoder`, `GifTranscoder` & `MimeNegotiator` | `feature/task-19-transcoders-negotiator` | `DONE` | CI runs `51795005326` & `51795005381` pass (`MimeNegotiatorTest`, `TranscoderTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #16 |
+| `TASK-20` | Phase 3 | Triển khai `ClipboardFallbackHandler`, `ShareIntentFallbackHandler` & `StickerDeliveryManager` | `feature/task-20-delivery-manager` | `DONE` | CI runs `51813284514` & `51813284524` pass (`StickerDeliveryManagerTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #19 |
+| `TASK-21` | Phase 3 | Triển khai Studio Core (`ImageImportHelper`, `SubjectSegmenterHelper`, `MaskBrushEngine`) | `feature/task-21-studio-core` | `DONE` | CI runs `51783250280` & `51783250296` pass (`ImageImportHelperTest`, `SubjectSegmenterHelperTest`, `MaskBrushEngineTest`, `detekt`, `lintDebug`); PR #14 |
+| `TASK-22` | Phase 3 | Triển khai Studio Export (`StickerOutlineRenderer`, `TextOverlayState`, `WebpStickerExporter`) | `feature/task-22-studio-export` | `DONE` | CI runs `51783150308` & `51783150408` pass (`StickerOutlineRendererTest`, `WebpStickerExporterTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #13 |
 | `TASK-23` | Phase 4 | Thiết lập `KmojiTheme` (Light/Dark AMOLED) & Shared UI Component Kit | `—` | `TODO` | — |
 | `TASK-24` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Companion App (Kho Sticker, Chi tiết, Bộ của tôi, Cài đặt) | `—` | `TODO` | — |
 | `TASK-25` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Sticker Studio & Bàn phím Phụ (`KmojiStickerImeService` Preview) | `—` | `TODO` | — |
@@ -56,6 +56,10 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 ---
 
 ## Nhật ký Mốc Quan trọng (Changelog)
+
+### 2026-12-26 — Hoàn thành Gate 3 (100% Phase 3: `TASK-13` đến `TASK-22`)
+- Hoàn thiện task cuối cùng của Phase 3 (`TASK-18`: `PackDownloadWorker` + `PackDownloadWorkerTest`, PR #26) với đầy đủ Resume `Range 206`, kiểm tra dung lượng `>= 50 MB`, SHA-256, chặn Zip Slip, chặn Zip Bomb (`<= 30 MB`, `<= 100` entries), kiểm tra WebP magic bytes và ghi nguyên tử Room `@Transaction`.
+- Đồng bộ trạng thái `DONE` cho toàn bộ 10 task Phase 3 (`TASK-13..TASK-22`) kèm mã PR và kết quả Cloud CI (`Kmoji Android CI`, `Kmoji Security Gate`, `Kmoji Catalog Validate`); sẵn sàng bước sang Phase 4 (`TASK-23..TASK-26`).
 
 ### 2026-12-25 — Nâng cấp lên Lộ trình 36 Task từ Gốc lên & Gia cố Bảo mật
 - Tái cấu trúc `docs/roadmap.md` thành **6 Phase / 36 Task** theo đúng trình tự đáy-lên: Hạ tầng & Bảo mật -> Database -> Backend/Domain -> Frontend Wireframe & Demo APK -> Frontend Thực tế -> Security Audit & Release.
