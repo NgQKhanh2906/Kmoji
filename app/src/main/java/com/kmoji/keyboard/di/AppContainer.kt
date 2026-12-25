@@ -2,6 +2,7 @@ package com.kmoji.keyboard.di
 
 import android.content.Context
 import com.kmoji.keyboard.data.local.GifCacheStore
+import com.kmoji.keyboard.data.local.KmojiDatabase
 import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
@@ -24,5 +25,9 @@ class AppContainer(context: Context) {
 
     val pngCacheStore: PngCacheStore by lazy {
         PngCacheStore.create(applicationContext)
+    }
+
+    val database: KmojiDatabase by lazy {
+        KmojiDatabase.create(applicationContext)
     }
 }
