@@ -22,7 +22,7 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-04` | Phase 1 | Triển khai `InputSanitizer` & `ImageMagicBytesValidator` (Chống FTS Injection, Image Bomb & Giả mạo MIME) | `security/task-04-input-sanitizer` | `DONE` | CI run `51773195160` pass (`InputSanitizerTest`, `ImageMagicBytesValidatorTest`, `lintDebug`); PR #7 |
 | `TASK-05` | Phase 1 | Triển khai `KmojiPreferences` (DataStore) & `AppContainer` DI | `feature/task-05-preferences-di` | `DONE` | CI run `51774549642` pass (`KmojiPreferencesTest`, `lintDebug`, `assembleDebug`); PR #8 |
 | `TASK-06` | Phase 1 | Thiết lập CI Security Gate (`.github/workflows/security-check.yml` & `detekt.yml`) | `ci/task-06-security-gate` | `DONE` | CI runs `51776926789` (`secret-scan`, `detekt`, `lintDebug`, `security.*`) & `51776926792` pass; PR #9 |
-| `TASK-07` | Phase 2 | Định nghĩa 8 Room Entities & Bảng ảo `stickers_fts` FTS4 | `—` | `TODO` | — |
+| `TASK-07` | Phase 2 | Định nghĩa 8 Room Entities & Bảng ảo `stickers_fts` FTS4 | `feature/task-07-room-entities` | `DONE` | CI runs `51782533204` & `51782533140` pass (`EntitiesCompilationTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #12 |
 | `TASK-08` | Phase 2 | Triển khai 5 Room DAO Interfaces | `—` | `TODO` | — |
 | `TASK-09` | Phase 2 | Thiết lập `KmojiDatabase` (WAL + Foreign Keys + Export Schema) & Test Tích hợp DB | `—` | `TODO` | — |
 | `TASK-10` | Phase 2 | Thiết lập `KmojiFileProvider` (5 thư mục cô lập) & `StickerFileStore` | `feature/task-10-file-provider-store` | `DONE` | CI run `51780801131` pass (`StickerFileStoreTest`, `lintDebug`, `assembleDebug`); PR #10 |
