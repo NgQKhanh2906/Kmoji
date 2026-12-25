@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
  * Coordinates reactive reads, FTS4 Vietnamese search, favorites, and recent usage tracking
  * over [KmojiDatabase].
  */
+@Suppress("TooManyFunctions")
 class StickerRepository(
     database: KmojiDatabase,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
