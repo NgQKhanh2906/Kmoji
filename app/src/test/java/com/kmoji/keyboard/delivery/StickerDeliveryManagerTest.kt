@@ -14,6 +14,7 @@ import android.view.View
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import com.google.common.truth.Truth.assertThat
@@ -31,6 +32,8 @@ import com.kmoji.keyboard.ime.delivery.StickerDeliveryResult
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +50,15 @@ import kotlin.coroutines.CoroutineContext
 @Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StickerDeliveryManagerTest {
+
+    @Before
+    @After
+    fun resetFileProviderCache() {
+        val field = FileProvider::class.java.getDeclaredField("sCache")
+        field.isAccessible = true
+        val cache = field.get(null) as? MutableMap<*, *>
+        cache?.clear()
+    }
 
     @Test
     fun tier1TelegramCommitsWebpAndPngOnlyAppCommitsPng(): Unit = runBlocking {
