@@ -1,6 +1,7 @@
 package com.kmoji.keyboard.di
 
 import android.content.Context
+import com.kmoji.keyboard.data.local.BundledPackSeeder
 import com.kmoji.keyboard.data.local.GifCacheStore
 import com.kmoji.keyboard.data.local.KmojiDatabase
 import com.kmoji.keyboard.data.local.KmojiPreferences
@@ -29,5 +30,9 @@ class AppContainer(context: Context) {
 
     val database: KmojiDatabase by lazy {
         KmojiDatabase.create(applicationContext)
+    }
+
+    val bundledPackSeeder: BundledPackSeeder by lazy {
+        BundledPackSeeder(applicationContext, database, stickerFileStore, preferences)
     }
 }

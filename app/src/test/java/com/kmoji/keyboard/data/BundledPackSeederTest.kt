@@ -60,7 +60,7 @@ class BundledPackSeederTest {
     }
 
     @Test
-    fun seedIfNeededCopiesBundledPacksAndQuickPhrasesOnFirstRun() = runBlocking {
+    fun seedIfNeededCopiesBundledPacksAndQuickPhrasesOnFirstRun(): Unit = runBlocking {
         val seeded = seeder.seedIfNeeded()
         assertThat(seeded).isTrue()
 
@@ -94,7 +94,7 @@ class BundledPackSeederTest {
     }
 
     @Test
-    fun seedIfNeededIsIdempotentOnSecondRun() = runBlocking {
+    fun seedIfNeededIsIdempotentOnSecondRun(): Unit = runBlocking {
         val firstRun = seeder.seedIfNeeded()
         val secondRun = seeder.seedIfNeeded()
 
