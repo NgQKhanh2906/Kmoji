@@ -7,6 +7,12 @@ import com.kmoji.keyboard.data.local.KmojiDatabase
 import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
+import com.kmoji.keyboard.ime.delivery.ClipboardFallbackHandler
+import com.kmoji.keyboard.ime.delivery.GifTranscoder
+import com.kmoji.keyboard.ime.delivery.MimeNegotiator
+import com.kmoji.keyboard.ime.delivery.PngTranscoder
+import com.kmoji.keyboard.ime.delivery.ShareIntentFallbackHandler
+import com.kmoji.keyboard.ime.delivery.StickerDeliveryManager
 
 class AppContainer(context: Context) {
 
@@ -34,5 +40,37 @@ class AppContainer(context: Context) {
 
     val bundledPackSeeder: BundledPackSeeder by lazy {
         BundledPackSeeder(applicationContext, database, stickerFileStore, preferences)
+    }
+
+    val mimeNegotiator: MimeNegotiator by lazy {
+        MimeNegotiator()
+    }
+
+    val gifTranscoder: GifTranscoder by lazy {
+        GifTranscoder(gifCacheStore)
+    }
+
+    val pngTranscoder: PngTranscoder by lazy {
+        PngTranscoder(pngCacheStore)
+    }
+
+    val clipboardFallbackHandler: ClipboardFallbackHandler by lazy {
+        ClipboardFallbackHandler(applicationContext)
+    }
+
+    val shareIntentFallbackHandler: ShareIntentFallbackHandler by lazy {
+        ShareIntentFallbackHandler(applicationContext)
+    }
+
+    val stickerDeliveryManager: StickerDeliveryManager by lazy {
+        StickerDeliveryManager(
+            context = applicationContext,
+            stickerFileStore = stickerFileStore,
+            mimeNegotiator = mimeNegotiator,
+            gifTranscoder = gifTranscoder,
+            pngTranscoder = pngTranscoder,
+            clipboardFallbackHandler = clipboardFallbackHandler,
+            shareIntentFallbackHandler = shareIntentFallbackHandler
+        )
     }
 }
