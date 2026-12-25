@@ -80,7 +80,9 @@ class GifTranscoder(
         BitmapFactory.decodeFile(sourceFile.absolutePath, bounds)
         val outW = bounds.outWidth
         val outH = bounds.outHeight
-        if (outW <= 0 || outH <= 0 || outW > MAX_INPUT_DIMENSION_PX || outH > MAX_INPUT_DIMENSION_PX) {
+        val invalidBounds = outW <= 0 || outH <= 0
+        val exceedsLimit = outW > MAX_INPUT_DIMENSION_PX || outH > MAX_INPUT_DIMENSION_PX
+        if (invalidBounds || exceedsLimit) {
             return null
         }
         var sample = 1
