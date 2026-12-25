@@ -24,10 +24,10 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-06` | Phase 1 | Thiết lập CI Security Gate (`.github/workflows/security-check.yml` & `detekt.yml`) | `ci/task-06-security-gate` | `DONE` | CI runs `51776926789` (`secret-scan`, `detekt`, `lintDebug`, `security.*`) & `51776926792` pass; PR #9 |
 | `TASK-07` | Phase 2 | Định nghĩa 8 Room Entities & Bảng ảo `stickers_fts` FTS4 | `feature/task-07-room-entities` | `DONE` | CI runs `51782533204` & `51782533140` pass (`EntitiesCompilationTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #12 |
 | `TASK-08` | Phase 2 | Triển khai 5 Room DAO Interfaces | `feature/task-08-room-daos` | `DONE` | CI runs `51793476555`, `51793470095` & `51793476632` pass (`compileDebugKotlin`, `detekt`, `lintDebug`, `assembleDebug`); PR #17 |
-| `TASK-09` | Phase 2 | Thiết lập `KmojiDatabase` (WAL + Foreign Keys + Export Schema) & Test Tích hợp DB | `—` | `TODO` | — |
+| `TASK-09` | Phase 2 | Thiết lập `KmojiDatabase` (WAL + Foreign Keys + Export Schema) & Test Tích hợp DB | `feature/task-09-kmoji-database` | `DONE` | CI runs `51796545461`, `51796541322` & `51796545477` pass (`KmojiDatabaseTest`, KSP schema, `detekt`, `lintDebug`, `assembleDebug`); PR #18 |
 | `TASK-10` | Phase 2 | Thiết lập `KmojiFileProvider` (5 thư mục cô lập) & `StickerFileStore` | `feature/task-10-file-provider-store` | `DONE` | CI run `51780801131` pass (`StickerFileStoreTest`, `lintDebug`, `assembleDebug`); PR #10 |
 | `TASK-11` | Phase 2 | Triển khai `GifCacheStore` (`50 MB` LRU) & `PngCacheStore` (`30 MB` LRU) | `feature/task-11-media-cache-stores` | `DONE` | CI runs `51780895645` & `51780903931` pass (`MediaCacheStoreTest`, `lintDebug`, `assembleDebug`); PR #11 |
-| `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `—` | `TODO` | — |
+| `TASK-12` | Phase 2 | Chuẩn bị Tài nguyên Tĩnh (`assets/`, `res/`) & `BundledPackSeeder` | `feature/task-12-bundled-assets-seeder` | `DONE` | CI runs `51801484146`, `51801484118` & `51801476296` pass (`BundledPackSeederTest`, `detekt`, `lintDebug`, `assembleDebug`); PR #20 |
 | `TASK-13` | Phase 3 | Triển khai `VietnameseTagNormalizer` & `StickerRepository` (Read/Search/Favorite/Recent) | `—` | `TODO` | — |
 | `TASK-14` | Phase 3 | Hoàn thiện CRUD Bộ cá nhân & Giao dịch Nguyên tử (`@Transaction`) trong `StickerRepository` | `—` | `TODO` | — |
 | `TASK-15` | Phase 3 | Triển khai `UtilityRepository` & `ClipboardMonitor` (Chống lộ dữ liệu nhạy cảm) | `—` | `TODO` | — |
