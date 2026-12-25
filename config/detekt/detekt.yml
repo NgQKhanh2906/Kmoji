@@ -1,5 +1,3 @@
-buildUponDefaultConfig: true
-
 naming:
   FunctionNaming:
     active: true
