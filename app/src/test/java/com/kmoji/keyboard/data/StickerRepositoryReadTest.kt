@@ -1,7 +1,10 @@
 package com.kmoji.keyboard.data
 
 import com.google.common.truth.Truth.assertThat
+import com.kmoji.keyboard.data.local.GifCacheStore
 import com.kmoji.keyboard.data.local.KmojiDatabase
+import com.kmoji.keyboard.data.local.PngCacheStore
+import com.kmoji.keyboard.data.local.StickerFileStore
 import com.kmoji.keyboard.data.local.entity.StickerEntity
 import com.kmoji.keyboard.data.local.entity.StickerPackEntity
 import com.kmoji.keyboard.data.repository.StickerRepository
@@ -32,6 +35,9 @@ class StickerRepositoryReadTest {
         fakeNowMs = 1_700_000_000L
         repository = StickerRepository(
             database = database,
+            stickerFileStore = StickerFileStore(context),
+            gifCacheStore = GifCacheStore.create(context),
+            pngCacheStore = PngCacheStore.create(context),
             ioDispatcher = Dispatchers.Unconfined,
             clockMs = { fakeNowMs }
         )

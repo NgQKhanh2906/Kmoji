@@ -118,6 +118,18 @@ interface StickerDao {
     @Query("UPDATE stickers SET pack_id = :targetPackId WHERE sticker_id = :stickerId")
     suspend fun moveStickerToPack(stickerId: String, targetPackId: String)
 
+    @Query(
+        "UPDATE stickers SET pack_id = :targetPackId, file_path = :filePath " +
+            "WHERE sticker_id = :stickerId"
+    )
+    suspend fun moveStickerToPackWithPath(stickerId: String, targetPackId: String, filePath: String)
+
+    @Query(
+        "SELECT file_path FROM stickers WHERE pack_id = :packId " +
+            "ORDER BY position ASC, created_at DESC LIMIT 1"
+    )
+    suspend fun getFirstStickerFilePath(packId: String): String?
+
     @Query("DELETE FROM stickers WHERE sticker_id = :stickerId")
     suspend fun deleteStickerById(stickerId: String)
 
