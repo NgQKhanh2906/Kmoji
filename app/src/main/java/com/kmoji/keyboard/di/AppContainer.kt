@@ -1,7 +1,9 @@
 package com.kmoji.keyboard.di
 
 import android.content.Context
+import com.kmoji.keyboard.data.local.GifCacheStore
 import com.kmoji.keyboard.data.local.KmojiPreferences
+import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
 
 class AppContainer(context: Context) {
@@ -14,5 +16,13 @@ class AppContainer(context: Context) {
 
     val stickerFileStore: StickerFileStore by lazy {
         StickerFileStore(applicationContext)
+    }
+
+    val gifCacheStore: GifCacheStore by lazy {
+        GifCacheStore.create(applicationContext)
+    }
+
+    val pngCacheStore: PngCacheStore by lazy {
+        PngCacheStore.create(applicationContext)
     }
 }
