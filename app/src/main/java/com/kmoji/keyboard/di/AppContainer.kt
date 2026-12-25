@@ -44,7 +44,12 @@ class AppContainer(context: Context) {
     }
 
     val stickerRepository: StickerRepository by lazy {
-        StickerRepository(database)
+        StickerRepository(
+            database = database,
+            stickerFileStore = stickerFileStore,
+            gifCacheStore = gifCacheStore,
+            pngCacheStore = pngCacheStore
+        )
     }
 
     val mimeNegotiator: MimeNegotiator by lazy {
