@@ -7,6 +7,7 @@ import com.kmoji.keyboard.data.local.KmojiDatabase
 import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
+import com.kmoji.keyboard.data.repository.StickerRepository
 import com.kmoji.keyboard.ime.delivery.ClipboardFallbackHandler
 import com.kmoji.keyboard.ime.delivery.GifTranscoder
 import com.kmoji.keyboard.ime.delivery.MimeNegotiator
@@ -40,6 +41,10 @@ class AppContainer(context: Context) {
 
     val bundledPackSeeder: BundledPackSeeder by lazy {
         BundledPackSeeder(applicationContext, database, stickerFileStore, preferences)
+    }
+
+    val stickerRepository: StickerRepository by lazy {
+        StickerRepository(database)
     }
 
     val mimeNegotiator: MimeNegotiator by lazy {
