@@ -20,7 +20,7 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-02` | Phase 1 | Khóa Bảo mật `AndroidManifest.xml`, `network_security_config.xml`, `backup_rules` & `proguard-rules.pro` | `security/task-02-manifest-hardening` | `DONE` | CI run `51771933616` pass (`ManifestSecurityTest`, `lintDebug`, `assembleDebug`); PR #5 |
 | `TASK-03` | Phase 1 | Triển khai `AppIntegrityGuard` (Chống Tamper APK, Kiểm tra Chữ ký & Debugger) | `security/task-03-integrity-guard` | `DONE` | CI run `51772419880` pass (`AppIntegrityGuardTest`, `lintDebug`, `assembleDebug`); PR #6 |
 | `TASK-04` | Phase 1 | Triển khai `InputSanitizer` & `ImageMagicBytesValidator` (Chống FTS Injection, Image Bomb & Giả mạo MIME) | `security/task-04-input-sanitizer` | `DONE` | CI run `51773195160` pass (`InputSanitizerTest`, `ImageMagicBytesValidatorTest`, `lintDebug`); PR #7 |
-| `TASK-05` | Phase 1 | Triển khai `KmojiPreferences` (DataStore) & `AppContainer` DI | `feature/task-05-preferences-di` | `IN_PROGRESS` | Đang triển khai và chờ CI kiểm chứng |
+| `TASK-05` | Phase 1 | Triển khai `KmojiPreferences` (DataStore) & `AppContainer` DI | `feature/task-05-preferences-di` | `DONE` | CI run `51774549642` pass (`KmojiPreferencesTest`, `lintDebug`, `assembleDebug`); PR #8 |
 | `TASK-06` | Phase 1 | Thiết lập CI Security Gate (`.github/workflows/security-check.yml` & `detekt.yml`) | `—` | `TODO` | — |
 | `TASK-07` | Phase 2 | Định nghĩa 8 Room Entities & Bảng ảo `stickers_fts` FTS4 | `—` | `TODO` | — |
 | `TASK-08` | Phase 2 | Triển khai 5 Room DAO Interfaces | `—` | `TODO` | — |
