@@ -17,7 +17,7 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | Mã Task | Giai đoạn | Tên Task | Nhánh Git | Trạng thái | Ghi chú & Kết quả Kiểm thử |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TASK-01` | Phase 1 | Khởi tạo Gradle Project Kotlin/Compose & Workflow `android-ci.yml` | `feature/task-01-project-setup` | `DONE` | PR #3 đã merge vào `main`; `Kmoji Android CI` run `51652061607` pass (`testDebugUnitTest`, `lintDebug`, `assembleDebug`), đã xuất artifact `kmoji-debug-apk` |
-| `TASK-02` | Phase 1 | Khóa Bảo mật `AndroidManifest.xml`, `network_security_config.xml`, `backup_rules` & `proguard-rules.pro` | `security/task-02-manifest-hardening` | `IN_PROGRESS` | Đang triển khai và chờ CI kiểm chứng |
+| `TASK-02` | Phase 1 | Khóa Bảo mật `AndroidManifest.xml`, `network_security_config.xml`, `backup_rules` & `proguard-rules.pro` | `security/task-02-manifest-hardening` | `DONE` | CI run `51771933616` pass (`ManifestSecurityTest`, `lintDebug`, `assembleDebug`); PR #5 |
 | `TASK-03` | Phase 1 | Triển khai `AppIntegrityGuard` (Chống Tamper APK, Kiểm tra Chữ ký & Debugger) | `—` | `TODO` | — |
 | `TASK-04` | Phase 1 | Triển khai `InputSanitizer` & `ImageMagicBytesValidator` (Chống FTS Injection, Image Bomb & Giả mạo MIME) | `—` | `TODO` | — |
 | `TASK-05` | Phase 1 | Triển khai `KmojiPreferences` (DataStore) & `AppContainer` DI | `—` | `TODO` | — |
