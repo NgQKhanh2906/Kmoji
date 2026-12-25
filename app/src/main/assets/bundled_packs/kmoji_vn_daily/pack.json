@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "pack_id": "kmoji_vn_daily",
+  "name": "Biểu cảm Đời sống Việt Nam",
+  "author": "Kmoji Original",
+  "license": "CC0",
+  "attribution_url": "https://github.com/your-org/kmoji",
+  "category": "vn_meme",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "kmoji_vn_daily_01",
+      "file": "01_ok_la.webp",
+      "sha256": "e2c841994743f0709bf3cff4b0223ac66a342279ab3a907c56e67fc2b8cc046e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20656,
+      "position": 1,
+      "tags": [
+        "ok",
+        "okla",
+        "được",
+        "duyệt",
+        "chốt"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_02",
+      "file": "02_chiu_luon.webp",
+      "sha256": "f304585c50c5611205983131012e29388cf895066e456a841cbea478bb6cd0f8",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20156,
+      "position": 2,
+      "tags": [
+        "chịu",
+        "bó tay",
+        "hết nói",
+        "bất lực"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_03",
+      "file": "03_het_cuu.webp",
+      "sha256": "93c10cd5e09caec0bdd7bf4f5287b593de3fbd6f5abc931344c092b2083d0c69",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17116,
+      "position": 3,
+      "tags": [
+        "hết cứu",
+        "toang",
+        "xong",
+        "chịu"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_04",
+      "file": "04_chay_deadline.webp",
+      "sha256": "a6a6a5bbc5247ab26d0ff1f4ca1f00a0cba7f30360d5d69a0d781d1f39388cf4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17314,
+      "position": 4,
+      "tags": [
+        "deadline",
+        "bận",
+        "học",
+        "code",
+        "làm bài"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_05",
+      "file": "05_di_ngu.webp",
+      "sha256": "aaf329120fda9e7650c70eb3cf5b937aab9bc68ca8935677bd10bf9949976c82",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21484,
+      "position": 5,
+      "tags": [
+        "ngủ",
+        "ngủ ngon",
+        "g9",
+        "buồn ngủ"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_06",
+      "file": "06_an_chua.webp",
+      "sha256": "05dba89703480cd5f27564edc706734c1131b2ac0ba45f91c91e411f11e68b7a",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 33128,
+      "position": 6,
+      "tags": [
+        "ăn",
+        "đói",
+        "cơm",
+        "ăn gì",
+        "trà sữa"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_07",
+      "file": "07_xin_loi.webp",
+      "sha256": "d106627ce4f9919104cceb4623a8e98f579c00887fe436f466c28a04e9f59387",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22236,
+      "position": 7,
+      "tags": [
+        "xin lỗi",
+        "sorry",
+        "tha lỗi",
+        "lỗi tại mình"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_08",
+      "file": "08_cam_on.webp",
+      "sha256": "50f1b82369c3e86685c8a4589180467034aafd02c7c23d92532f2aca55e3653c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20452,
+      "position": 8,
+      "tags": [
+        "cảm ơn",
+        "thanks",
+        "tks",
+        "iu"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_09",
+      "file": "09_di_choi.webp",
+      "sha256": "97f35a58fd4ccda29b84adc1c6321fd111e5f41658e6dd95d919bf9c1a1ea1bc",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23852,
+      "position": 9,
+      "tags": [
+        "đi chơi",
+        "rảnh",
+        "kèo",
+        "cafe",
+        "lượn"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_10",
+      "file": "10_hong_bien.webp",
+      "sha256": "22edfcea47f76e2e28d948bfce89ee31a0bf20b23f53f69955c8b2398964a68d",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 15150,
+      "position": 10,
+      "tags": [
+        "hóng",
+        "drama",
+        "biến",
+        "kể đi",
+        "nghe"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_11",
+      "file": "11_khong_nghe.webp",
+      "sha256": "2ae82f4862b41a54b38f8da39016442e1a81f70c6808778a58e2a4e94bd220e0",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24414,
+      "position": 11,
+      "tags": [
+        "không nghe",
+        "lờ đi",
+        "né",
+        "dỗi"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_12",
+      "file": "12_tien_dau.webp",
+      "sha256": "b7088c7a8798556fd6ed79e5a6fcdddc57343156af59230634f6f1f0850adf97",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 17664,
+      "position": 12,
+      "tags": [
+        "hết tiền",
+        "nghèo",
+        "cháy túi",
+        "lương",
+        "ví"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_13",
+      "file": "13_quyet_tam.webp",
+      "sha256": "f7f7427fb09a55f1e16fc97a0aa4c164a1fad01917f3ec3291e2f0ce79d745b4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 28960,
+      "position": 13,
+      "tags": [
+        "cố lên",
+        "cố gắng",
+        "thi tốt",
+        "chiến"
+      ]
+    },
+    {
+      "sticker_id": "kmoji_vn_daily_14",
+      "file": "14_chot_don.webp",
+      "sha256": "d6a560f8e7c0fdf98079b74916fa7c188e62f797c41b5cd9188136f82e77166c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18770,
+      "position": 14,
+      "tags": [
+        "chốt",
+        "mua",
+        "đặt",
+        "đơn",
+        "order"
+      ]
+    }
+  ]
+}

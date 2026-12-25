@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="160dp"
+    android:viewportWidth="200"
+    android:viewportHeight="160">
+    <!-- Background panel -->
+    <path
+        android:fillColor="#EEF4FE"
+        android:pathData="M24,18h152a16,16 0,0 1,16 16v92a16,16 0,0 1,-16 16H24a16,16 0,0 1,-16 -16V34a16,16 0,0 1,16 -16z" />
+    <!-- Shield card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#D2E3FC"
+        android:strokeWidth="2"
+        android:pathData="M36,30h128a12,12 0,0 1,12 12v76a12,12 0,0 1,-12 12H36a12,12 0,0 1,-12 -12V42a12,12 0,0 1,12 -12z" />
+    <!-- Battery shape left -->
+    <path
+        android:fillColor="#34A853"
+        android:pathData="M56,48h14v-5h12v5h14a5,5 0,0 1,5 5v54a5,5 0,0 1,-5 5H56a5,5 0,0 1,-5 -5V53a5,5 0,0 1,5 -5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,60l-12,21h10l-3,19l15,-22H77l3,-18z" />
+    <!-- Checklist items right -->
+    <!-- Item 1: Autostart -->
+    <path
+        android:fillColor="#E6F4EA"
+        android:pathData="M114,48h48a6,6 0,0 1,6 6v16a6,6 0,0 1,-6 6h-48a6,6 0,0 1,-6 -6V54a6,6 0,0 1,6 -6z" />
+    <path
+        android:fillColor="#34A853"
+        android:pathData="M120,55a7,7 0,1 0,0 14a7,7 0,1 0,0 -14z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M119,65l-3,-3 1,-1 2,2 3.5,-3.5 1,1z" />
+    <path
+        android:fillColor="#137333"
+        android:pathData="M133,59h27a3,3 0,0 1,0 6h-27a3,3 0,0 1,0 -6z" />
+    <!-- Item 2: No battery restrictions -->
+    <path
+        android:fillColor="#E8F0FE"
+        android:pathData="M114,84h48a6,6 0,0 1,6 6v16a6,6 0,0 1,-6 6h-48a6,6 0,0 1,-6 -6V90a6,6 0,0 1,6 -6z" />
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M120,91a7,7 0,1 0,0 14a7,7 0,1 0,0 -14z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M119,101l-3,-3 1,-1 2,2 3.5,-3.5 1,1z" />
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M133,95h27a3,3 0,0 1,0 6h-27a3,3 0,0 1,0 -6z" />
+    <!-- Amber warning spark -->
+    <path
+        android:fillColor="#FBBC04"
+        android:pathData="M34,36a6,6 0,1 0,0 12a6,6 0,1 0,0 -12z" />
+    <path
+        android:fillColor="#FBBC04"
+        android:pathData="M168,28a4,4 0,1 0,0 8a4,4 0,1 0,0 -8z" />
+</vector>
