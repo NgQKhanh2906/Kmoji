@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package com.kmoji.keyboard.ui.components
 
 import android.content.Context
@@ -26,49 +28,6 @@ import com.kmoji.keyboard.R
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 import okio.Path.Companion.toOkioPath
 import java.util.WeakHashMap
-
-object KmojiImageLoaderFactory {
-    const val MEMORY_CACHE_MAX_PERCENT = 0.20
-    const val DISK_CACHE_MAX_BYTES = 40L * 1024L * 1024L
-    const val DISK_CACHE_DIR_NAME = "image_cache"
-    const val DEFAULT_DECODE_SIZE_PX = 160
-
-    private val lock = Any()
-    private val cachedLoaders = WeakHashMap<Context, ImageLoader>()
-
-    fun create(context: Context): ImageLoader {
-        val appContext = context.applicationContext ?: context
-        return ImageLoader.Builder(appContext)
-            .memoryCache {
-                MemoryCache.Builder()
-                    .maxSizePercent(appContext, MEMORY_CACHE_MAX_PERCENT)
-                    .build()
-            }
-            .diskCache {
-                DiskCache.Builder()
-                    .directory(appContext.cacheDir.resolve(DISK_CACHE_DIR_NAME).toOkioPath())
-                    .maxSizeBytes(DISK_CACHE_MAX_BYTES)
-                    .build()
-            }
-            .components {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    add(AnimatedImageDecoder.Factory())
-                } else {
-                    add(GifDecoder.Factory())
-                }
-            }
-            .build()
-    }
-
-    fun getOrCreate(context: Context): ImageLoader {
-        val appContext = context.applicationContext ?: context
-        return synchronized(lock) {
-            cachedLoaders.getOrPut(appContext) {
-                create(appContext)
-            }
-        }
-    }
-}
 
 @Composable
 fun StickerAsyncImage(
@@ -123,5 +82,48 @@ private fun StickerPlaceholderBox(
             tint = KmojiTheme.colors.appTextSecondary,
             modifier = Modifier.size(24.dp)
         )
+    }
+}
+
+object KmojiImageLoaderFactory {
+    const val MEMORY_CACHE_MAX_PERCENT = 0.20
+    const val DISK_CACHE_MAX_BYTES = 40L * 1024L * 1024L
+    const val DISK_CACHE_DIR_NAME = "image_cache"
+    const val DEFAULT_DECODE_SIZE_PX = 160
+
+    private val lock = Any()
+    private val cachedLoaders = WeakHashMap<Context, ImageLoader>()
+
+    fun create(context: Context): ImageLoader {
+        val appContext = context.applicationContext ?: context
+        return ImageLoader.Builder(appContext)
+            .memoryCache {
+                MemoryCache.Builder()
+                    .maxSizePercent(appContext, MEMORY_CACHE_MAX_PERCENT)
+                    .build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(appContext.cacheDir.resolve(DISK_CACHE_DIR_NAME).toOkioPath())
+                    .maxSizeBytes(DISK_CACHE_MAX_BYTES)
+                    .build()
+            }
+            .components {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(AnimatedImageDecoder.Factory())
+                } else {
+                    add(GifDecoder.Factory())
+                }
+            }
+            .build()
+    }
+
+    fun getOrCreate(context: Context): ImageLoader {
+        val appContext = context.applicationContext ?: context
+        return synchronized(lock) {
+            cachedLoaders.getOrPut(appContext) {
+                create(appContext)
+            }
+        }
     }
 }
