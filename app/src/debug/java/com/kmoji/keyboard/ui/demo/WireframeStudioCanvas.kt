@@ -56,20 +56,24 @@ internal fun StudioInteractiveCanvas(
         .height(228.dp)
         .clip(RoundedCornerShape(18.dp))
         .border(1.dp, colors.appOutline, RoundedCornerShape(18.dp))
-        .then(if (isBrushStep) Modifier.clickable(onClick = onApplyStroke) else Modifier)
         .testTag("studio_canvas")
+    val surfaceModifier = Modifier
+        .fillMaxSize()
+        .then(if (isBrushStep) Modifier.clickable(onClick = onApplyStroke) else Modifier)
 
     Box(modifier = boxModifier) {
-        CheckerboardBackground(colors.appSurface, colors.appSurfaceVariant, Modifier.fillMaxSize())
-        StudioStickerLayer(state, step, Modifier.align(Alignment.Center))
-        if (step == StudioStep.SEGMENT && state.manualCutEnabled) {
-            StudioManualCropFrame(colors.imeAccent, Modifier.fillMaxSize())
-        }
-        if (isBrushStep) {
-            StudioBrushStrokesOverlay(state.undoStack, Modifier.fillMaxSize())
-            if (state.magnifierEnabled) {
-                StudioMagnifierBadge(state, Modifier.align(Alignment.TopEnd).padding(10.dp))
+        Box(modifier = surfaceModifier) {
+            CheckerboardBackground(colors.appSurface, colors.appSurfaceVariant, Modifier.fillMaxSize())
+            StudioStickerLayer(state, step, Modifier.align(Alignment.Center))
+            if (step == StudioStep.SEGMENT && state.manualCutEnabled) {
+                StudioManualCropFrame(colors.imeAccent, Modifier.fillMaxSize())
             }
+            if (isBrushStep) {
+                StudioBrushStrokesOverlay(state.undoStack, Modifier.fillMaxSize())
+            }
+        }
+        if (isBrushStep && state.magnifierEnabled) {
+            StudioMagnifierBadge(state, Modifier.align(Alignment.TopEnd).padding(10.dp))
         }
         if (step == StudioStep.OUTLINE_AND_TEXT || step == StudioStep.SAVE_SHEET) {
             StudioTextOverlayPreview(
