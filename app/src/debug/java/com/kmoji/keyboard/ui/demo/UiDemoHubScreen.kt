@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,7 +50,8 @@ enum class DemoHubDestination {
     ONBOARDING
 }
 
-private data class DemoHubFlowSpec(
+@Immutable
+internal data class DemoHubFlowSpec(
     @DrawableRes val iconRes: Int,
     val testTag: String,
     val title: String,
