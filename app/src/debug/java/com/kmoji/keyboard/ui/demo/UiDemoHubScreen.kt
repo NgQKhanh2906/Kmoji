@@ -172,34 +172,46 @@ private fun DemoHubHeaderCard(
                 color = colors.appTextSecondary
             )
             Spacer(modifier = Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Chế độ hiển thị",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.appTextSecondary
-                )
-                OutlinedButton(
-                    onClick = onToggleTheme,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("demo_hub_theme_toggle"),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, colors.imeAccent),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = colors.imeAccentContainer,
-                        contentColor = colors.imeAccent
-                    )
-                ) {
-                    Text(
-                        text = if (darkTheme) "Tối AMOLED" else "Sáng",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
+            DemoHubThemeToggleRow(
+                darkTheme = darkTheme,
+                onToggleTheme = onToggleTheme
+            )
+        }
+    }
+}
+
+@Composable
+private fun DemoHubThemeToggleRow(
+    darkTheme: Boolean,
+    onToggleTheme: () -> Unit
+) {
+    val colors = KmojiTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "Chế độ hiển thị",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.appTextSecondary
+        )
+        OutlinedButton(
+            onClick = onToggleTheme,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("demo_hub_theme_toggle"),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, colors.imeAccent),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = colors.imeAccentContainer,
+                contentColor = colors.imeAccent
+            )
+        ) {
+            Text(
+                text = if (darkTheme) "Tối AMOLED" else "Sáng",
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     }
 }
@@ -226,20 +238,7 @@ private fun DemoHubFlowCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.imeAccentContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = spec.iconRes),
-                    contentDescription = null,
-                    tint = colors.imeAccent,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            DemoHubFlowIconBadge(iconRes = spec.iconRes)
             Spacer(modifier = Modifier.width(12.dp))
             Column(
                 modifier = Modifier.weight(1f),
@@ -263,6 +262,25 @@ private fun DemoHubFlowCard(
                 color = colors.imeAccent
             )
         }
+    }
+}
+
+@Composable
+private fun DemoHubFlowIconBadge(@DrawableRes iconRes: Int) {
+    val colors = KmojiTheme.colors
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(colors.imeAccentContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = null,
+            tint = colors.imeAccent,
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
 
