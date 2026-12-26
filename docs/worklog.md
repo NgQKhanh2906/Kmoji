@@ -41,7 +41,7 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-23` | Phase 4 | Thiết lập `KmojiTheme` (Light/Dark AMOLED) & Shared UI Component Kit | `feature/task-23-theme-components` | `DONE` | PR #28 đã merge vào `develop` (`82be076`); CI runs `51918133929` & `51918133955` pass (`ThemeAndComponentsTest`, `detekt`, `lintDebug`, `assembleDebug`) |
 | `TASK-24` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Companion App (Kho Sticker, Chi tiết, Bộ của tôi, Cài đặt) | `feature/task-24-wireframe-companion` | `DONE` | PR #29 đã merge vào `develop` (`b6f2498`); CI runs `51928717149` & `51928717111` pass (`WireframeCompanionTest`, `detekt`, `lintDebug`, `assembleDebug`) |
 | `TASK-25` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Sticker Studio & Bàn phím Phụ (`KmojiStickerImeService` Preview) | `feature/task-25-wireframe-studio-ime` | `DONE` | PR #30 đã merge vào `develop` (`bdf490a`); CI runs `51930350067` & `51930350014` pass (`WireframeStudioImeTest`, `detekt`, `lintDebug`, `assembleDebug`) |
-| `TASK-26` | Phase 4 | Đóng gói Interactive UI Demo APK (`UiDemoActivity`) & Nghiệm thu UI/UX trên Điện thoại Thật | `feature/task-26-ui-demo-apk` | `IN_PROGRESS` | PR #31 đã merge vào `develop` (`e92526e`); CI runs `51932379826` & `51932379799` pass (`UiDemoNavigationTest`, `detekt`, `lintDebug`, `assembleDebug`, artifact `kmoji-debug-apk`); chờ nghiệm thu UX trên điện thoại thật (Gate 4) |
+| `TASK-26` | Phase 4 | Đóng gói Interactive UI Demo APK (`UiDemoActivity`) & Nghiệm thu UI/UX trên Điện thoại Thật | `feature/task-26-ui-demo-apk` | `DONE` | PR #31 đã merge vào `develop` (`e92526e`); CI runs `51932379826`, `51932379799` & post-merge `develop` `51933343625` pass (`UiDemoNavigationTest`, `detekt`, `lintDebug`, `assembleDebug`, artifact `kmoji-debug-apk`); người dùng xác nhận đạt nghiệm thu UX Gate 4 |
 | `TASK-27` | Phase 5 | Kết nối `MainActivity`, `KmojiNavHost`, `CatalogScreen` & `PackDetailScreen` | `—` | `TODO` | — |
 | `TASK-28` | Phase 5 | Kết nối `MyPacksScreen`, `PackEditorScreen` & Chia sẻ Trực tiếp từ App | `—` | `TODO` | — |
 | `TASK-29` | Phase 5 | Kết nối `StickerStudioActivity`, `StickerStudioScreen` & `StickerStudioViewModel` | `—` | `TODO` | — |
@@ -57,9 +57,9 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 
 ## Nhật ký Mốc Quan trọng (Changelog)
 
-### 2026-12-26 — Hoàn thiện mã nguồn Phase 4 (`TASK-23..TASK-26`), chờ nghiệm thu thiết bị thật (Gate 4)
+### 2026-12-26 — Hoàn thành Gate 4 (100% Phase 4: `TASK-23` đến `TASK-26`)
 - Hoàn thành và merge tuần tự 4 PR Phase 4 vào `develop`: `TASK-23` (PR #28, `KmojiTheme` Light/Dark AMOLED, Shared Component Kit, Coil 3), `TASK-24` (PR #29, Companion App prototype + `DemoFixtures` trong `src/debug/`), `TASK-25` (PR #30, Sticker Studio 5 bước + IME Preview trong `src/debug/`), và `TASK-26` (PR #31, `UiDemoActivity` Interactive Hub với `android:exported="false"`, `DebugDemoEntry` an toàn cho Release build).
-- Toàn bộ PR #28..#31 đều vượt qua 100% `Kmoji Android CI` và `Kmoji Security Gate` và đã xuất artifact `kmoji-debug-apk` (run `51932379826` và post-merge `develop` run `51933343625`); `TASK-23..25` ở trạng thái `DONE`, `TASK-26` ở trạng thái `IN_PROGRESS` chờ người dùng cài APK nghiệm thu UX trên thiết bị thật (Gate 4).
+- Toàn bộ PR #28..#31 vượt qua 100% `Kmoji Android CI` và `Kmoji Security Gate`, đã xuất artifact `kmoji-debug-apk` (run `51932379826` và post-merge `develop` run `51933343625`), và đã được người dùng xác nhận đạt nghiệm thu UX Gate 4; đồng bộ 100% `TASK-23..TASK-26` sang `DONE`, sẵn sàng bước sang Phase 5 (`TASK-27..TASK-33`).
 
 ### 2026-12-26 — Hoàn thành Gate 3 (100% Phase 3: `TASK-13` đến `TASK-22`)
 - Hoàn thiện task cuối cùng của Phase 3 (`TASK-18`: `PackDownloadWorker` + `PackDownloadWorkerTest`, PR #26) với đầy đủ Resume `Range 206`, kiểm tra dung lượng `>= 50 MB`, SHA-256, chặn Zip Slip, chặn Zip Bomb (`<= 30 MB`, `<= 100` entries), kiểm tra WebP magic bytes và ghi nguyên tử Room `@Transaction`.
