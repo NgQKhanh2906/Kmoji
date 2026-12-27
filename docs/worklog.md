@@ -42,10 +42,10 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 | `TASK-24` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Companion App (Kho Sticker, Chi tiết, Bộ của tôi, Cài đặt) | `feature/task-24-wireframe-companion` | `DONE` | PR #29 đã merge vào `develop` (`b6f2498`); CI runs `51928717149` & `51928717111` pass (`WireframeCompanionTest`, `detekt`, `lintDebug`, `assembleDebug`) |
 | `TASK-25` | Phase 4 | Xây dựng Wireframe (Whiteframe) cho Sticker Studio & Bàn phím Phụ (`KmojiStickerImeService` Preview) | `feature/task-25-wireframe-studio-ime` | `DONE` | PR #30 đã merge vào `develop` (`bdf490a`); CI runs `51930350067` & `51930350014` pass (`WireframeStudioImeTest`, `detekt`, `lintDebug`, `assembleDebug`) |
 | `TASK-26` | Phase 4 | Đóng gói Interactive UI Demo APK (`UiDemoActivity`) & Nghiệm thu UI/UX trên Điện thoại Thật | `feature/task-26-ui-demo-apk` | `DONE` | PR #31 đã merge vào `develop` (`e92526e`); CI runs `51932379826`, `51932379799` & post-merge `develop` `51933343625` pass (`UiDemoNavigationTest`, `detekt`, `lintDebug`, `assembleDebug`, artifact `kmoji-debug-apk`); người dùng xác nhận đạt nghiệm thu UX Gate 4 |
-| `TASK-27` | Phase 5 | Kết nối `MainActivity`, `KmojiNavHost`, `CatalogScreen` & `PackDetailScreen` | `—` | `TODO` | — |
+| `TASK-27` | Phase 5 | Kết nối `MainActivity`, `KmojiNavHost`, `CatalogScreen` & `PackDetailScreen` | `feature/task-27-catalog-navigation` | `DONE` | PR #35 đã merge vào `develop` (`54d1869`); `Kmoji Android CI` & `Kmoji Security Gate` pass (`CatalogViewModelTest`, `UiDemoNavigationTest`, `detekt`, `lintDebug`, `assembleDebug`), verifier approved |
 | `TASK-28` | Phase 5 | Kết nối `MyPacksScreen`, `PackEditorScreen` & Chia sẻ Trực tiếp từ App | `—` | `TODO` | — |
 | `TASK-29` | Phase 5 | Kết nối `StickerStudioActivity`, `StickerStudioScreen` & `StickerStudioViewModel` | `—` | `TODO` | — |
-| `TASK-30` | Phase 5 | Triển khai `KmojiStickerImeService`, `ImeComposeLifecycleOwner` & Lớp Tương thích HyperOS | `—` | `TODO` | — |
+| `TASK-30` | Phase 5 | Triển khai `KmojiStickerImeService`, `ImeComposeLifecycleOwner` & Lớp Tương thích HyperOS | `feature/task-30-ime-service-hyperos` | `DONE` | PR #34 đã merge vào `develop` (`10fa9d4`); `Kmoji Android CI` & `Kmoji Security Gate` pass (`ImeComposeLifecycleOwnerTest`, `ManifestSecurityTest`, `detekt`, `lintDebug`, `assembleDebug`), verifier approved |
 | `TASK-31` | Phase 5 | Kết nối `StickerDrawerScreen`, `StickerDrawerViewModel` & `FallbackBannerView` | `—` | `TODO` | — |
 | `TASK-32` | Phase 5 | Kết nối `EmojiKaomojiPanel`, `ClipboardPanel` & `QuickPhrasePanel` | `—` | `TODO` | — |
 | `TASK-33` | Phase 5 | Kết nối `OnboardingScreen`, `RedmiOptimizationChecklist`, `SettingsScreen` & `QuickPhraseEditorScreen` | `—` | `TODO` | — |
@@ -56,6 +56,10 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 ---
 
 ## Nhật ký Mốc Quan trọng (Changelog)
+
+### 2026-12-27 — Hoàn thành Phase 5 Wave 5A (`TASK-27` & `TASK-30`)
+- Hoàn thành và merge 2 PR mở đầu Phase 5 vào `develop`: `TASK-30` (PR #34, commit `10fa9d4`: `KmojiStickerImeService`, `ImeComposeLifecycleOwner`, `XiaomiDeviceDetector`, `HyperOsInsetsHelper`, `GestureExclusionHelper`, `method.xml`) và `TASK-27` (PR #35, commit `54d1869`: `MainActivity`, `KmojiNavHost`, `CatalogViewModel`, `CatalogScreen`, `PackDetailScreen`).
+- Cả PR #34 và PR #35 đều vượt qua 100% `Kmoji Android CI` và `Kmoji Security Gate`, được verifier phê duyệt; đồng bộ `TASK-27` và `TASK-30` sang `DONE`, mở khóa các task tiếp theo của Phase 5 (`TASK-28`, `TASK-29`, `TASK-31`, `TASK-32`, `TASK-33`).
 
 ### 2026-12-26 — Hoàn thành Gate 4 (100% Phase 4: `TASK-23` đến `TASK-26`)
 - Hoàn thành và merge tuần tự 4 PR Phase 4 vào `develop`: `TASK-23` (PR #28, `KmojiTheme` Light/Dark AMOLED, Shared Component Kit, Coil 3), `TASK-24` (PR #29, Companion App prototype + `DemoFixtures` trong `src/debug/`), `TASK-25` (PR #30, Sticker Studio 5 bước + IME Preview trong `src/debug/`), và `TASK-26` (PR #31, `UiDemoActivity` Interactive Hub với `android:exported="false"`, `DebugDemoEntry` an toàn cho Release build).
