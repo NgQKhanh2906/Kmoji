@@ -149,11 +149,12 @@ class UiDemoNavigationTest {
     @Test
     fun mainActivityDebugShowsDemoHubButtonAndLaunchesUiDemoActivity() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            composeTestRule.onNodeWithText("Kmoji Bootstrap").assertIsDisplayed()
-            composeTestRule.onNodeWithText("100% Kotlin + Jetpack Compose").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("catalog_top_bar_title").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("nav_tab_catalog").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("nav_tab_my_packs").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("nav_tab_settings").assertIsDisplayed()
             composeTestRule.onNodeWithTag("open_demo_hub_button")
                 .assertIsDisplayed()
-                .assertTextEquals("Mở Interactive UI Demo Hub")
                 .performClick()
             composeTestRule.waitForIdle()
 

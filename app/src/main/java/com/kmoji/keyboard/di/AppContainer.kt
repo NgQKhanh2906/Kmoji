@@ -1,6 +1,7 @@
 package com.kmoji.keyboard.di
 
 import android.content.Context
+import android.graphics.Bitmap
 import com.kmoji.keyboard.BuildConfig
 import com.kmoji.keyboard.data.local.BundledPackSeeder
 import com.kmoji.keyboard.data.local.GifCacheStore
@@ -12,12 +13,19 @@ import com.kmoji.keyboard.data.remote.CatalogApiService
 import com.kmoji.keyboard.data.repository.CatalogRepository
 import com.kmoji.keyboard.data.repository.StickerRepository
 import com.kmoji.keyboard.data.repository.UtilityRepository
+import com.kmoji.keyboard.features.studio.ImageImportHelper
+import com.kmoji.keyboard.features.studio.MaskBrushEngine
+import com.kmoji.keyboard.features.studio.StickerOutlineRenderer
+import com.kmoji.keyboard.features.studio.SubjectSegmenterHelper
+import com.kmoji.keyboard.features.studio.WebpStickerExporter
+import com.kmoji.keyboard.ime.clipboard.ClipboardMonitor
 import com.kmoji.keyboard.ime.delivery.ClipboardFallbackHandler
 import com.kmoji.keyboard.ime.delivery.GifTranscoder
 import com.kmoji.keyboard.ime.delivery.MimeNegotiator
 import com.kmoji.keyboard.ime.delivery.PngTranscoder
 import com.kmoji.keyboard.ime.delivery.ShareIntentFallbackHandler
 import com.kmoji.keyboard.ime.delivery.StickerDeliveryManager
+import kotlinx.coroutines.CoroutineScope
 
 class AppContainer(context: Context) {
 
@@ -106,4 +114,26 @@ class AppContainer(context: Context) {
             shareIntentFallbackHandler = shareIntentFallbackHandler
         )
     }
+
+    fun createImageImportHelper(): ImageImportHelper = ImageImportHelper()
+
+    fun createSubjectSegmenterHelper(): SubjectSegmenterHelper = SubjectSegmenterHelper()
+
+    fun createMaskBrushEngine(
+        originalBitmap: Bitmap,
+        initialMaskedBitmap: Bitmap = originalBitmap
+    ): MaskBrushEngine = MaskBrushEngine(
+        originalBitmap = originalBitmap,
+        initialMaskedBitmap = initialMaskedBitmap
+    )
+
+    fun createStickerOutlineRenderer(): StickerOutlineRenderer = StickerOutlineRenderer
+
+    fun createWebpStickerExporter(): WebpStickerExporter = WebpStickerExporter()
+
+    fun createClipboardMonitor(scope: CoroutineScope): ClipboardMonitor = ClipboardMonitor(
+        context = applicationContext,
+        utilityRepository = utilityRepository,
+        scope = scope
+    )
 }
