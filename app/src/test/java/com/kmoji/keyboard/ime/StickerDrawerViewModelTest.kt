@@ -23,6 +23,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -57,6 +58,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -98,6 +100,7 @@ class StickerDrawerViewModelTest {
 
     @Before
     fun setUp() {
+        resetFileProviderCache()
         context = RuntimeEnvironment.getApplication()
         database = KmojiDatabase.createInMemory(context)
         fileStore = StickerFileStore(context)
@@ -126,6 +129,7 @@ class StickerDrawerViewModelTest {
         testScope.cancel()
         prefsScope.cancel()
         database.close()
+        resetFileProviderCache()
     }
 
     @Test
@@ -174,6 +178,7 @@ class StickerDrawerViewModelTest {
 
         fakeNowMs = 1_700_002_000L
         viewModel.onStickerClicked(target, telegramInfo, ic)
+        waitUntil { database.stickerDao().getRecentSticker(target.stickerId)?.useCount == 2 }
         assertThat(database.stickerDao().getRecentSticker(target.stickerId)?.useCount).isEqualTo(2)
 
         viewModel.selectPack(StickerPackSelection.Recent)
@@ -188,7 +193,8 @@ class StickerDrawerViewModelTest {
             createdAt = 1L
         )
         viewModel.onStickerClicked(missing, telegramInfo, ic)
-        assertThat(viewModel.uiState.value.errorMessage).isNotEmpty()
+        val errorState = waitForState(viewModel) { !it.errorMessage.isNullOrEmpty() }
+        assertThat(errorState.errorMessage).isNotEmpty()
         assertThat(database.stickerDao().getRecentSticker("stk_missing")).isNull()
 
         viewModel.dismissError()
@@ -261,6 +267,7 @@ class StickerDrawerViewModelTest {
 
         // Default preference is false -> no auto-return event emitted.
         viewModel.onStickerClicked(target, telegramInfo, ic)
+        waitUntil { database.stickerDao().getRecentSticker(target.stickerId)?.useCount == 1 }
         assertThat(receivedEvents).isEmpty()
 
         preferences.setAutoReturnPreviousIme(true)
@@ -268,19 +275,23 @@ class StickerDrawerViewModelTest {
 
         // Direct WebP delivery emits ReturnToPreviousIme.
         viewModel.onStickerClicked(target, telegramInfo, ic)
+        waitUntil { receivedEvents.size == 1 }
         assertThat(receivedEvents).containsExactly(StickerDrawerEvent.ReturnToPreviousIme)
 
         // GIF delivery emits ReturnToPreviousIme.
         viewModel.onStickerClicked(target, messengerInfo, ic)
+        waitUntil { receivedEvents.size == 2 }
         assertThat(receivedEvents).hasSize(2)
 
         // Clipboard fallback keeps drawer open so user can tap "Gửi nhanh".
         viewModel.onStickerClicked(target, zaloInfo, ic)
+        waitForState(viewModel) { it.fallbackBanner != null }
         assertThat(receivedEvents).hasSize(2)
         assertThat(viewModel.uiState.value.fallbackBanner).isNotNull()
 
         // Tapping "Gửi nhanh" succeeds via ShareIntent and emits ReturnToPreviousIme.
         viewModel.triggerQuickShare()
+        waitUntil { receivedEvents.size == 3 }
         assertThat(receivedEvents).hasSize(3)
         collectorJob.cancel()
     }
@@ -405,9 +416,6 @@ class StickerDrawerViewModelTest {
                 context = context,
                 intentLauncher = { intent -> launchedIntents.add(intent) }
             ),
-            uriProvider = { file ->
-                Uri.parse("content://com.kmoji.keyboard.fileprovider/test_cache/${file.name}")
-            },
             contentCommitter = contentCommitter
         )
         return StickerDrawerViewModel(
@@ -500,6 +508,21 @@ class StickerDrawerViewModelTest {
         viewModel.uiState.first(predicate)
     }
 
+    private suspend fun waitUntil(predicate: suspend () -> Boolean) {
+        withTimeout(STATE_TIMEOUT_MS) {
+            while (!predicate()) {
+                delay(POLL_INTERVAL_MS)
+            }
+        }
+    }
+
+    private fun resetFileProviderCache() {
+        val field = FileProvider::class.java.getDeclaredField("sCache")
+        field.isAccessible = true
+        val cache = field.get(null) as? MutableMap<*, *>
+        cache?.clear()
+    }
+
     private class ControlledDelayProvider {
         val requestedDurations = mutableListOf<Long>()
         private val pending = mutableListOf<CompletableDeferred<Unit>>()
@@ -518,5 +541,6 @@ class StickerDrawerViewModelTest {
 
     private companion object {
         const val STATE_TIMEOUT_MS = 3_000L
+        const val POLL_INTERVAL_MS = 10L
     }
 }
