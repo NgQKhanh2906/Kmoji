@@ -228,10 +228,8 @@ class StickerStudioViewModel(
 
     fun goToStep(step: StickerStudioStep) {
         val current = _uiState.value
-        if ((step != StickerStudioStep.PICK_IMAGE && !current.hasImportedImage) ||
-            current.isImporting ||
-            current.isSaving
-        ) {
+        val lockedWithoutImage = step != StickerStudioStep.PICK_IMAGE && !current.hasImportedImage
+        if (lockedWithoutImage || current.isImporting || current.isSaving) {
             return
         }
         _uiState.update { it.copy(currentStep = step, saveErrorMessage = null) }
@@ -674,8 +672,9 @@ class StickerStudioViewModel(
     }
 
     private fun recyclePreviousSegmented(next: Bitmap) {
-        val prev = segmentedBitmap
-        if (prev != null && prev !== next && prev !== originalBitmap && !prev.isRecycled) {
+        val prev = segmentedBitmap ?: return
+        val isDistinct = prev !== next && prev !== originalBitmap
+        if (isDistinct && !prev.isRecycled) {
             prev.recycle()
         }
     }
