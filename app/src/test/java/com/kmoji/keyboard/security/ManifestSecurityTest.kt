@@ -40,7 +40,7 @@ class ManifestSecurityTest {
     }
 
     @Test
-    fun onlyMainActivityIsExported() {
+    fun onlyMainActivityAndProtectedImeServiceAreExported() {
         val manifest = parseXml(resolveMainFile("AndroidManifest.xml"))
         val componentTags = listOf("activity", "service", "receiver", "provider")
         val exportedNames = mutableListOf<String>()
@@ -55,7 +55,64 @@ class ManifestSecurityTest {
             }
         }
 
-        assertThat(exportedNames).containsExactly(".MainActivity")
+        assertThat(exportedNames).containsExactly(
+            ".MainActivity",
+            ".ime.KmojiStickerImeService"
+        )
+    }
+
+    @Test
+    fun imeServiceRequiresBindInputMethodPermissionAndDeclaresInputMethodAction() {
+        val manifest = parseXml(resolveMainFile("AndroidManifest.xml"))
+        val services = manifest.getElementsByTagName("service")
+        var imeService: Element? = null
+
+        for (i in 0 until services.length) {
+            val candidate = services.item(i) as Element
+            if (candidate.getAttribute("android:name") == ".ime.KmojiStickerImeService") {
+                imeService = candidate
+                break
+            }
+        }
+
+        assertThat(imeService).isNotNull()
+        val serviceEl = requireNotNull(imeService)
+        assertThat(serviceEl.getAttribute("android:exported")).isEqualTo("true")
+        assertThat(serviceEl.getAttribute("android:permission"))
+            .isEqualTo("android.permission.BIND_INPUT_METHOD")
+
+        val actionNodes = serviceEl.getElementsByTagName("action")
+        val actions = (0 until actionNodes.length).map { i ->
+            (actionNodes.item(i) as Element).getAttribute("android:name")
+        }
+        assertThat(actions).contains("android.view.InputMethod")
+
+        val metaDataNodes = serviceEl.getElementsByTagName("meta-data")
+        val hasImeMetaData = (0 until metaDataNodes.length).any { i ->
+            val meta = metaDataNodes.item(i) as Element
+            meta.getAttribute("android:name") == "android.view.im" &&
+                meta.getAttribute("android:resource") == "@xml/method"
+        }
+        assertThat(hasImeMetaData).isTrue()
+
+        val methodXml = parseXml(resolveMainFile("res/xml/method.xml"))
+        assertThat(methodXml.getAttribute("android:settingsActivity"))
+            .isEqualTo("com.kmoji.keyboard.MainActivity")
+        assertThat(methodXml.getElementsByTagName("subtype").length).isAtLeast(1)
+    }
+
+    @Test
+    fun manifestDeclaresOnlyApprovedNormalPermissions() {
+        val manifest = parseXml(resolveMainFile("AndroidManifest.xml"))
+        val permissions = manifest.getElementsByTagName("uses-permission")
+        val declared = (0 until permissions.length).map { i ->
+            (permissions.item(i) as Element).getAttribute("android:name")
+        }
+
+        assertThat(declared).containsExactly(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE"
+        )
     }
 
     @Test
