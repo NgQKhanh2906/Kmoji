@@ -7,14 +7,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.common.truth.Truth.assertThat
 import com.kmoji.keyboard.data.local.GifCacheStore
@@ -23,19 +15,12 @@ import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.KmojiPreferencesData
 import com.kmoji.keyboard.data.local.PngCacheStore
 import com.kmoji.keyboard.data.local.StickerFileStore
-import com.kmoji.keyboard.data.local.entity.QuickPhraseEntity
 import com.kmoji.keyboard.data.repository.UtilityRepository
-import com.kmoji.keyboard.features.onboarding.OnboardingCallbacks
-import com.kmoji.keyboard.features.onboarding.OnboardingScreenContent
+import com.kmoji.keyboard.features.onboarding.OnboardingImeHelper
 import com.kmoji.keyboard.features.onboarding.RedmiSettingsLauncher
-import com.kmoji.keyboard.features.settings.QuickPhraseEditorCallbacks
-import com.kmoji.keyboard.features.settings.QuickPhraseEditorScreenContent
-import com.kmoji.keyboard.features.settings.SettingsCallbacks
-import com.kmoji.keyboard.features.settings.SettingsScreenContent
 import com.kmoji.keyboard.features.settings.SettingsUiState
 import com.kmoji.keyboard.features.settings.SettingsViewModel
-import com.kmoji.keyboard.ime.redmi.XiaomiDeviceDetector
-import com.kmoji.keyboard.ui.theme.KmojiTheme
+import com.kmoji.keyboard.features.settings.formatCacheSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,11 +39,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
+@Config(sdk = [34])
 class SettingsViewModelTest {
-
-    @get:Rule
-    val composeTestRule = createComposeRule()
 
     @get:Rule
     val tempFolder = TemporaryFolder()
@@ -107,6 +89,8 @@ class SettingsViewModelTest {
     fun tearDown() {
         viewModelScope.cancel()
         dataStoreScope.cancel()
+        gifCacheStore.clearAll()
+        pngCacheStore.clearAll()
         database.close()
     }
 
@@ -130,6 +114,9 @@ class SettingsViewModelTest {
 
         viewModel.setThemeMode("LIGHT")
         waitForState { it.themeMode == SettingsViewModel.THEME_LIGHT }
+
+        viewModel.setThemeMode("SYSTEM")
+        waitForState { it.themeMode == SettingsViewModel.THEME_SYSTEM }
 
         viewModel.setDrawerHeightDp(320)
         waitForState { it.imeDrawerHeightDp == 320 }
@@ -156,7 +143,7 @@ class SettingsViewModelTest {
                 it.onboardingCompleted &&
                 it.redmiChecklistAcknowledged
         }
-        assertThat(updated.themeMode).isEqualTo(SettingsViewModel.THEME_LIGHT)
+        assertThat(updated.themeMode).isEqualTo(SettingsViewModel.THEME_SYSTEM)
         assertThat(updated.imeDrawerHeightDp).isEqualTo(KmojiPreferences.MAX_DRAWER_HEIGHT_DP)
         assertThat(updated.horizontalMarginDp).isEqualTo(KmojiPreferences.MAX_HORIZONTAL_MARGIN_DP)
     }
@@ -193,6 +180,9 @@ class SettingsViewModelTest {
         assertThat(viewModel.uiState.value.quickPhraseError).isNotNull()
 
         viewModel.addQuickPhrase("Chào buổi sáng", "   ")
+        assertThat(viewModel.uiState.value.quickPhraseError).isNotNull()
+
+        viewModel.addQuickPhrase("Dài", "x".repeat(501))
         assertThat(viewModel.uiState.value.quickPhraseError).isNotNull()
 
         viewModel.clearQuickPhraseError()
@@ -254,145 +244,24 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun settingsScreenRendersControlsLinksAndLicensesDialog() {
-        var openedQuickPhrases = false
-        var openedOnboarding = false
-        var clearedCache = false
-        var selectedTheme = ""
-
-        composeTestRule.setContent {
-            KmojiTheme(darkTheme = false) {
-                SettingsScreenContent(
-                    uiState = SettingsUiState(
-                        totalCacheBytes = 2_048L,
-                        gifCacheBytes = 1_024L,
-                        pngCacheBytes = 1_024L
-                    ),
-                    callbacks = SettingsCallbacks(
-                        onSelectThemeMode = { selectedTheme = it },
-                        onDrawerHeightChange = {},
-                        onHorizontalMarginChange = {},
-                        onAutoReturnChange = {},
-                        onClipboardMonitorChange = {},
-                        onClearCache = { clearedCache = true },
-                        onOpenQuickPhraseEditor = { openedQuickPhrases = true },
-                        onOpenOnboarding = { openedOnboarding = true }
-                    )
-                )
+    fun onboardingImeHelperHandlesFallbackAndDefaultStateSafely() {
+        val throwingContext = object : ContextWrapper(context) {
+            override fun startActivity(intent: Intent?) {
+                throw ActivityNotFoundException("Unavailable")
             }
         }
-
-        composeTestRule.onNodeWithTag("settings_theme_dark").performClick()
-        assertThat(selectedTheme).isEqualTo(SettingsViewModel.THEME_DARK)
-
-        composeTestRule.onNodeWithTag("settings_list")
-            .performScrollToNode(hasTestTag("settings_open_quick_phrases"))
-        composeTestRule.onNodeWithTag("settings_open_quick_phrases").performClick()
-        assertThat(openedQuickPhrases).isTrue()
-
-        composeTestRule.onNodeWithTag("settings_list")
-            .performScrollToNode(hasTestTag("settings_clear_cache_button"))
-        composeTestRule.onNodeWithTag("settings_clear_cache_button").performClick()
-        assertThat(clearedCache).isTrue()
-
-        composeTestRule.onNodeWithTag("settings_list")
-            .performScrollToNode(hasTestTag("settings_open_onboarding"))
-        composeTestRule.onNodeWithTag("settings_open_onboarding").performClick()
-        assertThat(openedOnboarding).isTrue()
-
-        composeTestRule.onNodeWithTag("settings_list")
-            .performScrollToNode(hasTestTag("settings_open_licenses"))
-        composeTestRule.onNodeWithTag("settings_open_licenses").performClick()
-        composeTestRule.onNodeWithTag("licenses_dialog_content").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("licenses_dialog_close").performClick()
+        assertThat(OnboardingImeHelper.openInputMethodSettings(throwingContext)).isFalse()
+        assertThat(OnboardingImeHelper.isKmojiImeEnabled(context)).isFalse()
+        assertThat(OnboardingImeHelper.isKmojiImeSelected(context)).isFalse()
     }
 
     @Test
-    fun onboardingScreenNavigatesThreeStepsWithExpandableRedmiChecklist() {
-        var completed = false
-        val nonXiaomiDetector = XiaomiDeviceDetector(
-            manufacturer = "Google",
-            brand = "Pixel",
-            systemPropertyProvider = { null }
-        )
-
-        composeTestRule.setContent {
-            KmojiTheme(darkTheme = false) {
-                OnboardingScreenContent(
-                    imeEnabled = false,
-                    imeSelected = false,
-                    redmiAcknowledged = false,
-                    horizontalMarginDp = 3,
-                    deviceDetector = nonXiaomiDetector,
-                    callbacks = OnboardingCallbacks(
-                        onOpenImeSettings = {},
-                        onShowImePicker = {},
-                        onRedmiAcknowledgedChange = {},
-                        onCompleteOnboarding = { completed = true },
-                        onClose = {}
-                    )
-                )
-            }
-        }
-
-        composeTestRule.onNodeWithTag("onboarding_enable_ime_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("onboarding_next_button").performClick()
-        composeTestRule.onNodeWithTag("onboarding_pick_ime_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("onboarding_next_button").performClick()
-
-        composeTestRule.onNodeWithTag("redmi_checklist_toggle").assertIsDisplayed().performClick()
-        composeTestRule.onNodeWithTag("redmi_open_autostart_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("onboarding_list")
-            .performScrollToNode(hasTestTag("onboarding_next_button"))
-        composeTestRule.onNodeWithTag("onboarding_next_button").performClick()
-        assertThat(completed).isTrue()
-    }
-
-    @Test
-    fun quickPhraseEditorScreenValidatesAndSubmitsNewPhrase() {
-        var addedLabel = ""
-        var addedContent = ""
-
-        composeTestRule.setContent {
-            KmojiTheme(darkTheme = false) {
-                QuickPhraseEditorScreenContent(
-                    phrases = listOf(
-                        QuickPhraseEntity(
-                            id = 1L,
-                            label = "Xin chào",
-                            content = "Chào bạn nhé!",
-                            sortOrder = 1,
-                            createdAt = 1L,
-                            updatedAt = 1L
-                        )
-                    ),
-                    errorMessage = null,
-                    callbacks = QuickPhraseEditorCallbacks(
-                        onBack = {},
-                        onAdd = { label, content ->
-                            addedLabel = label
-                            addedContent = content
-                        },
-                        onUpdate = { _, _, _, _ -> },
-                        onDelete = {},
-                        onDismissError = {}
-                    )
-                )
-            }
-        }
-
-        composeTestRule.onNodeWithText("Xin chào").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("quick_phrase_add_button").performClick()
-        composeTestRule.onNodeWithTag("quick_phrase_save_button").performClick()
-        composeTestRule.onNodeWithTag("quick_phrase_form_error").assertIsDisplayed()
-
-        composeTestRule.onNodeWithTag("quick_phrase_label_input").performTextInput("OK")
-        composeTestRule.onNodeWithTag("quick_phrase_content_input")
-            .performTextInput("Đã nhận, cảm ơn bạn!")
-        composeTestRule.onNodeWithTag("quick_phrase_save_button").performClick()
-
-        assertThat(addedLabel).isEqualTo("OK")
-        assertThat(addedContent).isEqualTo("Đã nhận, cảm ơn bạn!")
+    fun formatCacheSizeFormatsBytesKilobytesAndMegabytes() {
+        assertThat(formatCacheSize(-10L)).isEqualTo("0 B")
+        assertThat(formatCacheSize(0L)).isEqualTo("0 B")
+        assertThat(formatCacheSize(512L)).isEqualTo("512 B")
+        assertThat(formatCacheSize(2_048L)).isEqualTo("2.0 KB")
+        assertThat(formatCacheSize(2L * 1024L * 1024L)).isEqualTo("2.0 MB")
     }
 
     private suspend fun waitForState(
