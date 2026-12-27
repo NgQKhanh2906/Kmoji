@@ -1,5 +1,7 @@
 package com.kmoji.keyboard.navigation
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -25,6 +27,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ import com.kmoji.keyboard.di.AppContainer
 import com.kmoji.keyboard.features.catalog.CatalogScreen
 import com.kmoji.keyboard.features.catalog.CatalogViewModel
 import com.kmoji.keyboard.features.catalog.PackDetailScreen
+import com.kmoji.keyboard.features.studio.StickerStudioActivity
 import com.kmoji.keyboard.ui.components.KmojiEmptyState
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
@@ -149,10 +153,22 @@ fun KmojiNavHost(
     modifier: Modifier = Modifier,
     startDestination: String = KmojiRoutes.CATALOG,
     navController: NavHostController = rememberNavController(),
-    onOpenStudio: (String?) -> Unit = {},
+    onOpenStudio: ((String?) -> Unit)? = null,
     onOpenDemoHub: (() -> Unit)? = null,
     slots: KmojiNavSlots = KmojiNavSlots()
 ) {
+    val context = LocalContext.current
+    val effectiveOpenStudio: (String?) -> Unit = onOpenStudio ?: { packId ->
+        val intent = StickerStudioActivity.createIntent(
+            context = context,
+            source = StickerStudioActivity.SOURCE_COMPANION_APP,
+            packId = packId
+        )
+        if (context !is Activity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
     val catalogViewModel: CatalogViewModel = viewModel(
         factory = CatalogViewModel.factory(appContainer)
     )
@@ -175,7 +191,7 @@ fun KmojiNavHost(
         },
         floatingActionButton = {
             if (showStudioFab) {
-                KmojiStudioFab(onClick = { onOpenStudio(null) })
+                KmojiStudioFab(onClick = { effectiveOpenStudio(null) })
             }
         }
     ) { innerPadding ->
@@ -193,7 +209,7 @@ fun KmojiNavHost(
             )
             companionSlotDestinations(
                 navController = navController,
-                onOpenStudio = onOpenStudio,
+                onOpenStudio = effectiveOpenStudio,
                 slots = slots
             )
         }

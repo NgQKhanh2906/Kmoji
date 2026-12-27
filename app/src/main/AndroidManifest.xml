@@ -48,6 +48,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".features.studio.StickerStudioActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Kmoji" />
+
         <service
             android:name=".ime.KmojiStickerImeService"
             android:exported="true"
