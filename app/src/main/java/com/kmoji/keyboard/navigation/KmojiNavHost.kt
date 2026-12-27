@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.kmoji.keyboard.navigation
 
 import android.net.Uri
@@ -43,6 +45,9 @@ import com.kmoji.keyboard.di.AppContainer
 import com.kmoji.keyboard.features.catalog.CatalogScreen
 import com.kmoji.keyboard.features.catalog.CatalogViewModel
 import com.kmoji.keyboard.features.catalog.PackDetailScreen
+import com.kmoji.keyboard.features.packs.MyPacksScreen
+import com.kmoji.keyboard.features.packs.MyPacksViewModel
+import com.kmoji.keyboard.features.packs.PackEditorScreen
 import com.kmoji.keyboard.ui.components.KmojiEmptyState
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
@@ -63,26 +68,15 @@ object KmojiRoutes {
 }
 
 data class KmojiNavSlots(
-    val myPacksContent: @Composable (
+    val myPacksContent: (@Composable (
         onOpenPackEditor: (String) -> Unit,
         onOpenStudio: (String?) -> Unit
-    ) -> Unit = { _, _ ->
-        RoutePlaceholderScreen(
-            title = "Bộ của tôi",
-            message = "Quản lý bộ sticker cá nhân sẽ được kết nối ở bước tiếp theo."
-        )
-    },
-    val packEditorContent: @Composable (
+    ) -> Unit)? = null,
+    val packEditorContent: (@Composable (
         packId: String,
         onBack: () -> Unit,
         onOpenStudio: (String?) -> Unit
-    ) -> Unit = { packId, onBack, _ ->
-        RoutePlaceholderScreen(
-            title = "Chỉnh sửa bộ",
-            message = "Trình chỉnh sửa cho bộ $packId sẽ được kết nối ở bước tiếp theo.",
-            onBack = onBack
-        )
-    },
+    ) -> Unit)? = null,
     val onboardingContent: @Composable (
         onFinish: () -> Unit
     ) -> Unit = { onFinish ->
@@ -156,6 +150,9 @@ fun KmojiNavHost(
     val catalogViewModel: CatalogViewModel = viewModel(
         factory = CatalogViewModel.factory(appContainer)
     )
+    val myPacksViewModel: MyPacksViewModel = viewModel(
+        factory = MyPacksViewModel.factory(appContainer)
+    )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: startDestination
     val showBottomBar = currentRoute in TOP_LEVEL_ROUTES
@@ -191,9 +188,14 @@ fun KmojiNavHost(
                 catalogViewModel = catalogViewModel,
                 onOpenDemoHub = onOpenDemoHub
             )
+            myPacksDestinations(
+                navController = navController,
+                myPacksViewModel = myPacksViewModel,
+                onOpenStudio = onOpenStudio,
+                slots = slots
+            )
             companionSlotDestinations(
                 navController = navController,
-                onOpenStudio = onOpenStudio,
                 slots = slots
             )
         }
@@ -233,16 +235,28 @@ private fun NavGraphBuilder.catalogDestinations(
     }
 }
 
-private fun NavGraphBuilder.companionSlotDestinations(
+private fun NavGraphBuilder.myPacksDestinations(
     navController: NavHostController,
+    myPacksViewModel: MyPacksViewModel,
     onOpenStudio: (String?) -> Unit,
     slots: KmojiNavSlots
 ) {
     composable(KmojiRoutes.MY_PACKS) {
-        slots.myPacksContent(
-            { packId -> navController.navigate(KmojiRoutes.packEditor(packId)) },
-            onOpenStudio
-        )
+        val customContent = slots.myPacksContent
+        if (customContent != null) {
+            customContent(
+                { packId -> navController.navigate(KmojiRoutes.packEditor(packId)) },
+                onOpenStudio
+            )
+        } else {
+            MyPacksScreen(
+                viewModel = myPacksViewModel,
+                onOpenPackEditor = { packId ->
+                    navController.navigate(KmojiRoutes.packEditor(packId))
+                },
+                onOpenStudio = onOpenStudio
+            )
+        }
     }
     composable(
         route = KmojiRoutes.PACK_EDITOR,
@@ -255,8 +269,24 @@ private fun NavGraphBuilder.companionSlotDestinations(
         val packId = backStackEntry.arguments
             ?.getString(KmojiRoutes.PACK_EDITOR_ARG_PACK_ID)
             .orEmpty()
-        slots.packEditorContent(packId, { navController.popBackStack() }, onOpenStudio)
+        val customContent = slots.packEditorContent
+        if (customContent != null) {
+            customContent(packId, { navController.popBackStack() }, onOpenStudio)
+        } else {
+            PackEditorScreen(
+                packId = packId,
+                viewModel = myPacksViewModel,
+                onBack = { navController.popBackStack() },
+                onOpenStudio = onOpenStudio
+            )
+        }
     }
+}
+
+private fun NavGraphBuilder.companionSlotDestinations(
+    navController: NavHostController,
+    slots: KmojiNavSlots
+) {
     composable(KmojiRoutes.ONBOARDING) {
         slots.onboardingContent { finishOnboarding(navController) }
     }
