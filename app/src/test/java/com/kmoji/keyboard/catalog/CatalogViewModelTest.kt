@@ -5,10 +5,12 @@ package com.kmoji.keyboard.catalog
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
 import com.kmoji.keyboard.data.local.GifCacheStore
 import com.kmoji.keyboard.data.local.KmojiDatabase
@@ -56,7 +58,7 @@ import org.robolectric.annotation.Config
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
 class CatalogViewModelTest {
 
     @get:Rule
@@ -214,10 +216,18 @@ class CatalogViewModelTest {
             .isEqualTo(PackDownloadUiState.Downloading(0))
 
         downloadController.emitStatus("pack_student", PackDownloadWorkStatus.Running(35))
+        waitForState(viewModel) { state ->
+            state.allPacks.firstOrNull { it.packId == "pack_student" }?.downloadState ==
+                PackDownloadUiState.Downloading(35)
+        }
         assertThat(packState(viewModel, "pack_student"))
             .isEqualTo(PackDownloadUiState.Downloading(35))
 
         downloadController.emitStatus("pack_student", PackDownloadWorkStatus.Running(85))
+        waitForState(viewModel) { state ->
+            state.allPacks.firstOrNull { it.packId == "pack_student" }?.downloadState ==
+                PackDownloadUiState.Downloading(85)
+        }
         assertThat(packState(viewModel, "pack_student"))
             .isEqualTo(PackDownloadUiState.Downloading(85))
 
@@ -272,6 +282,7 @@ class CatalogViewModelTest {
             )
         )
 
+        waitForState(viewModel) { it.downloadErrorMessage == "Bộ nhớ máy gần đầy." }
         assertThat(viewModel.uiState.value.downloadErrorMessage).isEqualTo("Bộ nhớ máy gần đầy.")
         assertThat(packState(viewModel, "pack_student"))
             .isEqualTo(PackDownloadUiState.NotDownloaded)
@@ -320,6 +331,9 @@ class CatalogViewModelTest {
             .endsWith("/v1/packs/pack_student/previews/01.webp")
 
         downloadController.emitStatus("pack_student", PackDownloadWorkStatus.Running(60))
+        waitForState(viewModel) {
+            it.detailState.pack?.downloadState == PackDownloadUiState.Downloading(60)
+        }
         assertThat(viewModel.uiState.value.detailState.pack?.downloadState)
             .isEqualTo(PackDownloadUiState.Downloading(60))
     }
@@ -386,7 +400,10 @@ class CatalogViewModelTest {
         composeTestRule.onNodeWithTag("catalog_offline_banner").assertIsDisplayed()
         composeTestRule.onNodeWithText("Thử lại").performClick()
         assertThat(retried).isTrue()
-        composeTestRule.onNodeWithText("Tải về").performClick()
+        composeTestRule.onNodeWithTag("catalog_list")
+            .performScrollToNode(hasTestTag("catalog_pack_pack_student"))
+        composeTestRule.onNodeWithText("Tải về").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
         assertThat(downloadTriggeredFor).isEqualTo("pack_student")
     }
 

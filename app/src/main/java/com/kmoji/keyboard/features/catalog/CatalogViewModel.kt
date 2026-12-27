@@ -306,24 +306,25 @@ class CatalogViewModel(
     private fun applyCatalogLoadResult(result: CatalogLoadResult<CatalogDto>) {
         when (result) {
             is CatalogLoadResult.Fresh -> {
+                observePackDownloads(result.data.packs.map { it.packId })
                 updateState {
                     it.copy(
                         catalog = result.data,
                         contentState = CatalogContentState.Loaded(isOfflineCached = false)
                     )
                 }
-                observePackDownloads(result.data.packs.map { it.packId })
             }
             is CatalogLoadResult.Cached -> {
+                observePackDownloads(result.data.packs.map { it.packId })
                 updateState {
                     it.copy(
                         catalog = result.data,
                         contentState = CatalogContentState.Loaded(isOfflineCached = false)
                     )
                 }
-                observePackDownloads(result.data.packs.map { it.packId })
             }
             is CatalogLoadResult.OfflineCached -> {
+                observePackDownloads(result.data.packs.map { it.packId })
                 updateState {
                     it.copy(
                         catalog = result.data,
@@ -333,7 +334,6 @@ class CatalogViewModel(
                         )
                     )
                 }
-                observePackDownloads(result.data.packs.map { it.packId })
             }
             is CatalogLoadResult.Failure -> {
                 updateState {
@@ -403,6 +403,9 @@ class CatalogViewModel(
 
     private fun onDownloadStatusChanged(packId: String, status: PackDownloadWorkStatus) {
         updateState { current ->
+            if (isStaleInitialIdle(packId, status, current)) {
+                return@updateState current
+            }
             val updatedStatuses = current.downloadStatuses + (packId to status)
             val wasActive = packId in current.sessionActiveDownloads
             val nextSessionDownloads = when (status) {
@@ -423,6 +426,19 @@ class CatalogViewModel(
                 downloadErrorMessage = nextError
             )
         }
+    }
+
+    private fun isStaleInitialIdle(
+        packId: String,
+        status: PackDownloadWorkStatus,
+        current: InternalCatalogData
+    ): Boolean {
+        if (status !is PackDownloadWorkStatus.Idle || packId !in current.sessionActiveDownloads) {
+            return false
+        }
+        val previous = current.downloadStatuses[packId]
+        return previous is PackDownloadWorkStatus.Enqueued ||
+            previous is PackDownloadWorkStatus.Running
     }
 
     private fun updateState(transform: (InternalCatalogData) -> InternalCatalogData) {
