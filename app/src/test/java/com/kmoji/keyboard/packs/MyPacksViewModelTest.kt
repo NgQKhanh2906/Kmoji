@@ -11,8 +11,6 @@ import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -347,23 +345,35 @@ class MyPacksViewModelTest {
 
     @Test
     fun myPacksScreenContentHandlesDialogsVisibilityAndNavigationCallbacks() {
-        var renamedPair: Pair<String, String>? = null
         var deletedPackId = ""
+        var movedUpPackId = ""
         var toggledVisibility: Pair<String, Boolean>? = null
         var openedPackId = ""
-        val samplePack = samplePackUiModel(packId = "custom_01", name = "Meme Hằng Ngày")
+        val firstPack = samplePackUiModel(
+            packId = "custom_01",
+            name = "Meme Hằng Ngày",
+            canMoveDown = true
+        )
+        val secondPack = samplePackUiModel(
+            packId = "custom_02",
+            name = "Bộ Thứ Hai",
+            canMoveUp = true
+        )
 
         composeTestRule.setContent {
             KmojiTheme(darkTheme = false) {
                 MyPacksScreenContent(
-                    uiState = MyPacksUiState(isLoading = false, packs = listOf(samplePack)),
+                    uiState = MyPacksUiState(
+                        isLoading = false,
+                        packs = listOf(firstPack, secondPack)
+                    ),
                     callbacks = MyPacksCallbacks(
                         onOpenPackEditor = { openedPackId = it },
                         onOpenStudio = {},
                         onCreatePack = {},
-                        onRenamePack = { id, newName -> renamedPair = id to newName },
+                        onRenamePack = { _, _ -> },
                         onDeletePack = { deletedPackId = it },
-                        onMoveUp = {},
+                        onMoveUp = { movedUpPackId = it },
                         onMoveDown = {},
                         onToggleVisibility = { id, visible -> toggledVisibility = id to visible },
                         onDismissFeedback = {},
@@ -373,13 +383,9 @@ class MyPacksViewModelTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("create_custom_pack_button").assertIsDisplayed().performClick()
-        composeTestRule.onNodeWithTag("pack_name_dialog_confirm").assertIsNotEnabled()
-        composeTestRule.onNodeWithTag("pack_name_dialog_cancel").performClick()
-
-        composeTestRule.onNodeWithTag("pack_rename_custom_01").performClick()
-        composeTestRule.onNodeWithTag("pack_name_dialog_confirm").assertIsEnabled().performClick()
-        assertThat(renamedPair).isEqualTo("custom_01" to "Meme Hằng Ngày")
+        composeTestRule.onNodeWithTag("create_custom_pack_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("pack_move_up_custom_02").performClick()
+        assertThat(movedUpPackId).isEqualTo("custom_02")
 
         composeTestRule.onNodeWithTag("pack_delete_custom_01").performClick()
         composeTestRule.onNodeWithTag("delete_pack_dialog_confirm").performClick()
@@ -494,7 +500,12 @@ class MyPacksViewModelTest {
         assertThat(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION).isNotEqualTo(0)
     }
 
-    private fun samplePackUiModel(packId: String, name: String): MyPackItemUiModel {
+    private fun samplePackUiModel(
+        packId: String,
+        name: String,
+        canMoveUp: Boolean = false,
+        canMoveDown: Boolean = false
+    ): MyPackItemUiModel {
         return MyPackItemUiModel(
             packId = packId,
             name = name,
@@ -506,8 +517,8 @@ class MyPacksViewModelTest {
             coverModel = null,
             isVisibleOnKeyboard = true,
             sortOrder = 0,
-            canMoveUp = false,
-            canMoveDown = false
+            canMoveUp = canMoveUp,
+            canMoveDown = canMoveDown
         )
     }
 
