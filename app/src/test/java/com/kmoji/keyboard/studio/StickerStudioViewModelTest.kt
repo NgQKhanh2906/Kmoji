@@ -308,7 +308,8 @@ class StickerStudioViewModelTest {
 
         viewModel.createCustomPack("Meme Lớp Học")
         val withCustomPack = waitForState(viewModel) { state ->
-            state.customPacks.any { it.name == "Meme Lớp Học" }
+            state.selectedPackName == "Meme Lớp Học" &&
+                state.selectedPackId != StickerRepository.DEFAULT_CUSTOM_PACK_ID
         }
         val targetPackId = withCustomPack.selectedPackId
         assertThat(targetPackId).startsWith("custom_")
