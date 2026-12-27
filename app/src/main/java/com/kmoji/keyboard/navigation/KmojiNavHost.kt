@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.kmoji.keyboard.navigation
 
 import android.net.Uri
@@ -43,6 +45,10 @@ import com.kmoji.keyboard.di.AppContainer
 import com.kmoji.keyboard.features.catalog.CatalogScreen
 import com.kmoji.keyboard.features.catalog.CatalogViewModel
 import com.kmoji.keyboard.features.catalog.PackDetailScreen
+import com.kmoji.keyboard.features.onboarding.OnboardingScreen
+import com.kmoji.keyboard.features.settings.QuickPhraseEditorScreen
+import com.kmoji.keyboard.features.settings.SettingsScreen
+import com.kmoji.keyboard.features.settings.SettingsViewModel
 import com.kmoji.keyboard.ui.components.KmojiEmptyState
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
@@ -83,33 +89,16 @@ data class KmojiNavSlots(
             onBack = onBack
         )
     },
-    val onboardingContent: @Composable (
+    val onboardingContent: (@Composable (
         onFinish: () -> Unit
-    ) -> Unit = { onFinish ->
-        RoutePlaceholderScreen(
-            title = "Thiết lập Kmoji",
-            message = "Hướng dẫn bật bàn phím phụ và tối ưu HyperOS sẽ sẵn sàng ở bước tiếp theo.",
-            onBack = onFinish
-        )
-    },
-    val settingsContent: @Composable (
+    ) -> Unit)? = null,
+    val settingsContent: (@Composable (
         onOpenOnboarding: () -> Unit,
         onOpenQuickPhraseEditor: () -> Unit
-    ) -> Unit = { _, _ ->
-        RoutePlaceholderScreen(
-            title = "Cài đặt",
-            message = "Tùy chỉnh giao diện, chiều cao bàn phím và bộ nhớ đệm sẽ sẵn sàng ở bước tiếp theo."
-        )
-    },
-    val quickPhraseEditorContent: @Composable (
+    ) -> Unit)? = null,
+    val quickPhraseEditorContent: (@Composable (
         onBack: () -> Unit
-    ) -> Unit = { onBack ->
-        RoutePlaceholderScreen(
-            title = "Mẫu câu nhanh",
-            message = "Trình quản lý mẫu câu nhanh sẽ được kết nối ở bước tiếp theo.",
-            onBack = onBack
-        )
-    }
+    ) -> Unit)? = null
 )
 
 private data class TopLevelNavTab(
@@ -156,6 +145,9 @@ fun KmojiNavHost(
     val catalogViewModel: CatalogViewModel = viewModel(
         factory = CatalogViewModel.factory(appContainer)
     )
+    val settingsViewModel: SettingsViewModel = viewModel(
+        factory = SettingsViewModel.factory(appContainer)
+    )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: startDestination
     val showBottomBar = currentRoute in TOP_LEVEL_ROUTES
@@ -193,6 +185,7 @@ fun KmojiNavHost(
             )
             companionSlotDestinations(
                 navController = navController,
+                settingsViewModel = settingsViewModel,
                 onOpenStudio = onOpenStudio,
                 slots = slots
             )
@@ -235,6 +228,7 @@ private fun NavGraphBuilder.catalogDestinations(
 
 private fun NavGraphBuilder.companionSlotDestinations(
     navController: NavHostController,
+    settingsViewModel: SettingsViewModel,
     onOpenStudio: (String?) -> Unit,
     slots: KmojiNavSlots
 ) {
@@ -257,17 +251,54 @@ private fun NavGraphBuilder.companionSlotDestinations(
             .orEmpty()
         slots.packEditorContent(packId, { navController.popBackStack() }, onOpenStudio)
     }
+    settingsAndOnboardingDestinations(
+        navController = navController,
+        settingsViewModel = settingsViewModel,
+        slots = slots
+    )
+}
+
+private fun NavGraphBuilder.settingsAndOnboardingDestinations(
+    navController: NavHostController,
+    settingsViewModel: SettingsViewModel,
+    slots: KmojiNavSlots
+) {
     composable(KmojiRoutes.ONBOARDING) {
-        slots.onboardingContent { finishOnboarding(navController) }
+        val customOnboarding = slots.onboardingContent
+        if (customOnboarding != null) {
+            customOnboarding { finishOnboarding(navController) }
+        } else {
+            OnboardingScreen(
+                viewModel = settingsViewModel,
+                onFinish = { finishOnboarding(navController) }
+            )
+        }
     }
     composable(KmojiRoutes.SETTINGS) {
-        slots.settingsContent(
-            { navController.navigate(KmojiRoutes.ONBOARDING) },
-            { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
-        )
+        val customSettings = slots.settingsContent
+        if (customSettings != null) {
+            customSettings(
+                { navController.navigate(KmojiRoutes.ONBOARDING) },
+                { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
+            )
+        } else {
+            SettingsScreen(
+                viewModel = settingsViewModel,
+                onOpenOnboarding = { navController.navigate(KmojiRoutes.ONBOARDING) },
+                onOpenQuickPhraseEditor = { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
+            )
+        }
     }
     composable(KmojiRoutes.QUICK_PHRASE_EDITOR) {
-        slots.quickPhraseEditorContent { navController.popBackStack() }
+        val customQuickPhrase = slots.quickPhraseEditorContent
+        if (customQuickPhrase != null) {
+            customQuickPhrase { navController.popBackStack() }
+        } else {
+            QuickPhraseEditorScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
     }
 }
 
