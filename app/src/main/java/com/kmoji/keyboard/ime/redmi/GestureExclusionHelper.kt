@@ -23,18 +23,21 @@ object GestureExclusionHelper {
         edgeWidthDp: Int = DEFAULT_EDGE_WIDTH_DP,
         maxHeightDp: Int = MAX_EXCLUSION_HEIGHT_DP
     ): List<Rect> {
+        if (viewWidthPx <= 0 || viewHeightPx <= 0) {
+            return emptyList()
+        }
         val safeDensity = density.takeIf { it > 0f } ?: 1f
         val clampedMaxHeightDp = maxHeightDp.coerceIn(0, MAX_EXCLUSION_HEIGHT_DP)
         val clampedHeightPx = min(
-            viewHeightPx.coerceAtLeast(0),
+            viewHeightPx,
             (clampedMaxHeightDp * safeDensity).roundToInt()
         ).coerceAtLeast(0)
         val edgeWidthPx = min(
-            (viewWidthPx / 2).coerceAtLeast(0),
+            viewWidthPx / 2,
             (edgeWidthDp.coerceAtLeast(0) * safeDensity).roundToInt()
         ).coerceAtLeast(0)
 
-        if (viewWidthPx <= 0 || viewHeightPx <= 0 || clampedHeightPx == 0 || edgeWidthPx == 0) {
+        if (clampedHeightPx == 0 || edgeWidthPx == 0) {
             return emptyList()
         }
 
