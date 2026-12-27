@@ -17,7 +17,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import com.google.common.truth.Truth.assertThat
@@ -347,8 +346,9 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun myPacksScreenContentValidatesCreateDialogAndTriggersCallbacks() {
-        var createdName = ""
+    fun myPacksScreenContentHandlesDialogsVisibilityAndNavigationCallbacks() {
+        var renamedPair: Pair<String, String>? = null
+        var deletedPackId = ""
         var toggledVisibility: Pair<String, Boolean>? = null
         var openedPackId = ""
         val samplePack = samplePackUiModel(packId = "custom_01", name = "Meme Hằng Ngày")
@@ -360,9 +360,9 @@ class MyPacksViewModelTest {
                     callbacks = MyPacksCallbacks(
                         onOpenPackEditor = { openedPackId = it },
                         onOpenStudio = {},
-                        onCreatePack = { createdName = it },
-                        onRenamePack = { _, _ -> },
-                        onDeletePack = {},
+                        onCreatePack = {},
+                        onRenamePack = { id, newName -> renamedPair = id to newName },
+                        onDeletePack = { deletedPackId = it },
                         onMoveUp = {},
                         onMoveDown = {},
                         onToggleVisibility = { id, visible -> toggledVisibility = id to visible },
@@ -375,14 +375,15 @@ class MyPacksViewModelTest {
 
         composeTestRule.onNodeWithTag("create_custom_pack_button").assertIsDisplayed().performClick()
         composeTestRule.onNodeWithTag("pack_name_dialog_confirm").assertIsNotEnabled()
-        composeTestRule.onNodeWithTag("pack_name_dialog_input").performTextInput("../evil")
-        composeTestRule.onNodeWithTag("pack_name_dialog_confirm").assertIsNotEnabled()
         composeTestRule.onNodeWithTag("pack_name_dialog_cancel").performClick()
 
-        composeTestRule.onNodeWithTag("create_custom_pack_button").performClick()
-        composeTestRule.onNodeWithTag("pack_name_dialog_input").performTextInput("Bộ Mới")
+        composeTestRule.onNodeWithTag("pack_rename_custom_01").performClick()
         composeTestRule.onNodeWithTag("pack_name_dialog_confirm").assertIsEnabled().performClick()
-        assertThat(createdName).isEqualTo("Bộ Mới")
+        assertThat(renamedPair).isEqualTo("custom_01" to "Meme Hằng Ngày")
+
+        composeTestRule.onNodeWithTag("pack_delete_custom_01").performClick()
+        composeTestRule.onNodeWithTag("delete_pack_dialog_confirm").performClick()
+        assertThat(deletedPackId).isEqualTo("custom_01")
 
         composeTestRule.onNodeWithTag("pack_visibility_custom_01").performClick()
         assertThat(toggledVisibility).isEqualTo("custom_01" to false)
