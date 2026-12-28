@@ -75,6 +75,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
@@ -145,6 +146,7 @@ class StickerDrawerViewModelTest {
         viewModel.onSearchQueryChange("het")
         viewModel.onSearchQueryChange("het cuu")
 
+        waitUntil { delayController.requestedDurations.size == 3 }
         assertThat(delayController.requestedDurations).containsExactly(80L, 80L, 80L).inOrder()
         assertThat(viewModel.uiState.value.isSearching).isTrue()
         assertThat(viewModel.uiState.value.displayedStickers).isEmpty()
@@ -222,17 +224,19 @@ class StickerDrawerViewModelTest {
         assertThat(banner.targetPackage).isEqualTo("com.zing.zalo")
         assertThat(banner.message).contains("Zalo")
         assertThat(banner.shareUri.toString()).endsWith(".png")
+        waitUntil { delayController.requestedDurations.size == 1 }
         assertThat(delayController.requestedDurations).containsExactly(5_000L)
         assertThat(database.stickerDao().getRecentSticker(target.stickerId)?.useCount).isEqualTo(1)
 
         // Banner stays visible until the 5-second timer completes.
         assertThat(viewModel.uiState.value.fallbackBanner).isEqualTo(banner)
         delayController.completeLatest()
-        assertThat(viewModel.uiState.value.fallbackBanner).isNull()
+        waitForState(viewModel) { it.fallbackBanner == null }
 
         // Re-trigger and exercise Tier 4 quick share ("Gửi nhanh").
         viewModel.onStickerClicked(target, zaloInfo, ic)
         val secondBanner = requireNotNull(waitForState(viewModel) { it.fallbackBanner != null }.fallbackBanner)
+        waitUntil { delayController.requestedDurations.size == 2 }
         viewModel.triggerQuickShare()
 
         assertThat(viewModel.uiState.value.fallbackBanner).isNull()
@@ -524,8 +528,8 @@ class StickerDrawerViewModelTest {
     }
 
     private class ControlledDelayProvider {
-        val requestedDurations = mutableListOf<Long>()
-        private val pending = mutableListOf<CompletableDeferred<Unit>>()
+        val requestedDurations = CopyOnWriteArrayList<Long>()
+        private val pending = CopyOnWriteArrayList<CompletableDeferred<Unit>>()
 
         suspend fun delay(durationMs: Long) {
             requestedDurations.add(durationMs)
