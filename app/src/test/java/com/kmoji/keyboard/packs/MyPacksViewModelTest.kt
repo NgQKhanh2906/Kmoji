@@ -43,9 +43,11 @@ import com.kmoji.keyboard.ime.delivery.StickerDeliveryManager
 import com.kmoji.keyboard.ime.delivery.StickerDeliveryResult
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExecutorCoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -61,6 +63,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.Executors
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h915dp-xxhdpi")
@@ -77,6 +80,7 @@ class MyPacksViewModelTest {
     private lateinit var database: KmojiDatabase
     private lateinit var fileStore: StickerFileStore
     private lateinit var repository: StickerRepository
+    private lateinit var testDispatcher: ExecutorCoroutineDispatcher
     private lateinit var testScope: CoroutineScope
     private var fakeNowMs: Long = 1_700_000_000L
 
@@ -87,21 +91,27 @@ class MyPacksViewModelTest {
         database = KmojiDatabase.createInMemory(context)
         fileStore = StickerFileStore(context) { StickerFileStore.MIN_STORAGE_BYTES * 4L }
         fakeNowMs = 1_700_000_000L
+        // Serialize ViewModel state updates and repository work on one dispatcher thread so Room's
+        // async invalidation tracker cannot trigger stale overwrites in MyPacksViewModel.updateState.
+        testDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
         repository = StickerRepository(
             database = database,
             stickerFileStore = fileStore,
             gifCacheStore = GifCacheStore(fileStore.gifCacheDir),
             pngCacheStore = PngCacheStore(fileStore.pngCacheDir),
-            ioDispatcher = Dispatchers.Unconfined,
+            ioDispatcher = testDispatcher,
             clockMs = { fakeNowMs }
         )
-        testScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        testScope = CoroutineScope(SupervisorJob() + testDispatcher)
     }
 
     @After
     fun tearDown() {
-        testScope.cancel()
+        runBlocking {
+            testScope.coroutineContext[Job]?.cancelAndJoin()
+        }
         database.close()
+        testDispatcher.close()
         resetFileProviderCache()
     }
 
@@ -134,7 +144,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun createAndRenamePackPersistSanitizedValuesAndRejectInvalidInputs(): Unit = runBlocking {
+    fun createAndRenamePackPersistSanitizedValuesAndRejectInvalidInputs(): Unit = runBlocking(testDispatcher) {
         val viewModel = createViewModel()
         waitForState(viewModel) { !it.isLoading }
 
@@ -170,7 +180,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun reorderPacksAndMoveUpDownUpdateTabOrderInRepository(): Unit = runBlocking {
+    fun reorderPacksAndMoveUpDownUpdateTabOrderInRepository(): Unit = runBlocking(testDispatcher) {
         fakeNowMs = 1_700_000_100L
         val packA = repository.createCustomPack("Pack Alpha").getOrThrow()
         fakeNowMs = 1_700_000_200L
@@ -208,7 +218,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun setPackVisibilityTogglesKeyboardTabVisibility(): Unit = runBlocking {
+    fun setPackVisibilityTogglesKeyboardTabVisibility(): Unit = runBlocking(testDispatcher) {
         val pack = repository.createCustomPack("Bộ Ẩn Hiện").getOrThrow()
         val viewModel = createViewModel()
         waitForState(viewModel) { it.packs.size == 1 }
@@ -225,7 +235,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun editStickerTagsMoveAndDeleteStickerUpdateRepositoryAndFts(): Unit = runBlocking {
+    fun editStickerTagsMoveAndDeleteStickerUpdateRepositoryAndFts(): Unit = runBlocking(testDispatcher) {
         val packA = repository.createCustomPack("Pack Nguồn").getOrThrow()
         val packB = repository.createCustomPack("Pack Đích").getOrThrow()
         val sourceWebp = createRealWebpFile("sample_tag.webp")
@@ -252,7 +262,9 @@ class MyPacksViewModelTest {
         assertThat(repository.searchStickersFts("het cuu")).isEmpty()
 
         viewModel.moveStickerToPack(saved.stickerId, packB.packId)
-        waitForState(viewModel) { it.editorState.stickers.isEmpty() }
+        waitForState(viewModel) {
+            it.editorState.stickers.isEmpty() && it.feedbackMessage != null
+        }
 
         viewModel.selectPack(packB.packId)
         waitForState(viewModel) {
@@ -260,12 +272,14 @@ class MyPacksViewModelTest {
         }
 
         viewModel.deleteSticker(saved.stickerId)
-        waitForState(viewModel) { it.editorState.stickers.isEmpty() }
+        waitForState(viewModel) {
+            it.editorState.stickers.isEmpty() && it.feedbackMessage != null
+        }
         assertThat(repository.getStickerById(saved.stickerId)).isNull()
     }
 
     @Test
-    fun deletePackRemovesPackAndStickersFromDatabaseAndUiState(): Unit = runBlocking {
+    fun deletePackRemovesPackAndStickersFromDatabaseAndUiState(): Unit = runBlocking(testDispatcher) {
         val pack = repository.createCustomPack("Pack Xóa").getOrThrow()
         val sticker = repository.saveCustomSticker(
             packId = pack.packId,
@@ -287,7 +301,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun shareStickerInvokesDeliveryManagerShareFromAppAndRecordsUsage(): Unit = runBlocking {
+    fun shareStickerInvokesDeliveryManagerShareFromAppAndRecordsUsage(): Unit = runBlocking(testDispatcher) {
         val launchedIntents = mutableListOf<Intent>()
         val viewModel = createViewModel(intentLauncher = { launchedIntents.add(it) })
         val pack = repository.createCustomPack("Pack Chia Sẻ").getOrThrow()
@@ -319,7 +333,7 @@ class MyPacksViewModelTest {
     }
 
     @Test
-    fun shareStickerWithMissingFileSurfacesDeliveryFailure(): Unit = runBlocking {
+    fun shareStickerWithMissingFileSurfacesDeliveryFailure(): Unit = runBlocking(testDispatcher) {
         val pack = repository.createCustomPack("Pack Lỗi").getOrThrow()
         val missingSticker = StickerEntity(
             stickerId = "missing_sticker_01",
@@ -457,8 +471,8 @@ class MyPacksViewModelTest {
             context = context,
             stickerFileStore = fileStore,
             mimeNegotiator = MimeNegotiator(),
-            gifTranscoder = GifTranscoder(GifCacheStore(fileStore.gifCacheDir), Dispatchers.Unconfined),
-            pngTranscoder = PngTranscoder(PngCacheStore(fileStore.pngCacheDir), Dispatchers.Unconfined),
+            gifTranscoder = GifTranscoder(GifCacheStore(fileStore.gifCacheDir), testDispatcher),
+            pngTranscoder = PngTranscoder(PngCacheStore(fileStore.pngCacheDir), testDispatcher),
             clipboardFallbackHandler = ClipboardFallbackHandler(context),
             shareIntentFallbackHandler = ShareIntentFallbackHandler(
                 context = context,
