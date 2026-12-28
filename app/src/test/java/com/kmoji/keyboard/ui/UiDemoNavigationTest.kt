@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,12 +12,17 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
 import com.kmoji.keyboard.MainActivity
+import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.ui.demo.DemoHubDestination
 import com.kmoji.keyboard.ui.demo.UiDemoActivity
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.w3c.dom.Element
@@ -29,6 +35,16 @@ class UiDemoNavigationTest {
 
     @get:Rule
     val composeTestRule = createEmptyComposeRule()
+
+    @Before
+    fun setUp() {
+        setOnboardingCompleted(false)
+    }
+
+    @After
+    fun tearDown() {
+        setOnboardingCompleted(false)
+    }
 
     @Test
     fun hubRendersAllFourFlowCardsAndTogglesDarkAmoledTheme() {
@@ -148,7 +164,13 @@ class UiDemoNavigationTest {
 
     @Test
     fun mainActivityDebugShowsDemoHubButtonAndLaunchesUiDemoActivity() {
+        setOnboardingCompleted(true)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            composeTestRule.waitUntil(timeoutMillis = LAUNCH_WAIT_TIMEOUT_MS) {
+                composeTestRule.onAllNodesWithTag("catalog_top_bar_title")
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
             composeTestRule.onNodeWithTag("catalog_top_bar_title").assertIsDisplayed()
             composeTestRule.onNodeWithTag("nav_tab_catalog").assertIsDisplayed()
             composeTestRule.onNodeWithTag("nav_tab_my_packs").assertIsDisplayed()
@@ -167,6 +189,33 @@ class UiDemoNavigationTest {
         }
     }
 
+    @Test
+    fun mainActivityStartsAtOnboardingWhenNotCompleted() {
+        setOnboardingCompleted(false)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            composeTestRule.waitUntil(timeoutMillis = LAUNCH_WAIT_TIMEOUT_MS) {
+                composeTestRule.onAllNodesWithTag("onboarding_step_label")
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            composeTestRule.onNodeWithTag("onboarding_step_label")
+                .assertIsDisplayed()
+                .assertTextEquals("Bước 1 / 3")
+            composeTestRule.onNodeWithText("Bật bàn phím phụ Kmoji").assertIsDisplayed()
+            composeTestRule.onNodeWithTag("onboarding_enable_ime_button").assertIsDisplayed()
+            assertThat(
+                composeTestRule.onAllNodesWithTag("catalog_top_bar_title").fetchSemanticsNodes()
+            ).isEmpty()
+        }
+    }
+
+    private fun setOnboardingCompleted(completed: Boolean) {
+        val preferences = KmojiPreferences.create(RuntimeEnvironment.getApplication())
+        runBlocking {
+            preferences.markOnboardingCompleted(completed)
+        }
+    }
+
     private fun resolveDebugManifest(): File {
         val candidates = listOf(
             File("src/debug/AndroidManifest.xml"),
@@ -181,5 +230,9 @@ class UiDemoNavigationTest {
             isNamespaceAware = true
         }
         return factory.newDocumentBuilder().parse(file).documentElement
+    }
+
+    private companion object {
+        const val LAUNCH_WAIT_TIMEOUT_MS = 5_000L
     }
 }
