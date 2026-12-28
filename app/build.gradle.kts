@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -25,6 +26,20 @@ fun configValue(key: String, defaultValue: String): String {
 val catalogBaseUrl = configValue("CATALOG_BASE_URL", "https://example.invalid/v1/")
 val expectedReleaseCertSha256 = configValue("KMOJI_RELEASE_CERT_SHA256", "")
 
+val releaseKeystorePath = configValue("KMOJI_KEYSTORE_PATH", "")
+val releaseKeystorePassword = configValue("KMOJI_KEYSTORE_PASSWORD", "")
+val releaseKeyAlias = configValue("KMOJI_KEY_ALIAS", "")
+val releaseKeyPassword = configValue("KMOJI_KEY_PASSWORD", "")
+val releaseKeystoreFile = releaseKeystorePath
+    .takeIf { it.isNotBlank() }
+    ?.let { path -> File(path).takeIf { it.isAbsolute } ?: rootProject.file(path) }
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    releaseKeystoreFile.exists() &&
+    releaseKeystoreFile.isFile &&
+    releaseKeystorePassword.isNotBlank() &&
+    releaseKeyAlias.isNotBlank() &&
+    releaseKeyPassword.isNotBlank()
+
 android {
     namespace = "com.kmoji.keyboard"
     compileSdk = 35
@@ -40,13 +55,37 @@ android {
         buildConfigField("String", "EXPECTED_RELEASE_CERT_SHA256", "\"$expectedReleaseCertSha256\"")
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
         }
     }
 
