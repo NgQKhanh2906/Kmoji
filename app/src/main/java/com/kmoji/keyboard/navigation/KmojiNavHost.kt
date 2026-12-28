@@ -128,18 +128,7 @@ fun KmojiNavHost(
     onOpenDemoHub: (() -> Unit)? = null,
     slots: KmojiNavSlots = KmojiNavSlots()
 ) {
-    val context = LocalContext.current
-    val effectiveOpenStudio: (String?) -> Unit = onOpenStudio ?: { packId ->
-        val intent = StickerStudioActivity.createIntent(
-            context = context,
-            source = StickerStudioActivity.SOURCE_COMPANION_APP,
-            packId = packId
-        )
-        if (context !is Activity) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
-    }
+    val effectiveOpenStudio = rememberOpenStudioAction(onOpenStudio)
     val catalogViewModel: CatalogViewModel = viewModel(
         factory = CatalogViewModel.factory(appContainer)
     )
@@ -321,6 +310,22 @@ private fun NavGraphBuilder.settingsAndOnboardingDestinations(
                 onBack = { navController.popBackStack() }
             )
         }
+    }
+}
+
+@Composable
+private fun rememberOpenStudioAction(onOpenStudio: ((String?) -> Unit)?): (String?) -> Unit {
+    val context = LocalContext.current
+    return onOpenStudio ?: { packId ->
+        val intent = StickerStudioActivity.createIntent(
+            context = context,
+            source = StickerStudioActivity.SOURCE_COMPANION_APP,
+            packId = packId
+        )
+        if (context !is Activity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 }
 
