@@ -1004,6 +1004,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: grid;
   place-items: center;
   color: var(--imeAccent);
+  overflow: hidden;
+}
+.onboard-art svg {
+  width: 56px;
+  height: 56px;
+  display: block;
 }
 .check-item {
   display: flex;
