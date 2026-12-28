@@ -2,6 +2,8 @@
 
 package com.kmoji.keyboard.navigation
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ import com.kmoji.keyboard.features.packs.PackEditorScreen
 import com.kmoji.keyboard.features.settings.QuickPhraseEditorScreen
 import com.kmoji.keyboard.features.settings.SettingsScreen
 import com.kmoji.keyboard.features.settings.SettingsViewModel
+import com.kmoji.keyboard.features.studio.StickerStudioActivity
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
 object KmojiRoutes {
@@ -120,10 +124,11 @@ fun KmojiNavHost(
     modifier: Modifier = Modifier,
     startDestination: String = KmojiRoutes.CATALOG,
     navController: NavHostController = rememberNavController(),
-    onOpenStudio: (String?) -> Unit = {},
+    onOpenStudio: ((String?) -> Unit)? = null,
     onOpenDemoHub: (() -> Unit)? = null,
     slots: KmojiNavSlots = KmojiNavSlots()
 ) {
+    val effectiveOpenStudio = rememberOpenStudioAction(onOpenStudio)
     val catalogViewModel: CatalogViewModel = viewModel(
         factory = CatalogViewModel.factory(appContainer)
     )
@@ -152,7 +157,7 @@ fun KmojiNavHost(
         },
         floatingActionButton = {
             if (showStudioFab) {
-                KmojiStudioFab(onClick = { onOpenStudio(null) })
+                KmojiStudioFab(onClick = { effectiveOpenStudio(null) })
             }
         }
     ) { innerPadding ->
@@ -171,7 +176,7 @@ fun KmojiNavHost(
             myPacksDestinations(
                 navController = navController,
                 myPacksViewModel = myPacksViewModel,
-                onOpenStudio = onOpenStudio,
+                onOpenStudio = effectiveOpenStudio,
                 slots = slots
             )
             settingsAndOnboardingDestinations(
@@ -305,6 +310,22 @@ private fun NavGraphBuilder.settingsAndOnboardingDestinations(
                 onBack = { navController.popBackStack() }
             )
         }
+    }
+}
+
+@Composable
+private fun rememberOpenStudioAction(onOpenStudio: ((String?) -> Unit)?): (String?) -> Unit {
+    val context = LocalContext.current
+    return onOpenStudio ?: { packId ->
+        val intent = StickerStudioActivity.createIntent(
+            context = context,
+            source = StickerStudioActivity.SOURCE_COMPANION_APP,
+            packId = packId
+        )
+        if (context !is Activity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 }
 
