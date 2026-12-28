@@ -68,7 +68,10 @@ fun ClipboardPanel(
             ClipboardEmptyState(modifier = Modifier.weight(1f).fillMaxWidth())
         } else {
             LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .testTag("ime_clipboard_list"),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {

@@ -10,9 +10,11 @@ import android.view.inputmethod.EditorInfo
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.common.truth.Truth.assertThat
 import com.kmoji.keyboard.KmojiApplication
@@ -173,6 +175,8 @@ class UtilityPanelsTest {
         mountClipboardPanel(viewModel, pasted)
 
         val twentyFirstId = ids[20]
+        composeRule.onNodeWithTag("ime_clipboard_list")
+            .performScrollToNode(hasTestTag("ime_clipboard_item_$twentyFirstId"))
         composeRule.onNodeWithTag("ime_clipboard_item_$twentyFirstId").performClick()
         assertThat(pasted).containsExactly("clip_21")
 
