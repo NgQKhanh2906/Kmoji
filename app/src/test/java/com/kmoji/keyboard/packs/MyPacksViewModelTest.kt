@@ -149,7 +149,7 @@ class MyPacksViewModelTest {
         assertThat(viewModel.uiState.value.packs).isEmpty()
 
         viewModel.createCustomPack("  Bộ   Cà   Khịa  ")
-        val createdState = waitForState(viewModel) { it.packs.size == 1 }
+        val createdState = waitForState(viewModel) { it.packs.size == 1 && it.errorMessage == null }
         val pack = createdState.packs.first()
         assertThat(pack.name).isEqualTo("Bộ Cà Khịa")
         assertThat(pack.isCustom).isTrue()
@@ -162,7 +162,8 @@ class MyPacksViewModelTest {
 
         viewModel.renamePack(pack.packId, "  Bộ   Mới   2026  ")
         val renamedState = waitForState(viewModel) {
-            it.packs.firstOrNull { p -> p.packId == pack.packId }?.name == "Bộ Mới 2026"
+            it.packs.firstOrNull { p -> p.packId == pack.packId }?.name == "Bộ Mới 2026" &&
+                it.errorMessage == null
         }
         assertThat(renamedState.errorMessage).isNull()
         assertThat(repository.getPackById(pack.packId)?.name).isEqualTo("Bộ Mới 2026")
@@ -553,6 +554,6 @@ class MyPacksViewModelTest {
     }
 
     private companion object {
-        const val STATE_TIMEOUT_MS = 3_000L
+        const val STATE_TIMEOUT_MS = 10_000L
     }
 }

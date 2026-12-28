@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -146,12 +147,15 @@ class UtilityRepositoryTest {
             // Normal text field resumes recording cleanly.
             monitor.updateEditorInfo(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
             clipboard.setPrimaryClip(ClipData.newPlainText("normal", "Xin chào Kmoji"))
-            val recorded = repository.observeClipboardItems().first()
+            val recorded = withTimeout(3_000L) {
+                repository.observeClipboardItems().first { it.isNotEmpty() }
+            }
             assertThat(recorded).hasSize(1)
             assertThat(recorded.first().content).isEqualTo("Xin chào Kmoji")
 
             // Disabled monitoring ignores clips.
             monitor.setMonitoringEnabled(false)
+            assertThat(monitor.processClipData(ClipData.newPlainText("disabled", "Should not save"))).isFalse()
             clipboard.setPrimaryClip(ClipData.newPlainText("disabled", "Should not save"))
             assertThat(repository.observeClipboardItems().first()).hasSize(1)
         } finally {

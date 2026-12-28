@@ -1,46 +1,43 @@
 package com.kmoji.keyboard.ime
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
+import androidx.lifecycle.ViewModelProvider
 import com.kmoji.keyboard.KmojiApplication
 import com.kmoji.keyboard.MainActivity
-import com.kmoji.keyboard.R
 import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.KmojiPreferencesData
+import com.kmoji.keyboard.data.local.StickerFileStore
+import com.kmoji.keyboard.di.AppContainer
+import com.kmoji.keyboard.ime.drawer.DrawerUtilityPlaceholder
+import com.kmoji.keyboard.ime.drawer.StickerDrawerCallbacks
+import com.kmoji.keyboard.ime.drawer.StickerDrawerEvent
+import com.kmoji.keyboard.ime.drawer.StickerDrawerScreen
+import com.kmoji.keyboard.ime.drawer.StickerDrawerViewModel
 import com.kmoji.keyboard.ime.host.ImeComposeLifecycleOwner
 import com.kmoji.keyboard.ime.redmi.GestureExclusionHelper
 import com.kmoji.keyboard.ime.redmi.HyperOsInsetsHelper
@@ -59,6 +56,7 @@ import kotlinx.coroutines.launch
  * Companion sticker and utility IME service hosting Jetpack Compose safely through
  * [ImeComposeLifecycleOwner], with HyperOS/Redmi navigation inset and gesture exclusion support.
  */
+@Suppress("TooManyFunctions")
 open class KmojiStickerImeService : InputMethodService() {
 
     protected val composeLifecycleOwner = ImeComposeLifecycleOwner()
@@ -75,14 +73,14 @@ open class KmojiStickerImeService : InputMethodService() {
         )
     )
 
+    private var fallbackContainer: AppContainer? = null
     private var composeView: ComposeView? = null
     private var layoutChangeListener: View.OnLayoutChangeListener? = null
 
     override fun onCreate() {
         super.onCreate()
         composeLifecycleOwner.onCreate()
-        val preferences = (applicationContext as? KmojiApplication)?.appContainer?.preferences
-            ?: KmojiPreferences.create(applicationContext)
+        val preferences = resolveAppContainer().preferences
         serviceScope.launch {
             preferences.prefsFlow.collectLatest { prefs ->
                 prefsState.value = prefs
@@ -94,6 +92,12 @@ open class KmojiStickerImeService : InputMethodService() {
     override fun onCreateInputView(): View {
         detachInputView()
         window?.window?.decorView?.let { composeLifecycleOwner.attachToView(it) }
+
+        val container = resolveAppContainer()
+        val drawerViewModel = ViewModelProvider(
+            composeLifecycleOwner,
+            StickerDrawerViewModel.factory(container)
+        )[StickerDrawerViewModel::class.java]
 
         val view = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -110,13 +114,12 @@ open class KmojiStickerImeService : InputMethodService() {
                     ImeHostContainer(
                         prefs = prefs,
                         insets = insets,
-                        onSwitchPreviousIme = { switchToPreviousIme() },
-                        onOpenCompanion = {
-                            val intent = Intent(this@KmojiStickerImeService, MainActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            startActivity(intent)
-                        },
-                        bodyContent = { ImeDrawerContent(prefs = prefs) }
+                        bodyContent = {
+                            ImeDrawerContent(
+                                drawerViewModel = drawerViewModel,
+                                stickerFileStore = container.stickerFileStore
+                            )
+                        }
                     )
                 }
             }
@@ -176,20 +179,106 @@ open class KmojiStickerImeService : InputMethodService() {
         return switched
     }
 
+    fun launchStickerStudio(): Boolean {
+        val studioIntent = Intent()
+            .setClassName(packageName, STUDIO_ACTIVITY_CLASS_NAME)
+            .putExtra(EXTRA_SOURCE, SOURCE_IME_DRAWER)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            startActivity(studioIntent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            val fallbackIntent = Intent(this, MainActivity::class.java)
+                .putExtra(EXTRA_SOURCE, SOURCE_IME_DRAWER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(fallbackIntent)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            }
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     @Composable
-    protected open fun ImeDrawerContent(prefs: KmojiPreferencesData) {
-        val colors = KmojiTheme.colors
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Ngăn Sticker Kmoji (${deviceDetector.osVersionLabel()} - ${prefs.imeDrawerHeightDp}dp)",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.imeTextSecondary
+    protected open fun ImeDrawerContent(
+        drawerViewModel: StickerDrawerViewModel,
+        stickerFileStore: StickerFileStore
+    ) {
+        val uiState by drawerViewModel.uiState.collectAsState()
+        LaunchedEffect(drawerViewModel) {
+            drawerViewModel.events.collect { event ->
+                when (event) {
+                    StickerDrawerEvent.ReturnToPreviousIme -> switchToPreviousIme()
+                }
+            }
+        }
+        val callbacks = remember(drawerViewModel) {
+            StickerDrawerCallbacks(
+                onBackToGboard = { switchToPreviousIme() },
+                onOpenStudio = { launchStickerStudio() },
+                onSelectTab = drawerViewModel::selectTab,
+                onSearchQueryChange = drawerViewModel::onSearchQueryChange,
+                onSelectPack = drawerViewModel::selectPack,
+                onStickerClick = { sticker ->
+                    drawerViewModel.onStickerClicked(
+                        sticker = sticker,
+                        editorInfo = currentInputEditorInfo,
+                        inputConnection = currentInputConnection
+                    )
+                },
+                onQuickShare = drawerViewModel::triggerQuickShare,
+                onDismissFallbackBanner = drawerViewModel::dismissFallbackBanner,
+                onDismissError = drawerViewModel::dismissError
             )
+        }
+        StickerDrawerScreen(
+            uiState = uiState,
+            callbacks = callbacks,
+            stickerModelResolver = { relativePath ->
+                resolveStickerModel(stickerFileStore, relativePath)
+            },
+            kaomojiContent = { KaomojiDrawerSlot() },
+            clipboardContent = { ClipboardDrawerSlot() },
+            quickPhraseContent = { QuickPhraseDrawerSlot() }
+        )
+    }
+
+    @Composable
+    protected open fun KaomojiDrawerSlot() {
+        DrawerUtilityPlaceholder("Kaomoji")
+    }
+
+    @Composable
+    protected open fun ClipboardDrawerSlot() {
+        DrawerUtilityPlaceholder("Clipboard")
+    }
+
+    @Composable
+    protected open fun QuickPhraseDrawerSlot() {
+        DrawerUtilityPlaceholder("Mẫu câu nhanh")
+    }
+
+    protected fun resolveAppContainer(): AppContainer {
+        val app = applicationContext as? KmojiApplication
+        return app?.appContainer ?: fallbackContainer ?: AppContainer(applicationContext).also {
+            fallbackContainer = it
+        }
+    }
+
+    private fun resolveStickerModel(
+        stickerFileStore: StickerFileStore,
+        relativePath: String
+    ): Any? {
+        if (relativePath.isBlank()) {
+            return null
+        }
+        return try {
+            stickerFileStore.resolveRelativeFile(relativePath).takeIf { it.isFile }
+        } catch (_: SecurityException) {
+            null
         }
     }
 
@@ -202,14 +291,19 @@ open class KmojiStickerImeService : InputMethodService() {
         composeView = null
         layoutChangeListener = null
     }
+
+    companion object {
+        const val STUDIO_ACTIVITY_CLASS_NAME =
+            "com.kmoji.keyboard.features.studio.StickerStudioActivity"
+        const val EXTRA_SOURCE = "extra_source"
+        const val SOURCE_IME_DRAWER = "IME_DRAWER"
+    }
 }
 
 @Composable
 private fun ImeHostContainer(
     prefs: KmojiPreferencesData,
     insets: ImeInsetsSpec,
-    onSwitchPreviousIme: () -> Unit,
-    onOpenCompanion: () -> Unit,
     bodyContent: @Composable () -> Unit
 ) {
     val colors = KmojiTheme.colors
@@ -224,33 +318,8 @@ private fun ImeHostContainer(
                 )
                 .height(prefs.imeDrawerHeightDp.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .background(colors.imeToolbarSurface)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                TextButton(
-                    onClick = onSwitchPreviousIme,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(text = "ABC", style = MaterialTheme.typography.labelLarge, color = colors.imeAccent)
-                }
-                Text(text = "Kmoji", style = MaterialTheme.typography.titleSmall, color = colors.imeTextPrimary)
-                IconButton(onClick = onOpenCompanion, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_kmoji_settings),
-                        contentDescription = "Cài đặt Kmoji",
-                        tint = colors.imeTextSecondary
-                    )
-                }
-            }
-            HorizontalDivider(color = colors.imeToolbarDivider)
-            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
+            Box(modifier = Modifier.fillMaxSize()) {
                 bodyContent()
             }
         }

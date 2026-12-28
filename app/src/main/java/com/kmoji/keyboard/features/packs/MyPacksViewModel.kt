@@ -126,6 +126,7 @@ class MyPacksViewModel(
                 }
             }
             is PackNameValidation.Valid -> {
+                updateState { it.copy(errorMessage = null, feedbackMessage = null) }
                 scope.launch {
                     val result = stickerRepository.createCustomPack(validation.sanitizedName)
                     if (result.isSuccess) {
@@ -156,6 +157,7 @@ class MyPacksViewModel(
                 }
             }
             is PackNameValidation.Valid -> {
+                updateState { it.copy(errorMessage = null, feedbackMessage = null) }
                 scope.launch {
                     val result = stickerRepository.renamePack(packId, validation.sanitizedName)
                     if (result.isSuccess) {
@@ -203,6 +205,7 @@ class MyPacksViewModel(
     }
 
     fun deletePack(packId: String) {
+        updateState { it.copy(errorMessage = null, feedbackMessage = null) }
         scope.launch {
             val result = stickerRepository.deletePack(packId)
             if (result.isSuccess) {
@@ -256,6 +259,7 @@ class MyPacksViewModel(
 
     fun updateStickerTags(stickerId: String, tagsRaw: String) {
         val boundedTags = tagsRaw.take(MAX_TAGS_RAW_LENGTH)
+        updateState { it.copy(errorMessage = null, feedbackMessage = null) }
         scope.launch {
             val result = stickerRepository.updateStickerTags(stickerId, boundedTags)
             if (result.isSuccess) {
@@ -277,6 +281,7 @@ class MyPacksViewModel(
     }
 
     fun moveStickerToPack(stickerId: String, targetPackId: String) {
+        updateState { it.copy(errorMessage = null, feedbackMessage = null) }
         scope.launch {
             val result = stickerRepository.moveStickerToPack(stickerId, targetPackId)
             if (result.isSuccess) {
@@ -298,6 +303,7 @@ class MyPacksViewModel(
     }
 
     fun deleteSticker(stickerId: String) {
+        updateState { it.copy(errorMessage = null, feedbackMessage = null) }
         scope.launch {
             val result = stickerRepository.deleteSticker(stickerId)
             if (result.isSuccess) {

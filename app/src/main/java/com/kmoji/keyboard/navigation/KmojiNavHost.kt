@@ -4,26 +4,17 @@ package com.kmoji.keyboard.navigation
 
 import android.net.Uri
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -45,10 +36,13 @@ import com.kmoji.keyboard.di.AppContainer
 import com.kmoji.keyboard.features.catalog.CatalogScreen
 import com.kmoji.keyboard.features.catalog.CatalogViewModel
 import com.kmoji.keyboard.features.catalog.PackDetailScreen
+import com.kmoji.keyboard.features.onboarding.OnboardingScreen
 import com.kmoji.keyboard.features.packs.MyPacksScreen
 import com.kmoji.keyboard.features.packs.MyPacksViewModel
 import com.kmoji.keyboard.features.packs.PackEditorScreen
-import com.kmoji.keyboard.ui.components.KmojiEmptyState
+import com.kmoji.keyboard.features.settings.QuickPhraseEditorScreen
+import com.kmoji.keyboard.features.settings.SettingsScreen
+import com.kmoji.keyboard.features.settings.SettingsViewModel
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
 object KmojiRoutes {
@@ -77,33 +71,16 @@ data class KmojiNavSlots(
         onBack: () -> Unit,
         onOpenStudio: (String?) -> Unit
     ) -> Unit)? = null,
-    val onboardingContent: @Composable (
+    val onboardingContent: (@Composable (
         onFinish: () -> Unit
-    ) -> Unit = { onFinish ->
-        RoutePlaceholderScreen(
-            title = "Thiết lập Kmoji",
-            message = "Hướng dẫn bật bàn phím phụ và tối ưu HyperOS sẽ sẵn sàng ở bước tiếp theo.",
-            onBack = onFinish
-        )
-    },
-    val settingsContent: @Composable (
+    ) -> Unit)? = null,
+    val settingsContent: (@Composable (
         onOpenOnboarding: () -> Unit,
         onOpenQuickPhraseEditor: () -> Unit
-    ) -> Unit = { _, _ ->
-        RoutePlaceholderScreen(
-            title = "Cài đặt",
-            message = "Tùy chỉnh giao diện, chiều cao bàn phím và bộ nhớ đệm sẽ sẵn sàng ở bước tiếp theo."
-        )
-    },
-    val quickPhraseEditorContent: @Composable (
+    ) -> Unit)? = null,
+    val quickPhraseEditorContent: (@Composable (
         onBack: () -> Unit
-    ) -> Unit = { onBack ->
-        RoutePlaceholderScreen(
-            title = "Mẫu câu nhanh",
-            message = "Trình quản lý mẫu câu nhanh sẽ được kết nối ở bước tiếp theo.",
-            onBack = onBack
-        )
-    }
+    ) -> Unit)? = null
 )
 
 private data class TopLevelNavTab(
@@ -153,6 +130,9 @@ fun KmojiNavHost(
     val myPacksViewModel: MyPacksViewModel = viewModel(
         factory = MyPacksViewModel.factory(appContainer)
     )
+    val settingsViewModel: SettingsViewModel = viewModel(
+        factory = SettingsViewModel.factory(appContainer)
+    )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: startDestination
     val showBottomBar = currentRoute in TOP_LEVEL_ROUTES
@@ -194,8 +174,9 @@ fun KmojiNavHost(
                 onOpenStudio = onOpenStudio,
                 slots = slots
             )
-            companionSlotDestinations(
+            settingsAndOnboardingDestinations(
                 navController = navController,
+                settingsViewModel = settingsViewModel,
                 slots = slots
             )
         }
@@ -283,21 +264,47 @@ private fun NavGraphBuilder.myPacksDestinations(
     }
 }
 
-private fun NavGraphBuilder.companionSlotDestinations(
+private fun NavGraphBuilder.settingsAndOnboardingDestinations(
     navController: NavHostController,
+    settingsViewModel: SettingsViewModel,
     slots: KmojiNavSlots
 ) {
     composable(KmojiRoutes.ONBOARDING) {
-        slots.onboardingContent { finishOnboarding(navController) }
+        val customOnboarding = slots.onboardingContent
+        if (customOnboarding != null) {
+            customOnboarding { finishOnboarding(navController) }
+        } else {
+            OnboardingScreen(
+                viewModel = settingsViewModel,
+                onFinish = { finishOnboarding(navController) }
+            )
+        }
     }
     composable(KmojiRoutes.SETTINGS) {
-        slots.settingsContent(
-            { navController.navigate(KmojiRoutes.ONBOARDING) },
-            { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
-        )
+        val customSettings = slots.settingsContent
+        if (customSettings != null) {
+            customSettings(
+                { navController.navigate(KmojiRoutes.ONBOARDING) },
+                { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
+            )
+        } else {
+            SettingsScreen(
+                viewModel = settingsViewModel,
+                onOpenOnboarding = { navController.navigate(KmojiRoutes.ONBOARDING) },
+                onOpenQuickPhraseEditor = { navController.navigate(KmojiRoutes.QUICK_PHRASE_EDITOR) }
+            )
+        }
     }
     composable(KmojiRoutes.QUICK_PHRASE_EDITOR) {
-        slots.quickPhraseEditorContent { navController.popBackStack() }
+        val customQuickPhrase = slots.quickPhraseEditorContent
+        if (customQuickPhrase != null) {
+            customQuickPhrase { navController.popBackStack() }
+        } else {
+            QuickPhraseEditorScreen(
+                viewModel = settingsViewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
     }
 }
 
@@ -354,50 +361,6 @@ private fun KmojiStudioFab(onClick: () -> Unit) {
         },
         text = { Text(text = "Tạo Sticker") }
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RoutePlaceholderScreen(
-    title: String,
-    message: String,
-    onBack: (() -> Unit)? = null
-) {
-    val colors = KmojiTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.appBackground)
-            .let { base -> if (onBack != null) base.navigationBarsPadding() else base }
-    ) {
-        TopAppBar(
-            title = { Text(text = title, style = MaterialTheme.typography.titleLarge) },
-            navigationIcon = {
-                if (onBack != null) {
-                    TextButton(
-                        onClick = onBack,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = "Trở về")
-                    }
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = colors.appSurface,
-                titleContentColor = colors.appTextPrimary
-            )
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            KmojiEmptyState(
-                title = title,
-                message = message
-            )
-        }
-    }
 }
 
 private fun navigateToTopLevelTab(
