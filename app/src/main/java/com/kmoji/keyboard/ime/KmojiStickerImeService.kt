@@ -6,6 +6,7 @@ import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -33,11 +34,16 @@ import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.data.local.KmojiPreferencesData
 import com.kmoji.keyboard.data.local.StickerFileStore
 import com.kmoji.keyboard.di.AppContainer
-import com.kmoji.keyboard.ime.drawer.DrawerUtilityPlaceholder
+import com.kmoji.keyboard.ime.clipboard.ClipboardMonitor
+import com.kmoji.keyboard.ime.drawer.ClipboardPanel
+import com.kmoji.keyboard.ime.drawer.EmojiKaomojiPanel
+import com.kmoji.keyboard.ime.drawer.QuickPhrasePanel
 import com.kmoji.keyboard.ime.drawer.StickerDrawerCallbacks
 import com.kmoji.keyboard.ime.drawer.StickerDrawerEvent
 import com.kmoji.keyboard.ime.drawer.StickerDrawerScreen
 import com.kmoji.keyboard.ime.drawer.StickerDrawerViewModel
+import com.kmoji.keyboard.ime.drawer.UtilityPanelsUiState
+import com.kmoji.keyboard.ime.drawer.UtilityPanelsViewModel
 import com.kmoji.keyboard.ime.host.ImeComposeLifecycleOwner
 import com.kmoji.keyboard.ime.redmi.GestureExclusionHelper
 import com.kmoji.keyboard.ime.redmi.HyperOsInsetsHelper
@@ -74,19 +80,36 @@ open class KmojiStickerImeService : InputMethodService() {
     )
 
     private var fallbackContainer: AppContainer? = null
+    private var clipboardMonitor: ClipboardMonitor? = null
     private var composeView: ComposeView? = null
     private var layoutChangeListener: View.OnLayoutChangeListener? = null
 
     override fun onCreate() {
         super.onCreate()
         composeLifecycleOwner.onCreate()
-        val preferences = resolveAppContainer().preferences
+        val container = resolveAppContainer()
+        clipboardMonitor = ClipboardMonitor(
+            context = applicationContext,
+            utilityRepository = container.utilityRepository,
+            scope = serviceScope
+        ).also { it.start() }
         serviceScope.launch {
-            preferences.prefsFlow.collectLatest { prefs ->
+            container.preferences.prefsFlow.collectLatest { prefs ->
                 prefsState.value = prefs
+                clipboardMonitor?.setMonitoringEnabled(prefs.enableClipboardMonitor)
                 composeView?.let { ViewCompat.requestApplyInsets(it) }
             }
         }
+    }
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        clipboardMonitor?.updateEditorInfo(attribute)
+    }
+
+    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        clipboardMonitor?.updateEditorInfo(info)
     }
 
     override fun onCreateInputView(): View {
@@ -98,6 +121,10 @@ open class KmojiStickerImeService : InputMethodService() {
             composeLifecycleOwner,
             StickerDrawerViewModel.factory(container)
         )[StickerDrawerViewModel::class.java]
+        val utilityViewModel = ViewModelProvider(
+            composeLifecycleOwner,
+            UtilityPanelsViewModel.factory(container)
+        )[UtilityPanelsViewModel::class.java]
 
         val view = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -111,16 +138,13 @@ open class KmojiStickerImeService : InputMethodService() {
                     else -> isSystemInDarkTheme()
                 }
                 KmojiTheme(darkTheme = darkTheme) {
-                    ImeHostContainer(
-                        prefs = prefs,
-                        insets = insets,
-                        bodyContent = {
-                            ImeDrawerContent(
-                                drawerViewModel = drawerViewModel,
-                                stickerFileStore = container.stickerFileStore
-                            )
-                        }
-                    )
+                    ImeHostContainer(prefs = prefs, insets = insets) {
+                        ImeDrawerContent(
+                            drawerViewModel = drawerViewModel,
+                            utilityViewModel = utilityViewModel,
+                            stickerFileStore = container.stickerFileStore
+                        )
+                    }
                 }
             }
         }
@@ -155,6 +179,8 @@ open class KmojiStickerImeService : InputMethodService() {
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onDestroy() {
+        clipboardMonitor?.stop()
+        clipboardMonitor = null
         serviceScope.cancel()
         composeLifecycleOwner.onDestroy()
         detachInputView()
@@ -202,37 +228,44 @@ open class KmojiStickerImeService : InputMethodService() {
         }
     }
 
+    fun commitUtilityText(text: String): Boolean {
+        if (text.isEmpty()) {
+            return false
+        }
+        val connection = currentInputConnection ?: return false
+        return connection.commitText(text, 1)
+    }
+
+    fun openCompanionApp(): Boolean {
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     @Composable
     protected open fun ImeDrawerContent(
         drawerViewModel: StickerDrawerViewModel,
+        utilityViewModel: UtilityPanelsViewModel,
         stickerFileStore: StickerFileStore
     ) {
         val uiState by drawerViewModel.uiState.collectAsState()
+        val utilityState by utilityViewModel.uiState.collectAsState()
         LaunchedEffect(drawerViewModel) {
             drawerViewModel.events.collect { event ->
-                when (event) {
-                    StickerDrawerEvent.ReturnToPreviousIme -> switchToPreviousIme()
+                if (event is StickerDrawerEvent.ReturnToPreviousIme) {
+                    switchToPreviousIme()
                 }
             }
         }
         val callbacks = remember(drawerViewModel) {
-            StickerDrawerCallbacks(
-                onBackToGboard = { switchToPreviousIme() },
-                onOpenStudio = { launchStickerStudio() },
-                onSelectTab = drawerViewModel::selectTab,
-                onSearchQueryChange = drawerViewModel::onSearchQueryChange,
-                onSelectPack = drawerViewModel::selectPack,
-                onStickerClick = { sticker ->
-                    drawerViewModel.onStickerClicked(
-                        sticker = sticker,
-                        editorInfo = currentInputEditorInfo,
-                        inputConnection = currentInputConnection
-                    )
-                },
-                onQuickShare = drawerViewModel::triggerQuickShare,
-                onDismissFallbackBanner = drawerViewModel::dismissFallbackBanner,
-                onDismissError = drawerViewModel::dismissError
-            )
+            buildStickerDrawerCallbacks(drawerViewModel)
         }
         StickerDrawerScreen(
             uiState = uiState,
@@ -240,25 +273,75 @@ open class KmojiStickerImeService : InputMethodService() {
             stickerModelResolver = { relativePath ->
                 resolveStickerModel(stickerFileStore, relativePath)
             },
-            kaomojiContent = { KaomojiDrawerSlot() },
-            clipboardContent = { ClipboardDrawerSlot() },
-            quickPhraseContent = { QuickPhraseDrawerSlot() }
+            kaomojiContent = { KaomojiDrawerSlot(utilityViewModel, utilityState) },
+            clipboardContent = { ClipboardDrawerSlot(utilityViewModel, utilityState) },
+            quickPhraseContent = { QuickPhraseDrawerSlot(utilityViewModel, utilityState) }
+        )
+    }
+
+    private fun buildStickerDrawerCallbacks(
+        drawerViewModel: StickerDrawerViewModel
+    ): StickerDrawerCallbacks = StickerDrawerCallbacks(
+        onBackToGboard = { switchToPreviousIme() },
+        onOpenStudio = { launchStickerStudio() },
+        onSelectTab = drawerViewModel::selectTab,
+        onSearchQueryChange = drawerViewModel::onSearchQueryChange,
+        onSelectPack = drawerViewModel::selectPack,
+        onStickerClick = { sticker ->
+            drawerViewModel.onStickerClicked(
+                sticker = sticker,
+                editorInfo = currentInputEditorInfo,
+                inputConnection = currentInputConnection
+            )
+        },
+        onQuickShare = drawerViewModel::triggerQuickShare,
+        onDismissFallbackBanner = drawerViewModel::dismissFallbackBanner,
+        onDismissError = drawerViewModel::dismissError
+    )
+
+    @Composable
+    protected open fun KaomojiDrawerSlot(
+        utilityViewModel: UtilityPanelsViewModel,
+        utilityState: UtilityPanelsUiState
+    ) {
+        EmojiKaomojiPanel(
+            uiState = utilityState,
+            onSelectCategory = utilityViewModel::selectKaomojiCategory,
+            onSelectItem = { text, category ->
+                utilityViewModel.onKaomojiSelected(text, category, ::commitUtilityText)
+            }
         )
     }
 
     @Composable
-    protected open fun KaomojiDrawerSlot() {
-        DrawerUtilityPlaceholder("Kaomoji")
+    protected open fun ClipboardDrawerSlot(
+        utilityViewModel: UtilityPanelsViewModel,
+        utilityState: UtilityPanelsUiState
+    ) {
+        ClipboardPanel(
+            items = utilityState.clipboardItems,
+            monitoringEnabled = utilityState.clipboardMonitoringEnabled,
+            errorMessage = utilityState.clipboardErrorMessage,
+            onPaste = { item -> utilityViewModel.onClipboardItemClick(item, ::commitUtilityText) },
+            onTogglePin = utilityViewModel::toggleClipboardPin,
+            onDelete = utilityViewModel::deleteClipboardItem,
+            onClearUnpinned = utilityViewModel::clearUnpinnedClipboard,
+            onDismissError = utilityViewModel::dismissClipboardError
+        )
     }
 
     @Composable
-    protected open fun ClipboardDrawerSlot() {
-        DrawerUtilityPlaceholder("Clipboard")
-    }
-
-    @Composable
-    protected open fun QuickPhraseDrawerSlot() {
-        DrawerUtilityPlaceholder("Mẫu câu nhanh")
+    protected open fun QuickPhraseDrawerSlot(
+        utilityViewModel: UtilityPanelsViewModel,
+        utilityState: UtilityPanelsUiState
+    ) {
+        QuickPhrasePanel(
+            phrases = utilityState.quickPhrases,
+            onSelectPhrase = { phrase ->
+                utilityViewModel.onQuickPhraseClick(phrase, ::commitUtilityText)
+            },
+            onOpenPhraseSettings = { openCompanionApp() }
+        )
     }
 
     protected fun resolveAppContainer(): AppContainer {
