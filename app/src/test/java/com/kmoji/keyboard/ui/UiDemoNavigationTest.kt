@@ -11,8 +11,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
-import com.kmoji.keyboard.KmojiApplication
 import com.kmoji.keyboard.MainActivity
+import com.kmoji.keyboard.data.local.KmojiPreferences
 import com.kmoji.keyboard.ui.demo.DemoHubDestination
 import com.kmoji.keyboard.ui.demo.UiDemoActivity
 import kotlinx.coroutines.runBlocking
@@ -210,11 +210,9 @@ class UiDemoNavigationTest {
     }
 
     private fun setOnboardingCompleted(completed: Boolean) {
-        val app = requireNotNull(RuntimeEnvironment.getApplication() as? KmojiApplication) {
-            "Expected KmojiApplication in Robolectric test environment"
-        }
+        val preferences = KmojiPreferences.create(RuntimeEnvironment.getApplication())
         runBlocking {
-            app.appContainer.preferences.markOnboardingCompleted(completed)
+            preferences.markOnboardingCompleted(completed)
         }
     }
 
