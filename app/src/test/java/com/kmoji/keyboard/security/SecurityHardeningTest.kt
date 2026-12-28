@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.PersistableBundle
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import androidx.core.content.FileProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
@@ -84,6 +85,7 @@ class SecurityHardeningTest {
 
     @Before
     fun setUp() {
+        resetFileProviderCache()
         context = RuntimeEnvironment.getApplication()
         originalAppFlags = context.applicationInfo.flags
         database = KmojiDatabase.createInMemory(context)
@@ -120,6 +122,7 @@ class SecurityHardeningTest {
         server.shutdown()
         database.close()
         cleanWorkerDirs()
+        resetFileProviderCache()
     }
 
     @Test
@@ -552,6 +555,13 @@ class SecurityHardeningTest {
     private fun sha256Hex(bytes: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
         return digest.joinToString("") { byte -> String.format(Locale.ROOT, "%02x", byte) }
+    }
+
+    private fun resetFileProviderCache() {
+        val field = FileProvider::class.java.getDeclaredField("sCache")
+        field.isAccessible = true
+        val cache = field.get(null) as? MutableMap<*, *>
+        cache?.clear()
     }
 
     private companion object {
