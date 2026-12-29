@@ -175,10 +175,10 @@ private fun BackToGboardButton(onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(999.dp))
             .clickable(onClick = onClick)
             .testTag("ime_back_to_gboard_button"),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(999.dp),
         color = colors.imeKeyFunctional
     ) {
         Row(
@@ -211,7 +211,7 @@ private fun DrawerSearchField(
     val colors = KmojiTheme.colors
     Surface(
         modifier = modifier.heightIn(min = 40.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(999.dp),
         color = colors.appSurface,
         border = BorderStroke(1.dp, colors.imeToolbarDivider)
     ) {

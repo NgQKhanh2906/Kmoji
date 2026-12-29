@@ -257,7 +257,7 @@ private fun OnboardingTopBar(onClose: () -> Unit) {
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.appSurface,
+            containerColor = colors.appBackground,
             titleContentColor = colors.appTextPrimary
         )
     )
@@ -331,6 +331,7 @@ private fun OnboardingStepOneCard(
 ) {
     val colors = KmojiTheme.colors
     OnboardingCardShell(
+        stepNumber = 1,
         illustrationRes = R.drawable.ill_onboarding_enable_ime,
         title = "Bật bàn phím phụ Kmoji",
         description = "Mở Cài đặt phương thức nhập và bật Kmoji để dùng Sticker, Kaomoji, " +
@@ -342,7 +343,7 @@ private fun OnboardingStepOneCard(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .testTag("onboarding_enable_ime_button"),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(999.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (imeEnabled) colors.statusSuccessBg else colors.imeAccent,
                 contentColor = if (imeEnabled) colors.statusSuccess else colors.imeKeyActionOn
@@ -362,6 +363,7 @@ private fun OnboardingStepTwoCard(
 ) {
     val colors = KmojiTheme.colors
     OnboardingCardShell(
+        stepNumber = 2,
         illustrationRes = R.drawable.ill_onboarding_pick_default,
         title = "Chuyển sang bàn phím Kmoji",
         description = "Mở hộp thoại chọn phương thức nhập để chuyển sang Kmoji. Bạn có thể " +
@@ -373,7 +375,7 @@ private fun OnboardingStepTwoCard(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .testTag("onboarding_pick_ime_button"),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(999.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (imeSelected) colors.statusSuccessBg else colors.imeAccent,
                 contentColor = if (imeSelected) colors.statusSuccess else colors.imeKeyActionOn
@@ -403,6 +405,7 @@ private fun OnboardingStepThreeCard(
 ) {
     val colors = KmojiTheme.colors
     OnboardingCardShell(
+        stepNumber = 3,
         illustrationRes = R.drawable.ill_onboarding_hyperos_power,
         title = "Tối ưu HyperOS / MIUI & Cử chỉ",
         description = "Giữ bàn phím phụ hoạt động ổn định khi chạy nền và tránh chạm nhầm " +
@@ -423,15 +426,21 @@ private fun OnboardingStepThreeCard(
 
 @Composable
 private fun OnboardingCardShell(
+    stepNumber: Int,
     @DrawableRes illustrationRes: Int,
     title: String,
     description: String,
     content: @Composable () -> Unit
 ) {
     val colors = KmojiTheme.colors
+    val bandColor = when (stepNumber) {
+        1 -> colors.cardSage
+        2 -> colors.cardApricot
+        else -> colors.cardSand
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = colors.appSurface,
         border = BorderStroke(1.dp, colors.appOutline)
     ) {
@@ -445,8 +454,8 @@ private fun OnboardingCardShell(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.appSurfaceVariant)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(bandColor)
                     .padding(12.dp)
             )
             Text(
@@ -481,7 +490,7 @@ private fun OnboardingFooterRow(
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .testTag("onboarding_previous_button"),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(999.dp)
             ) {
                 Text(text = "Bước trước")
             }
@@ -492,7 +501,7 @@ private fun OnboardingFooterRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
                 .testTag("onboarding_next_button"),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(999.dp)
         ) {
             Text(text = if (currentStep < TOTAL_ONBOARDING_STEPS) "Tiếp tục" else "Hoàn tất")
         }

@@ -83,10 +83,10 @@ fun FallbackBannerView(
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .widthIn(min = 48.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(999.dp))
                 .clickable(onClick = onQuickShare)
                 .testTag("fallback_banner_quick_share"),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(999.dp),
             color = colors.imeAccent
         ) {
             Box(

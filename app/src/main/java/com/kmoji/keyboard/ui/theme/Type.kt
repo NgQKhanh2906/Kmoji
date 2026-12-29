@@ -9,22 +9,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.kmoji.keyboard.R
 
+object KmojiStudioFonts {
+    val BeVietnamProBold = FontFamily(
+        Font(resId = R.font.be_vietnam_pro_bold, weight = FontWeight.Bold)
+    )
+
+    val Baloo2ExtraBold = FontFamily(
+        Font(resId = R.font.baloo2_extrabold, weight = FontWeight.ExtraBold)
+    )
+
+    val BangersRegular = FontFamily(
+        Font(resId = R.font.bangers_regular, weight = FontWeight.Normal)
+    )
+
+    val JetBrainsMonoBold = FontFamily(
+        Font(resId = R.font.jetbrains_mono_bold, weight = FontWeight.Bold)
+    )
+
+    val options: List<KmojiStudioFontOption>
+        get() = KmojiStudioFontOption.entries
+}
+
 val KmojiTypography = Typography(
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = KmojiStudioFonts.Baloo2ExtraBold,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 24.sp,
         lineHeight = 32.sp
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = KmojiStudioFonts.Baloo2ExtraBold,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 20.sp,
         lineHeight = 26.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = KmojiStudioFonts.BeVietnamProBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
         lineHeight = 20.sp
     ),
@@ -47,8 +68,8 @@ val KmojiTypography = Typography(
         lineHeight = 16.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontFamily = KmojiStudioFonts.BeVietnamProBold,
+        fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 16.sp
     ),
@@ -154,25 +175,4 @@ enum class KmojiStudioFontOption(
         fontResId = R.font.jetbrains_mono_bold,
         fontFamily = KmojiStudioFonts.JetBrainsMonoBold
     )
-}
-
-object KmojiStudioFonts {
-    val BeVietnamProBold = FontFamily(
-        Font(resId = R.font.be_vietnam_pro_bold, weight = FontWeight.Bold)
-    )
-
-    val Baloo2ExtraBold = FontFamily(
-        Font(resId = R.font.baloo2_extrabold, weight = FontWeight.ExtraBold)
-    )
-
-    val BangersRegular = FontFamily(
-        Font(resId = R.font.bangers_regular, weight = FontWeight.Normal)
-    )
-
-    val JetBrainsMonoBold = FontFamily(
-        Font(resId = R.font.jetbrains_mono_bold, weight = FontWeight.Bold)
-    )
-
-    val options: List<KmojiStudioFontOption>
-        get() = KmojiStudioFontOption.entries
 }

@@ -108,7 +108,7 @@ private fun LoadingPackPlaceholderCard(
     val colors = KmojiTheme.colors
     Surface(
         modifier = modifier.testTag("kmoji_loading_card_$cardIndex"),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
         color = colors.appSurface,
         border = BorderStroke(1.dp, colors.appOutline)
     ) {
@@ -228,7 +228,7 @@ fun KmojiOfflineBanner(
     val colors = KmojiTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = colors.statusWarningBg,
         border = BorderStroke(1.dp, colors.statusWarning)
     ) {

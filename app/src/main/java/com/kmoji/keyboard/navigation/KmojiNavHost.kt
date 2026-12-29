@@ -6,23 +6,38 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -199,7 +214,8 @@ private fun NavGraphBuilder.catalogDestinations(
             onOpenPackDetail = { packId ->
                 navController.navigate(KmojiRoutes.packDetail(packId))
             },
-            onOpenDemoHub = onOpenDemoHub
+            onOpenDemoHub = onOpenDemoHub,
+            onOpenOnboarding = { navController.navigate(KmojiRoutes.ONBOARDING) }
         )
     }
     composable(
@@ -343,22 +359,86 @@ private fun KmojiBottomNavigationBar(
     currentRoute: String,
     onSelectTab: (String) -> Unit
 ) {
-    NavigationBar(containerColor = KmojiTheme.colors.appSurface) {
-        TOP_LEVEL_TABS.forEach { tab ->
-            NavigationBarItem(
-                selected = currentRoute == tab.route,
-                onClick = { onSelectTab(tab.route) },
-                icon = {
-                    Icon(
-                        painter = painterResource(id = tab.iconRes),
-                        contentDescription = tab.label,
-                        modifier = Modifier.size(22.dp)
-                    )
-                },
-                label = { Text(text = tab.label) },
+    val colors = KmojiTheme.colors
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = colors.appSurface,
+            border = BorderStroke(1.dp, colors.appOutline),
+            shadowElevation = 6.dp
+        ) {
+            Row(
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag(tab.testTag)
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                TOP_LEVEL_TABS.forEach { tab ->
+                    FloatingNavItem(
+                        tab = tab,
+                        isSelected = currentRoute == tab.route,
+                        onClick = { onSelectTab(tab.route) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingNavItem(
+    tab: TopLevelNavTab,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = KmojiTheme.colors
+    Column(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .semantics { selected = isSelected }
+            .testTag(tab.testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        if (isSelected) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(colors.imeAccent),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = tab.iconRes),
+                    contentDescription = tab.label,
+                    tint = colors.imeKeyActionOn,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        } else {
+            Icon(
+                painter = painterResource(id = tab.iconRes),
+                contentDescription = tab.label,
+                tint = colors.appTextSecondary,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = tab.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.appTextSecondary,
+                maxLines = 1
             )
         }
     }
@@ -371,6 +451,7 @@ private fun KmojiStudioFab(onClick: () -> Unit) {
         modifier = Modifier
             .heightIn(min = 48.dp)
             .testTag("companion_studio_fab"),
+        shape = RoundedCornerShape(999.dp),
         containerColor = KmojiTheme.colors.imeAccent,
         contentColor = KmojiTheme.colors.imeKeyActionOn,
         icon = {

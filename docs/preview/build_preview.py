@@ -376,9 +376,25 @@ def build_payload() -> dict[str, Any]:
     color_src = COLOR_KT.read_text(encoding="utf-8")
     type_src = TYPE_KT.read_text(encoding="utf-8")
 
-    # Stage 1 uses docs/DESIGN.md Organic Earthy Pastel palette while Color.kt remains untouched.
-    light_tokens = dict(LIGHT_ORGANIC_TOKENS)
-    dark_tokens = dict(DARK_ORGANIC_TOKENS)
+    # Stage 2: Color.kt is once again the single source of truth; merge preview-only derived tints.
+    light_tokens = {
+        **parse_color_block(color_src, "LightKmojiExtendedColors"),
+        "cardApricotSoft": LIGHT_ORGANIC_TOKENS["cardApricotSoft"],
+        "cardApricotLip": LIGHT_ORGANIC_TOKENS["cardApricotLip"],
+        "cardSageSoft": LIGHT_ORGANIC_TOKENS["cardSageSoft"],
+        "cardSandSoft": LIGHT_ORGANIC_TOKENS["cardSandSoft"],
+        "ribbonTerracotta": LIGHT_ORGANIC_TOKENS["ribbonTerracotta"],
+        "ribbonMoss": LIGHT_ORGANIC_TOKENS["ribbonMoss"],
+    }
+    dark_tokens = {
+        **parse_color_block(color_src, "DarkKmojiExtendedColors"),
+        "cardApricotSoft": DARK_ORGANIC_TOKENS["cardApricotSoft"],
+        "cardApricotLip": DARK_ORGANIC_TOKENS["cardApricotLip"],
+        "cardSageSoft": DARK_ORGANIC_TOKENS["cardSageSoft"],
+        "cardSandSoft": DARK_ORGANIC_TOKENS["cardSandSoft"],
+        "ribbonTerracotta": DARK_ORGANIC_TOKENS["ribbonTerracotta"],
+        "ribbonMoss": DARK_ORGANIC_TOKENS["ribbonMoss"],
+    }
     border_colors = parse_border_colors(color_src)
     studio_fonts = parse_studio_fonts(type_src)
 
