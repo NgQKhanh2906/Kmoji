@@ -23,6 +23,99 @@ QUICK_PHRASES_JSON = REPO_ROOT / "app/src/main/assets/quick_phrases.json"
 CATALOG_DIR = REPO_ROOT / "catalog-static"
 CATALOG_JSON = CATALOG_DIR / "catalog.json"
 OUTPUT_HTML = Path(__file__).resolve().parent / "kmoji-preview.html"
+FONT_DIR = REPO_ROOT / "app/src/main/res/font"
+DISPLAY_FONT_TTF = FONT_DIR / "baloo2_extrabold.ttf"
+BODY_FONT_TTF = FONT_DIR / "be_vietnam_pro_bold.ttf"
+
+# Stage 1 Organic Earthy Pastel tokens (1-to-1 with docs/DESIGN.md).
+# Stage 2 will re-link build_payload() directly to updated Color.kt.
+LIGHT_ORGANIC_TOKENS: dict[str, str] = {
+    "imeBackground": "#EFE9DF",
+    "imeToolbarSurface": "#EFE9DF",
+    "imeToolbarDivider": "#DFD6C8",
+    "imeKeyNormal": "#FFFFFF",
+    "imeKeyNormalPressed": "#E5DCCE",
+    "imeKeyFunctional": "#E2D9CC",
+    "imeKeyFunctionalPressed": "#D3C7B6",
+    "imeKeyAction": "#3D241C",
+    "imeKeyActionPressed": "#2B1812",
+    "imeKeyActionOn": "#FAF7F2",
+    "imeTextPrimary": "#3D241C",
+    "imeTextSecondary": "#6A5B51",
+    "imePopupBackground": "#FFFFFF",
+    "imeAccent": "#3D241C",
+    "imeAccentContainer": "#FCE8CF",
+    "appBackground": "#FAF7F2",
+    "appSurface": "#FFFFFF",
+    "appSurfaceVariant": "#F3EDE4",
+    "appOutline": "#E6DDD0",
+    "appTextPrimary": "#3D241C",
+    "appTextSecondary": "#6F5F55",
+    "statusSuccess": "#3B5E2B",
+    "statusSuccessBg": "#E6F0D8",
+    "statusWarning": "#8C4B12",
+    "statusWarningBg": "#FDEBD0",
+    "statusError": "#9E3828",
+    "statusErrorBg": "#F8E1DC",
+    "cardApricot": "#F8CA88",
+    "cardApricotSoft": "#FDEBD2",
+    "cardApricotLip": "#D8A054",
+    "cardSage": "#B8D293",
+    "cardSageSoft": "#E5EED6",
+    "cardSand": "#EFE6D8",
+    "cardSandSoft": "#F3ECE1",
+    "heroTaupe": "#6C5D53",
+    "caramelAccent": "#9A511D",
+    "ribbonTerracotta": "#9E4F33",
+    "ribbonMoss": "#4F6A3B",
+}
+
+DARK_ORGANIC_TOKENS: dict[str, str] = {
+    "imeBackground": "#161311",
+    "imeToolbarSurface": "#161311",
+    "imeToolbarDivider": "#2E2723",
+    "imeKeyNormal": "#2B2521",
+    "imeKeyNormalPressed": "#3E3630",
+    "imeKeyFunctional": "#241F1C",
+    "imeKeyFunctionalPressed": "#352E29",
+    "imeKeyAction": "#F5BC70",
+    "imeKeyActionPressed": "#E5A44E",
+    "imeKeyActionOn": "#2A1811",
+    "imeTextPrimary": "#F6EFE6",
+    "imeTextSecondary": "#B9ACA0",
+    "imePopupBackground": "#2F2824",
+    "imeAccent": "#F5BC70",
+    "imeAccentContainer": "#3B2C1B",
+    "appBackground": "#141110",
+    "appSurface": "#1F1A18",
+    "appSurfaceVariant": "#2A2320",
+    "appOutline": "#3A312C",
+    "appTextPrimary": "#F6EFE6",
+    "appTextSecondary": "#BEB1A4",
+    "statusSuccess": "#B5D18E",
+    "statusSuccessBg": "#212C1A",
+    "statusWarning": "#F7C983",
+    "statusWarningBg": "#332515",
+    "statusError": "#F29C89",
+    "statusErrorBg": "#381E1A",
+    "cardApricot": "#362819",
+    "cardApricotSoft": "#32251A",
+    "cardApricotLip": "#A8793E",
+    "cardSage": "#212C1B",
+    "cardSageSoft": "#222B1B",
+    "cardSand": "#2B241F",
+    "cardSandSoft": "#2A231E",
+    "heroTaupe": "#2D2623",
+    "caramelAccent": "#F5BC70",
+    "ribbonTerracotta": "#8E4B32",
+    "ribbonMoss": "#465F35",
+}
+
+
+def encode_font_data_uri(path: Path) -> str:
+    raw = path.read_bytes()
+    b64 = base64.b64encode(raw).decode("ascii")
+    return f"data:font/ttf;base64,{b64}"
 
 
 def encode_webp_data_uri(path: Path) -> str:
@@ -283,8 +376,9 @@ def build_payload() -> dict[str, Any]:
     color_src = COLOR_KT.read_text(encoding="utf-8")
     type_src = TYPE_KT.read_text(encoding="utf-8")
 
-    light_tokens = parse_color_block(color_src, "LightKmojiExtendedColors")
-    dark_tokens = parse_color_block(color_src, "DarkKmojiExtendedColors")
+    # Stage 1 uses docs/DESIGN.md Organic Earthy Pastel palette while Color.kt remains untouched.
+    light_tokens = dict(LIGHT_ORGANIC_TOKENS)
+    dark_tokens = dict(DARK_ORGANIC_TOKENS)
     border_colors = parse_border_colors(color_src)
     studio_fonts = parse_studio_fonts(type_src)
 
@@ -325,7 +419,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kmoji — Interactive UI Preview (Offline)</title>
+<title>Kmoji — Organic Earthy Pastel Preview (Stage 1)</title>
 <style>
 __THEME_CSS__
 
@@ -1104,7 +1198,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   position: absolute;
   border-radius: 99px;
   border: 2px solid var(--imeAccent);
-  background: rgba(26, 115, 232, 0.14);
+  background: rgba(61, 36, 28, 0.14);
   pointer-events: none;
   transform: translate(-50%, -50%);
   display: none;
@@ -1451,6 +1545,992 @@ input[type="range"] {
   .sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--appOutline); }
   .stage { padding: 14px 8px 24px; }
 }
+
+/* =====================================================================
+ * Stage 1: Organic Earthy Pastel Identity + Hybrid Hub Layout
+ * Pure Espresso / Apricot / Sage / Warm Taupe / Warm Cream
+ * Zero Material Blue, Coral, or Navy
+ * ===================================================================== */
+html, body {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--shell-bg);
+  color: var(--appTextPrimary);
+}
+
+.phone-bezel {
+  border-radius: 44px;
+  padding: 10px;
+  background: #231C18;
+  box-shadow: var(--phone-shadow);
+}
+.phone-screen {
+  border-radius: 34px;
+  background: var(--appBackground);
+  color: var(--appTextPrimary);
+  position: relative;
+}
+.status-bar {
+  background: transparent;
+  color: var(--appTextPrimary);
+}
+
+/* Desktop Sidebar refinements */
+.sidebar {
+  background: var(--appSurface);
+  border-right: 1px solid var(--appOutline);
+}
+.brand-mark {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  background: var(--cardApricot);
+  color: #3D241C;
+  border-radius: 13px;
+  box-shadow: 0 3px 0 var(--cardApricotLip);
+  font-weight: 800;
+  font-size: 20px;
+}
+html[data-theme="dark"] .brand-mark {
+  background: var(--imeAccent);
+  color: #2A1811;
+  box-shadow: 0 3px 0 #A8793E;
+}
+.brand-title {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 19px;
+  color: var(--appTextPrimary);
+}
+.surface-btn {
+  border-radius: 16px;
+  border: 1.5px solid var(--appOutline);
+  background: var(--appBackground);
+}
+.surface-btn.active {
+  background: var(--imeAccentContainer);
+  border-color: var(--imeAccent);
+}
+.surface-btn.active .surface-btn-title {
+  color: var(--appTextPrimary);
+}
+.seg-btn {
+  border-radius: 999px;
+  font-weight: 700;
+}
+.seg-btn.active {
+  background: var(--imeAccent);
+  color: var(--imeKeyActionOn);
+  border-color: var(--imeAccent);
+}
+.token-card {
+  border-radius: 18px;
+  border: 1px solid var(--appOutline);
+  background: var(--appBackground);
+}
+.wcag-note {
+  font-size: 11px;
+  color: var(--statusSuccess);
+  background: var(--statusSuccessBg);
+  padding: 6px 9px;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.stage-badge {
+  background: var(--appSurface);
+  border: 1px solid var(--appOutline);
+  border-radius: 999px;
+  color: var(--appTextPrimary);
+  font-weight: 700;
+}
+.dot-live {
+  background: var(--statusSuccess);
+  box-shadow: 0 0 0 3px var(--statusSuccessBg);
+}
+
+/* Shared organic controls */
+.btn {
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.btn-primary {
+  background: var(--imeAccent);
+  color: var(--imeKeyActionOn);
+  border: 1px solid transparent;
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+.btn-tonal {
+  background: var(--imeAccentContainer);
+  color: var(--appTextPrimary);
+  border: 1px solid var(--appOutline);
+}
+.btn-outline {
+  background: var(--appSurface);
+  color: var(--appTextPrimary);
+  border: 1.5px solid var(--appOutline);
+}
+.btn-success {
+  background: var(--statusSuccessBg);
+  color: var(--statusSuccess);
+  border: 1px solid var(--statusSuccess);
+}
+.btn-danger {
+  background: var(--statusErrorBg);
+  color: var(--statusError);
+  border: 1px solid var(--statusError);
+}
+.card {
+  border-radius: 22px;
+  border: 1px solid var(--appOutline);
+  background: var(--appSurface);
+  padding: 14px;
+  gap: 10px;
+}
+.card-title {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--appTextPrimary);
+  letter-spacing: -0.01em;
+}
+.field-input {
+  border-radius: 999px;
+  border: 1.5px solid var(--appOutline);
+  background: var(--appSurface);
+  color: var(--appTextPrimary);
+}
+textarea.field-input {
+  border-radius: 16px;
+}
+.chip {
+  border-radius: 999px;
+  border: 1.5px solid var(--appOutline);
+  background: var(--appSurface);
+  color: var(--appTextSecondary);
+  font-weight: 700;
+  padding: 6px 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chip.active {
+  background: var(--imeAccent);
+  color: var(--imeKeyActionOn);
+  border-color: var(--imeAccent);
+}
+.switch {
+  background: var(--appOutline);
+}
+.switch.on {
+  background: var(--statusSuccess);
+}
+html[data-theme="dark"] .switch.on {
+  background: #5E8040;
+}
+
+/* Scroll area leaves room for floating bottom bar — prevent flex children from shrinking */
+.scroll-area > * {
+  flex-shrink: 0;
+}
+.scroll-area.has-floating-nav {
+  padding: 10px 14px 96px;
+  gap: 12px;
+}
+
+/* Companion top bar (sub-screens) */
+.app-topbar {
+  background: var(--appBackground);
+  border-bottom: 1px solid var(--appOutline);
+  padding: 10px 14px;
+}
+.app-topbar-title {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 19px;
+  color: var(--appTextPrimary);
+}
+
+/* ===== Home Hub (Hybrid Image 1 + Image 2) ===== */
+.hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+.hub-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.hub-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: var(--cardApricot);
+  color: #3D241C;
+  box-shadow: 0 4px 0 var(--cardApricotLip);
+  display: grid;
+  place-items: center;
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .hub-logo {
+  background: var(--imeAccent);
+  color: #2A1811;
+  box-shadow: 0 4px 0 #A8793E;
+}
+.hub-greet {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--appTextSecondary);
+  line-height: 1.15;
+}
+.hub-title {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--appTextPrimary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.hub-studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: var(--cardApricot);
+  color: #3D241C;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--cardApricotLip);
+}
+html[data-theme="dark"] .hub-studio-pill {
+  background: var(--imeAccent);
+  color: #2A1811;
+  box-shadow: 0 2px 0 #A8793E;
+}
+.hub-studio-pill svg { width: 14px; height: 14px; }
+.hub-gear-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--appSurfaceVariant);
+  border: 1px solid var(--appOutline);
+  color: var(--appTextPrimary);
+  display: grid;
+  place-items: center;
+}
+.hub-gear-btn svg { width: 18px; height: 18px; }
+
+/* Warm Taupe IME Status Banner (Image 2 signature) */
+.hero-taupe-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 22px;
+  background: var(--heroTaupe);
+  color: #FAF7F2;
+  width: 100%;
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+.hero-taupe-banner:active { transform: scale(0.99); }
+.hero-shield {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: #F8CA88;
+  color: #3D241C;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 #C48A3B;
+}
+.hero-shield svg { width: 20px; height: 20px; }
+.hero-banner-copy { flex: 1; min-width: 0; }
+.hero-banner-title {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 14px;
+  color: #FAF7F2;
+  line-height: 1.2;
+}
+.hero-banner-sub {
+  font-size: 11px;
+  color: #E7DDD3;
+  line-height: 1.25;
+}
+.hero-ring {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.hero-ring svg { width: 44px; height: 44px; transform: rotate(-90deg); }
+.hero-ring span {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 800;
+  color: #FAF7F2;
+}
+
+/* Circular shortcut row (Image 2 signature) */
+.shortcut-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 2px 0;
+}
+.shortcut-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--appTextPrimary);
+  font-size: 11px;
+  font-weight: 700;
+}
+.shortcut-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: var(--appSurface);
+  border: 1.5px solid var(--appOutline);
+  display: grid;
+  place-items: center;
+  color: var(--caramelAccent);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.shortcut-item:hover .shortcut-circle {
+  background: var(--imeAccentContainer);
+  transform: translateY(-2px);
+}
+.shortcut-circle svg { width: 22px; height: 22px; }
+
+/* Featured Sticker Grid (Image 1 structure + Image 2 pastel tones) */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.section-heading {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--appTextPrimary);
+  letter-spacing: -0.015em;
+}
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--caramelAccent);
+}
+.section-link svg { width: 14px; height: 14px; }
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+.featured-tile {
+  aspect-ratio: 1;
+  border-radius: 18px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(61, 36, 28, 0.06);
+  transition: transform 0.15s ease;
+}
+.featured-tile:hover { transform: translateY(-2px); }
+.featured-tile.tint-apricot { background: var(--cardApricotSoft); }
+.featured-tile.tint-sage { background: var(--cardSageSoft); }
+.featured-tile.tint-sand { background: var(--cardSandSoft); }
+.featured-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Pastel Catalog Pack Cards (Image 2 signature) */
+.organic-pack-card {
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(61, 36, 28, 0.08);
+}
+.organic-pack-card.tone-apricot { background: var(--cardApricot); }
+.organic-pack-card.tone-sage { background: var(--cardSage); }
+.pack-ribbon {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  min-width: 30px;
+  padding: 5px 7px 7px;
+  border-radius: 0 0 10px 10px;
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FAF7F2;
+  text-align: center;
+  line-height: 1;
+}
+.organic-pack-card.tone-apricot .pack-ribbon { background: var(--ribbonTerracotta); }
+.organic-pack-card.tone-sage .pack-ribbon { background: var(--ribbonMoss); }
+.organic-pack-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 40px;
+}
+.organic-pack-cover {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 4px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .organic-pack-cover {
+  background: rgba(255, 255, 255, 0.10);
+}
+.organic-pack-name {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--appTextPrimary);
+  line-height: 1.15;
+}
+.organic-pack-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #543D32;
+}
+html[data-theme="dark"] .organic-pack-meta {
+  color: var(--appTextSecondary);
+}
+.organic-preview-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.organic-preview-tile {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.76);
+  padding: 5px;
+  display: grid;
+  place-items: center;
+}
+html[data-theme="dark"] .organic-preview-tile {
+  background: rgba(255, 255, 255, 0.08);
+}
+.organic-preview-tile img { width: 100%; height: 100%; object-fit: contain; }
+.organic-pack-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.organic-tag-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #3D241C;
+}
+html[data-theme="dark"] .organic-tag-pill {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--appTextPrimary);
+}
+.organic-cta-espresso {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #3D241C;
+  color: #FAF7F2;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .organic-cta-espresso {
+  background: #F5BC70;
+  color: #2A1811;
+}
+.organic-cta-sage {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--statusSuccessBg);
+  color: var(--statusSuccess);
+  border: 1px solid var(--statusSuccess);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Search wrapper — fix icon overlapping placeholder text */
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--appSurface);
+  border: 1.5px solid var(--appOutline);
+  border-radius: 999px;
+  padding: 0 12px;
+  height: 42px;
+  position: relative;
+}
+.search-wrap svg {
+  position: static !important;
+  left: auto !important;
+  width: 16px;
+  height: 16px;
+  color: var(--appTextSecondary);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.search-wrap .field-input {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.search-wrap .search-clear {
+  position: static !important;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+/* Category chips wrap cleanly — zero horizontal scrollbar or clipped pills */
+.chip-row {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  scrollbar-width: none;
+  gap: 6px;
+}
+.chip-row .chip {
+  font-size: 11px;
+  padding: 5px 10px;
+}
+.ime-body .chip-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 14px;
+  -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+}
+.ime-body .chip-row::-webkit-scrollbar {
+  display: none;
+}
+/* Theme-aware toast pill (warm Espresso in Light, soft Espresso card in Dark) */
+.phone-toast {
+  background: #3D241C !important;
+  color: #FAF7F2 !important;
+  border: 1px solid rgba(250, 247, 242, 0.14);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+html[data-theme="dark"] .phone-toast {
+  background: var(--appSurface) !important;
+  color: var(--appTextPrimary) !important;
+  border: 1px solid var(--imeAccent);
+}
+
+/* Floating Bottom Navigation Bar (Image 2 signature) */
+.floating-bottom-nav {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 62px;
+  border-radius: 28px;
+  background: var(--appSurface);
+  border: 1px solid var(--appOutline);
+  box-shadow: 0 10px 26px rgba(61, 36, 28, 0.14);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 0 12px;
+  z-index: 20;
+}
+html[data-theme="dark"] .floating-bottom-nav {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.fbnav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--appTextSecondary);
+  font-size: 10px;
+  font-weight: 700;
+  height: 100%;
+}
+.fbnav-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.fbnav-circle svg { width: 20px; height: 20px; }
+.fbnav-btn.active .fbnav-circle {
+  background: var(--imeAccent);
+  color: var(--imeKeyActionOn);
+  width: 44px;
+  height: 44px;
+}
+.fbnav-btn.active .fbnav-label { display: none; }
+
+/* My Packs (Leaderboard Row Rhythm - Image 2) */
+.mypacks-summary {
+  border-radius: 22px;
+  background: var(--cardSage);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mypacks-stat-num {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--appTextPrimary);
+  line-height: 1;
+}
+.mypacks-stat-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #465738;
+}
+html[data-theme="dark"] .mypacks-stat-lbl { color: var(--appTextSecondary); }
+
+.leaderboard-row {
+  border-radius: 20px;
+  background: var(--appSurface);
+  border: 1.5px solid var(--appOutline);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.leaderboard-row.selected-rank {
+  border-color: var(--imeAccent);
+  background: var(--appSurface);
+}
+.lb-rank {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--appTextSecondary);
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.lb-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  padding: 5px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.lb-avatar.av-0 { background: var(--cardApricotSoft); }
+.lb-avatar.av-1 { background: var(--cardSageSoft); }
+.lb-avatar.av-2 { background: var(--cardSandSoft); }
+
+/* Settings Profile View (Image 2 signature) */
+.profile-hero-wrap {
+  margin: -10px -14px 0;
+  display: flex;
+  flex-direction: column;
+}
+.profile-sage-hero {
+  background: var(--cardSage);
+  padding: 20px 18px 34px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.profile-sage-hero .hero-hills {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 82px;
+  pointer-events: none;
+  opacity: 0.35;
+}
+.profile-avatar-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: #FAF7F2;
+  border: 3px solid var(--imeAccent);
+  display: grid;
+  place-items: center;
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: #3D241C;
+  z-index: 1;
+}
+.profile-name {
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--appTextPrimary);
+  z-index: 1;
+}
+.profile-stats {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  z-index: 1;
+}
+.profile-stat { text-align: center; }
+.profile-stat strong {
+  display: block;
+  font-family: 'KmojiDisplay', 'Baloo 2', system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--appTextPrimary);
+}
+.profile-stat span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #465738;
+}
+html[data-theme="dark"] .profile-stat span { color: var(--appTextSecondary); }
+
+.profile-sheet {
+  margin-top: -20px;
+  border-radius: 28px 28px 0 0;
+  background: var(--appSurface);
+  padding: 16px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+  border-top: 1px solid var(--appOutline);
+}
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--appOutline);
+}
+.profile-row:last-child { border-bottom: none; }
+.profile-icon-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--imeAccentContainer);
+  color: var(--caramelAccent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.profile-icon-circle svg { width: 18px; height: 18px; }
+
+/* Onboarding pastel curved hero (SVG strictly 56x56, zero overlap!) */
+.onboard-hero-card {
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--appOutline);
+  background: var(--appSurface);
+}
+.onboard-hero-band {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+.onboard-hero-band.band-1 { background: var(--cardSage); }
+.onboard-hero-band.band-2 { background: var(--cardApricot); }
+.onboard-hero-band.band-3 { background: var(--cardSageSoft); }
+.onboard-art {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+html[data-theme="dark"] .onboard-art { background: rgba(255, 255, 255, 0.12); }
+.onboard-art svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+  color: var(--appTextPrimary);
+}
+.onboard-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.step-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--appSurfaceVariant);
+}
+.step-bar.done {
+  background: var(--imeAccent);
+}
+
+/* Studio Step 4 font chips wrap cleanly — zero right-edge clipping */
+.font-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.font-chip-row .chip {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+
+/* Studio canvas warm backdrop */
+.checkerboard {
+  border-radius: 22px;
+  border: 1.5px solid var(--appOutline);
+  background-color: #FAF7F2;
+  background-image:
+    linear-gradient(45deg, #ECE4D8 25%, transparent 25%),
+    linear-gradient(-45deg, #ECE4D8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ECE4D8 75%),
+    linear-gradient(-45deg, transparent 75%, #ECE4D8 75%);
+}
+.checkerboard.bg-dark { background: #141110; }
+.checkerboard.bg-light { background: #FFFFFF; }
+.studio-step-btn { border-radius: 999px; }
+
+/* IME Bottom Pack Bar — hide raw scrollbar, sleek fade edge & compact pills */
+.ime-pack-bar {
+  height: 44px;
+  padding: 0 18px 0 8px;
+  gap: 5px;
+  background: var(--imeToolbarSurface);
+  border-top: 1px solid var(--imeToolbarDivider);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 91%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 91%, transparent 100%);
+}
+.ime-pack-bar::-webkit-scrollbar {
+  display: none;
+}
+.ime-pack-btn {
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--imeTextSecondary);
+  flex-shrink: 0;
+}
+.ime-pack-btn span {
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ime-pack-btn.active {
+  background: var(--imeKeyNormal);
+  color: var(--imeTextPrimary);
+  border-color: var(--imeAccent);
+}
+.ime-plus-btn {
+  border-radius: 999px;
+  background: var(--imeAccentContainer);
+  color: var(--caramelAccent);
+  border: 1px solid var(--appOutline);
+}
+.ime-back-btn {
+  border-radius: 999px;
+  background: var(--imeKeyFunctional);
+  color: var(--imeTextPrimary);
+}
+.ime-search-input {
+  border-radius: 999px;
+  background: var(--imeKeyNormal);
+  border: 1px solid var(--imeToolbarDivider);
+}
+.ime-fallback {
+  background: var(--statusWarningBg);
+  border-bottom: 1px solid var(--statusWarning);
+}
+.ime-fallback-bar { background: var(--statusWarning); }
+.ime-fallback-text { color: var(--statusWarning); }
+.ime-tab.active {
+  color: var(--imeAccent);
+  border-bottom-color: var(--imeAccent);
+  background: var(--imeAccentContainer);
+}
+
+/* Sticker cells warm organic rounding */
+.sticker-cell {
+  border-radius: 14px;
+  border: 1px solid var(--appOutline);
+  background: var(--appSurface);
+}
+.sticker-cell:hover {
+  border-color: var(--imeAccent);
+}
+.fav-star.on {
+  color: #D4882A;
+}
+
+/* Nav inset */
+.nav-inset {
+  background: var(--appBackground);
+}
+.nav-inset.in-ime {
+  background: var(--imeBackground);
+}
+.gesture-pill {
+  background: var(--appTextPrimary);
+  opacity: 0.35;
+}
+
 </style>
 </head>
 <body>
@@ -1460,8 +2540,8 @@ input[type="range"] {
     <div class="brand-head">
       <div class="brand-mark">K</div>
       <div>
-        <div class="brand-title">Kmoji UI Preview</div>
-        <div class="brand-sub">Redmi Note 13 Pro 5G | Offline Build</div>
+        <div class="brand-title">Kmoji Preview</div>
+        <div class="brand-sub">Organic Earthy Pastel | Stage 1</div>
       </div>
     </div>
 
@@ -1493,10 +2573,10 @@ input[type="range"] {
     </div>
 
     <div class="side-section">
-      <div class="side-label">Giao diện (Color.kt)</div>
+      <div class="side-label">Hệ màu (docs/DESIGN.md)</div>
       <div class="seg-row">
-        <button type="button" class="seg-btn active" data-theme-toggle="light">Sáng (Light)</button>
-        <button type="button" class="seg-btn" data-theme-toggle="dark">Tối AMOLED</button>
+        <button type="button" class="seg-btn active" data-theme-toggle="light">Sáng Pastel</button>
+        <button type="button" class="seg-btn" data-theme-toggle="dark">Espresso AMOLED</button>
       </div>
     </div>
 
@@ -1509,8 +2589,9 @@ input[type="range"] {
     </div>
 
     <div class="side-section">
-      <div class="side-label">Design System Token Inspector</div>
+      <div class="side-label">Organic Earthy Pastel Tokens</div>
       <div class="token-card">
+        <div class="wcag-note">Thuần 100% Espresso / Apricot / Sage / Warm Taupe. 25/25 cặp đạt WCAG 2.1 AA/AAA (5.39:1 - 16.47:1).</div>
         <div class="token-grid" id="token-grid"></div>
         <div class="side-label" style="margin-top:2px;">8 KmojiStickerBorderColors</div>
         <div class="border-swatches" id="border-swatches"></div>
@@ -1608,7 +2689,14 @@ input[type="range"] {
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
-    redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>'
+    redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+    chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>',
+    smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>',
+    message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="15" r="1"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
+    broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v10M5 13h14l-2 8H7l-2-8z"/></svg>'
   };
 
   function escapeHtml(str) {
@@ -1863,11 +2951,11 @@ input[type="range"] {
     const tokens = DATA.themes[state.theme];
     const keys = [
       "appBackground", "appSurface",
-      "appSurfaceVariant", "appOutline",
-      "imeBackground", "imeKeyNormal",
-      "imeKeyFunctional", "imeAccent",
-      "statusSuccess", "statusWarning",
-      "statusError", "imeTextPrimary"
+      "appTextPrimary", "appTextSecondary",
+      "cardApricot", "cardSage",
+      "cardSand", "heroTaupe",
+      "caramelAccent", "imeBackground",
+      "statusSuccess", "statusError"
     ];
     const grid = document.getElementById("token-grid");
     grid.innerHTML = keys.map(function(k) {
@@ -1936,10 +3024,11 @@ input[type="range"] {
     renderInspector();
   }
 
-  // ===== SURFACE 1: COMPANION APP =====
+  // ===== SURFACE 1: COMPANION APP (Organic Earthy Pastel Hub) =====
   function renderCompanion(root) {
     let headerTitle = "Kho Sticker";
     let showBack = false;
+    let useCustomTopbar = true;
     let bodyHtml = "";
 
     if (state.compTab === "catalog" && state.detailPackId) {
@@ -1957,46 +3046,53 @@ input[type="range"] {
       showBack = true;
       bodyHtml = renderQuickPhraseEditorHtml();
     } else if (state.compTab === "catalog") {
-      headerTitle = "Kho Sticker";
+      useCustomTopbar = false;
       bodyHtml = renderCatalogHtml();
     } else if (state.compTab === "my_packs") {
       headerTitle = "Bộ của tôi";
       bodyHtml = renderMyPacksHtml();
     } else if (state.compTab === "onboarding") {
       headerTitle = "Thiết lập & Redmi";
+      showBack = true;
       bodyHtml = renderOnboardingHtml();
     } else {
-      headerTitle = "Cài đặt";
+      useCustomTopbar = false;
       bodyHtml = renderSettingsHtml();
     }
 
+    const activeNav = state.compTab === "onboarding" ? "settings" : state.compTab;
     const bottomNav =
-      '<nav class="bottom-nav">' +
-        navBtn("catalog", "Kho Sticker", ICONS.catalog) +
-        navBtn("my_packs", "Bộ của tôi", ICONS.packs) +
-        navBtn("onboarding", "Thiết lập", ICONS.setup) +
-        navBtn("settings", "Cài đặt", ICONS.settings) +
+      '<nav class="floating-bottom-nav" aria-label="Điều hướng chính">' +
+        floatingNavBtn("catalog", activeNav, "Kho Sticker", ICONS.catalog) +
+        floatingNavBtn("my_packs", activeNav, "Bộ của tôi", ICONS.packs) +
+        floatingNavBtn("settings", activeNav, "Cài đặt", ICONS.settings) +
       '</nav>';
+
+    const topBar = useCustomTopbar
+      ? '<div class="app-topbar">' +
+          (showBack ? '<button type="button" class="icon-btn" id="comp-back-btn" aria-label="Quay lại">' + ICONS.back + '</button>' : '') +
+          '<div class="app-topbar-title">' + escapeHtml(headerTitle) + '</div>' +
+          '<button type="button" class="btn btn-tonal btn-sm" id="comp-open-studio">' + ICONS.plus + '<span>Studio</span></button>' +
+        '</div>'
+      : '';
 
     const shareModal = state.shareSheetPackId ? renderShareSheetHtml(state.shareSheetPackId) : "";
 
     root.innerHTML =
-      '<div class="app-topbar">' +
-        (showBack ? '<button type="button" class="icon-btn" id="comp-back-btn" aria-label="Quay lại">' + ICONS.back + '</button>' : '') +
-        '<div class="app-topbar-title">' + escapeHtml(headerTitle) + '</div>' +
-        '<button type="button" class="btn btn-tonal btn-sm" id="comp-open-studio">' + ICONS.plus + '<span>Studio</span></button>' +
-      '</div>' +
-      '<div class="scroll-area">' + bodyHtml + '</div>' +
+      topBar +
+      '<div class="scroll-area has-floating-nav">' + bodyHtml + '</div>' +
       bottomNav +
       shareModal;
 
     bindCompanionEvents(root);
   }
 
-  function navBtn(id, label, icon) {
-    const active = state.compTab === id ? " active" : "";
-    return '<button type="button" class="bnav-btn' + active + '" data-comp-tab="' + id + '">' +
-      '<span class="bnav-pill">' + icon + '</span><span>' + escapeHtml(label) + '</span></button>';
+  function floatingNavBtn(id, activeNav, label, icon) {
+    const active = activeNav === id ? " active" : "";
+    return '<button type="button" class="fbnav-btn' + active + '" data-comp-tab="' + id + '" aria-label="' + escapeHtml(label) + '">' +
+      '<span class="fbnav-circle">' + icon + '</span>' +
+      '<span class="fbnav-label">' + escapeHtml(label) + '</span>' +
+    '</button>';
   }
 
   function renderCatalogHtml() {
@@ -2011,6 +3107,62 @@ input[type="range"] {
       return hitName || hitAuthor || hitTag;
     });
 
+    const totalBundled = DATA.meta.bundledStickerCount;
+    const readyCount = (state.imeEnabled ? 1 : 0) + (state.defaultPicked ? 1 : 0) + (state.checkAutostart ? 1 : 0);
+    const readinessPct = readyCount === 0 ? 100 : Math.round((readyCount / 3) * 100);
+    const dashOffset = (113.1 * (1 - readinessPct / 100)).toFixed(1);
+
+    const headerHtml =
+      '<div class="hub-header">' +
+        '<div class="hub-brand">' +
+          '<div class="hub-logo">K</div>' +
+          '<div>' +
+            '<div class="hub-greet">Xin chào,</div>' +
+            '<div class="hub-title">Kmoji</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hub-actions">' +
+          '<button type="button" class="hub-studio-pill" id="comp-open-studio">' + ICONS.plus + '<span>Studio</span></button>' +
+          '<button type="button" class="hub-gear-btn" data-comp-tab="settings" aria-label="Cài đặt">' + ICONS.settings + '</button>' +
+        '</div>' +
+      '</div>';
+
+    const bannerHtml =
+      '<button type="button" class="hero-taupe-banner" data-comp-tab="onboarding">' +
+        '<span class="hero-shield">' + ICONS.shield + '</span>' +
+        '<span class="hero-banner-copy">' +
+          '<span class="hero-banner-title" style="display:block;">Kmoji IME sẵn sàng!</span>' +
+          '<span class="hero-banner-sub" style="display:block;">' + totalBundled + ' sticker sẵn • Chạm xem checklist</span>' +
+        '</span>' +
+        '<span class="hero-ring">' +
+          '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(250,247,242,0.22)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="#F8CA88" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="' + dashOffset + '"/></svg>' +
+          '<span>' + readinessPct + '%</span>' +
+        '</span>' +
+      '</button>';
+
+    const shortcutsHtml =
+      '<div class="shortcut-row">' +
+        '<button type="button" class="shortcut-item" id="hub-sc-studio"><span class="shortcut-circle">' + ICONS.plus + '</span><span>Tạo mới</span></button>' +
+        '<button type="button" class="shortcut-item" data-comp-tab="my_packs"><span class="shortcut-circle">' + ICONS.packs + '</span><span>Bộ của tôi</span></button>' +
+        '<button type="button" class="shortcut-item" id="hub-sc-kaomoji"><span class="shortcut-circle">' + ICONS.smile + '</span><span>Kaomoji</span></button>' +
+        '<button type="button" class="shortcut-item" id="hub-sc-phrases"><span class="shortcut-circle">' + ICONS.message + '</span><span>Mẫu câu</span></button>' +
+      '</div>';
+
+    const featuredStickers = DATA.bundledPacks[0].stickers.slice(0, 4).concat(DATA.bundledPacks[1].stickers.slice(0, 4));
+    const tints = ["tint-apricot", "tint-sage", "tint-sand", "tint-apricot", "tint-sage", "tint-sand", "tint-apricot", "tint-sage"];
+    const featuredHtml =
+      '<div class="section-head">' +
+        '<div class="section-heading">Sticker nổi bật</div>' +
+        '<button type="button" class="section-link" id="hub-see-all-ime"><span>Mở bàn phím</span>' + ICONS.chevronRight + '</button>' +
+      '</div>' +
+      '<div class="featured-grid">' +
+        featuredStickers.map(function(s, i) {
+          return '<button type="button" class="featured-tile ' + tints[i % tints.length] + '" data-hub-sticker="' + escapeHtml(s.label) + '" title="' + escapeHtml(s.label) + '">' +
+            '<img src="' + s.src + '" alt="' + escapeHtml(s.label) + '">' +
+          '</button>';
+        }).join("") +
+      '</div>';
+
     const offlineBar = state.catalogOffline
       ? '<div class="banner banner-warn">' + ICONS.wifiOff + '<span class="flex-1">Đang ở chế độ ngoại tuyến - hiển thị dữ liệu lưu đệm.</span>' +
         '<button type="button" class="btn btn-outline btn-sm" id="catalog-retry-btn">Thử lại</button></div>'
@@ -2024,51 +3176,56 @@ input[type="range"] {
     const cards = filtered.length === 0
       ? '<div class="empty-box">' + ICONS.search + '<div>Không tìm thấy bộ sticker phù hợp.</div>' +
         '<button type="button" class="btn btn-outline btn-sm" id="catalog-reset-btn">Xóa bộ lọc</button></div>'
-      : filtered.map(function(p) {
+      : filtered.map(function(p, idx) {
+          const tone = idx % 2 === 0 ? "tone-apricot" : "tone-sage";
+          const ribbonNum = (idx + 1 < 10 ? "0" : "") + (idx + 1);
           let actionHtml = "";
           if (p.status === "downloaded") {
-            actionHtml = '<button type="button" class="btn btn-success btn-sm" data-open-detail="' + escapeHtml(p.packId) + '">Đã tải</button>';
+            actionHtml = '<button type="button" class="organic-cta-espresso" data-open-detail="' + escapeHtml(p.packId) + '">Mở ngay</button>';
           } else if (p.status === "downloading") {
-            actionHtml = '<span class="btn btn-tonal btn-sm">' + p.progress + '%</span>';
+            actionHtml = '<span class="organic-cta-sage">' + p.progress + '%</span>';
           } else {
-            actionHtml = '<button type="button" class="btn btn-primary btn-sm" data-dl-pack="' + escapeHtml(p.packId) + '">Tải về</button>';
+            actionHtml = '<button type="button" class="organic-cta-espresso" data-dl-pack="' + escapeHtml(p.packId) + '">Tải về</button>';
           }
 
           const previews = p.previews.slice(0, 4).map(function(pr) {
-            return '<div class="preview-tile"><img src="' + pr.src + '" alt="' + escapeHtml(pr.label) + '"></div>';
+            return '<div class="organic-preview-tile"><img src="' + pr.src + '" alt="' + escapeHtml(pr.label) + '"></div>';
           }).join("");
 
           const progressBar = p.status === "downloading"
             ? '<div class="progress-track"><div class="progress-fill" style="width:' + p.progress + '%"></div></div>'
             : '';
 
-          return '<article class="pack-card">' +
-            '<div class="pack-head">' +
-              '<img class="pack-cover" src="' + p.coverSrc + '" alt="' + escapeHtml(p.name) + '">' +
+          return '<article class="organic-pack-card ' + tone + '">' +
+            '<span class="pack-ribbon">' + ribbonNum + '</span>' +
+            '<div class="organic-pack-top">' +
+              '<img class="organic-pack-cover" src="' + p.coverSrc + '" alt="' + escapeHtml(p.name) + '">' +
               '<div class="pack-info">' +
-                '<div class="pack-name">' + escapeHtml(p.name) + '</div>' +
-                '<div class="pack-meta">' + escapeHtml(p.author) + ' | ' + p.stickerCount + ' sticker | ' + formatSize(p.sizeBytes) + '</div>' +
-                '<div class="badge-row"><span class="tag-pill">' + escapeHtml(p.license) + '</span>' +
-                (p.isBundled ? '<span class="tag-pill">Tích hợp sẵn</span>' : '') + '</div>' +
+                '<div class="organic-pack-name">' + escapeHtml(p.name) + '</div>' +
+                '<div class="organic-pack-meta">' + escapeHtml(p.author) + ' | ' + p.stickerCount + ' sticker | ' + formatSize(p.sizeBytes) + '</div>' +
               '</div>' +
-              actionHtml +
             '</div>' +
             progressBar +
-            '<div class="preview-strip">' + previews + '</div>' +
-            '<div class="row-between">' +
-              '<span class="card-sub">' + escapeHtml((p.sampleTags || []).slice(0, 4).join(", ")) + '</span>' +
-              '<button type="button" class="btn btn-outline btn-sm" data-open-detail="' + escapeHtml(p.packId) + '">Chi tiết bộ</button>' +
+            '<div class="organic-preview-strip">' + previews + '</div>' +
+            '<div class="organic-pack-footer">' +
+              '<span class="organic-tag-pill">' + (p.status === "downloaded" ? 'Đã tải' : escapeHtml(p.license)) + '</span>' +
+              actionHtml +
             '</div>' +
           '</article>';
         }).join("");
 
-    return '<div class="row-between">' +
+    return headerHtml +
+      bannerHtml +
+      shortcutsHtml +
+      featuredHtml +
+      '<div class="section-head" style="margin-top:2px;"><div class="section-heading">Khám phá bộ sticker</div></div>' +
+      '<div class="row-between">' +
         '<div class="search-wrap flex-1">' +
           ICONS.search +
-          '<input type="text" class="field-input" id="catalog-search" placeholder="Tìm sticker không dấu (vd: het cuu, tra sua)" value="' + escapeHtml(state.catalogSearch) + '">' +
+          '<input type="text" class="field-input" id="catalog-search" placeholder="Tìm không dấu (vd: het cuu, tra sua)" value="' + escapeHtml(state.catalogSearch) + '">' +
           (state.catalogSearch ? '<button type="button" class="search-clear" id="catalog-clear-search">' + ICONS.close + '</button>' : '') +
         '</div>' +
-        '<button type="button" class="btn btn-sm ' + (state.catalogOffline ? 'btn-danger' : 'btn-outline') + '" id="catalog-offline-toggle" title="Bật/tắt giả lập ngoại tuyến">Offline</button>' +
+        '<button type="button" class="btn btn-sm ' + (state.catalogOffline ? 'btn-danger' : 'btn-outline') + '" id="catalog-offline-toggle" title="Giả lập ngoại tuyến">Offline</button>' +
       '</div>' +
       offlineBar +
       '<div class="chip-row">' + chips + '</div>' +
@@ -2093,16 +3250,16 @@ input[type="range"] {
       dlBtn = '<button type="button" class="btn btn-primary flex-1" data-dl-pack="' + escapeHtml(p.packId) + '">Tải về (' + formatSize(p.sizeBytes) + ')</button>';
     }
 
-    return '<div class="card">' +
-        '<div class="pack-head">' +
-          '<img class="pack-cover" style="width:68px;height:68px;" src="' + p.coverSrc + '" alt="' + escapeHtml(p.name) + '">' +
+    return '<div class="organic-pack-card tone-apricot">' +
+        '<div class="organic-pack-top" style="padding-right:0;">' +
+          '<img class="organic-pack-cover" style="width:64px;height:64px;" src="' + p.coverSrc + '" alt="' + escapeHtml(p.name) + '">' +
           '<div class="pack-info">' +
-            '<div class="pack-name" style="font-size:16px;">' + escapeHtml(p.name) + '</div>' +
-            '<div class="pack-meta">Tác giả: ' + escapeHtml(p.author) + '</div>' +
-            '<div class="pack-meta">' + p.stickerCount + ' sticker | ' + formatSize(p.sizeBytes) + ' | ' + escapeHtml(p.license) + '</div>' +
+            '<div class="organic-pack-name" style="font-size:18px;">' + escapeHtml(p.name) + '</div>' +
+            '<div class="organic-pack-meta">Tác giả: ' + escapeHtml(p.author) + '</div>' +
+            '<div class="organic-pack-meta">' + p.stickerCount + ' sticker | ' + formatSize(p.sizeBytes) + ' | ' + escapeHtml(p.license) + '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="card-sub">' + escapeHtml(p.description) + '</div>' +
+        '<div style="font-size:12px;color:var(--appTextPrimary);">' + escapeHtml(p.description) + '</div>' +
         '<div class="row-gap">' + dlBtn +
           '<button type="button" class="btn btn-outline" data-open-share="' + escapeHtml(p.packId) + '">' + ICONS.share + '</button>' +
         '</div>' +
@@ -2115,6 +3272,16 @@ input[type="range"] {
   }
 
   function renderMyPacksHtml() {
+    const visibleCount = state.myPacks.filter(function(x) { return x.isVisibleOnIme; }).length;
+    const summaryCard =
+      '<div class="mypacks-summary">' +
+        '<div>' +
+          '<div class="mypacks-stat-num">' + state.myPacks.length + ' bộ</div>' +
+          '<div class="mypacks-stat-lbl">' + visibleCount + ' bộ đang hiện trên IME</div>' +
+        '</div>' +
+        '<button type="button" class="organic-cta-espresso" id="mypacks-open-studio-btn">+ Tạo sticker</button>' +
+      '</div>';
+
     const createCard =
       '<div class="card">' +
         '<div class="row-between"><span class="card-title">Tạo bộ cá nhân mới</span><span class="card-sub">' + state.newPackNameInput.length + '/' + MAX_PACK_NAME + '</span></div>' +
@@ -2127,12 +3294,14 @@ input[type="range"] {
 
     const list = state.myPacks.map(function(p, idx) {
       const thumb = p.stickers[0] ? p.stickers[0].src : DATA.bundledPacks[0].coverSrc;
-      return '<article class="pack-card">' +
+      const rankLabel = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+      return '<article class="leaderboard-row' + (idx === 0 ? ' selected-rank' : '') + '">' +
         '<div class="pack-head">' +
-          '<img class="pack-cover" src="' + thumb + '" alt="' + escapeHtml(p.name) + '">' +
+          '<span class="lb-rank">' + rankLabel + '</span>' +
+          '<img class="lb-avatar av-' + (idx % 3) + '" src="' + thumb + '" alt="' + escapeHtml(p.name) + '">' +
           '<div class="pack-info">' +
-            '<div class="pack-name">' + escapeHtml(p.name) + '</div>' +
-            '<div class="pack-meta">' + p.stickers.length + ' sticker | ' + escapeHtml(p.isCustom ? "Bộ cá nhân" : p.author) + '</div>' +
+            '<div class="organic-pack-name" style="font-size:14px;">' + escapeHtml(p.name) + '</div>' +
+            '<div class="card-sub">' + p.stickers.length + ' sticker | ' + escapeHtml(p.isCustom ? "Bộ cá nhân" : p.author) + '</div>' +
           '</div>' +
           '<button type="button" class="switch ' + (p.isVisibleOnIme ? 'on' : '') + '" data-toggle-vis="' + escapeHtml(p.packId) + '" title="Hiện trên bàn phím IME" aria-label="Hiện trên bàn phím"></button>' +
         '</div>' +
@@ -2142,12 +3311,12 @@ input[type="range"] {
             '<button type="button" class="btn btn-outline btn-sm" data-move-pack="' + idx + ':1" ' + (idx === state.myPacks.length - 1 ? 'disabled' : '') + '>' + ICONS.down + '</button>' +
             '<button type="button" class="btn btn-outline btn-sm" data-open-share="' + escapeHtml(p.packId) + '">' + ICONS.share + '<span>Chia sẻ</span></button>' +
           '</div>' +
-          '<button type="button" class="btn btn-tonal btn-sm" data-edit-pack="' + escapeHtml(p.packId) + '">Chỉnh sửa bộ</button>' +
+          '<button type="button" class="btn btn-tonal btn-sm" data-edit-pack="' + escapeHtml(p.packId) + '">Chỉnh sửa</button>' +
         '</div>' +
       '</article>';
     }).join("");
 
-    return createCard + list;
+    return summaryCard + createCard + list;
   }
 
   function renderPackEditorHtml(p) {
@@ -2165,7 +3334,7 @@ input[type="range"] {
             '<div class="editor-sticker-body">' +
               '<div class="row-between"><strong style="font-size:12px;">' + escapeHtml(s.label) + '</strong>' +
               '<button type="button" class="btn btn-danger btn-sm" data-del-sticker="' + escapeHtml(s.id) + '">' + ICONS.trash + '</button></div>' +
-              '<input type="text" class="field-input" style="padding:6px 8px;font-size:11px;" data-edit-tags="' + escapeHtml(s.id) + '" value="' + escapeHtml(s.tags.join(", ")) + '" placeholder="Nhãn tìm kiếm, cách nhau bằng dấu phẩy">' +
+              '<input type="text" class="field-input" style="padding:6px 10px;font-size:11px;" data-edit-tags="' + escapeHtml(s.id) + '" value="' + escapeHtml(s.tags.join(", ")) + '" placeholder="Nhãn tìm kiếm">' +
               (otherPacks.length ? (
                 '<div class="row-gap">' +
                   '<select class="field-input flex-1" style="padding:5px 8px;font-size:11px;" data-move-target="' + escapeHtml(s.id) + '">' + moveOptions + '</select>' +
@@ -2197,13 +3366,13 @@ input[type="range"] {
     const name = p ? p.name : packId;
     return '<div class="sheet-backdrop" id="share-backdrop">' +
       '<div class="sheet-box">' +
-        '<div class="row-between"><div class="card-title">Chia sẻ trực tiếp: ' + escapeHtml(name) + '</div>' +
+        '<div class="row-between"><div class="card-title">Chia sẻ: ' + escapeHtml(name) + '</div>' +
         '<button type="button" class="icon-btn" id="close-share-sheet">' + ICONS.close + '</button></div>' +
-        '<div class="card-sub">Chọn ứng dụng đích để mô phỏng gửi sticker qua Android Share Sheet:</div>' +
+        '<div class="card-sub">Chọn ứng dụng đích để mô phỏng Android Share Sheet:</div>' +
         '<div class="seg-row" style="grid-template-columns:1fr 1fr 1fr;">' +
           '<button type="button" class="btn btn-primary" data-share-app="Zalo">Zalo</button>' +
           '<button type="button" class="btn btn-tonal" data-share-app="Messenger">Messenger</button>' +
-          '<button type="button" class="btn btn-success" data-share-app="WhatsApp">WhatsApp</button>' +
+          '<button type="button" class="btn btn-success" data-share-app="Telegram">Telegram</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -2214,43 +3383,44 @@ input[type="range"] {
       return '<div class="step-bar' + (i <= state.onboardStep ? ' done' : '') + '"></div>';
     }).join("");
 
+    let art = ICONS.kbd;
+    let title = "Bật bàn phím phụ Kmoji";
     let body = "";
     if (state.onboardStep === 1) {
-      body = '<div class="card">' +
-        '<div class="onboard-art">' + ICONS.kbd + '</div>' +
-        '<div class="card-title">Bật bàn phím Kmoji</div>' +
-        '<div class="card-sub">Mở Cài đặt bàn phím và bật Kmoji để dùng Sticker, Kaomoji và Clipboard.</div>' +
+      art = ICONS.kbd;
+      title = "Bật bàn phím phụ Kmoji";
+      body = '<div class="card-sub">Mở Cài đặt bàn phím và bật Kmoji để dùng Sticker, Kaomoji và Clipboard.</div>' +
         '<button type="button" class="btn ' + (state.imeEnabled ? 'btn-success' : 'btn-primary') + ' btn-block" id="onboard-enable-btn">' +
           (state.imeEnabled ? ICONS.check + ' Đã bật bàn phím Kmoji' : 'Mở cài đặt bàn phím') +
-        '</button>' +
-      '</div>';
+        '</button>';
     } else if (state.onboardStep === 2) {
-      body = '<div class="card">' +
-        '<div class="onboard-art">' + ICONS.setup + '</div>' +
-        '<div class="card-title">Chọn Kmoji làm mặc định</div>' +
-        '<div class="card-sub">Chọn Kmoji trong hộp thoại chuyển bàn phím rồi gõ thử tiếng Việt bên dưới.</div>' +
+      art = ICONS.setup;
+      title = "Chọn Kmoji làm mặc định";
+      body = '<div class="card-sub">Chọn Kmoji trong hộp thoại chuyển bàn phím rồi gõ thử tiếng Việt bên dưới.</div>' +
         '<button type="button" class="btn ' + (state.defaultPicked ? 'btn-success' : 'btn-primary') + ' btn-block" id="onboard-default-btn">' +
           (state.defaultPicked ? ICONS.check + ' Đã chọn mặc định' : 'Chọn bàn phím mặc định') +
         '</button>' +
-        '<label class="card-sub" for="onboard-test-input">Ô gõ thử bàn phím</label>' +
-        '<input type="text" class="field-input" id="onboard-test-input" placeholder="Gõ thử Telex hoặc dán sticker tại đây..." value="' + escapeHtml(state.testInput) + '">' +
-      '</div>';
+        '<input type="text" class="field-input" id="onboard-test-input" placeholder="Gõ thử hoặc dán sticker tại đây..." value="' + escapeHtml(state.testInput) + '">';
     } else {
-      body = '<div class="card">' +
-        '<div class="card-title">Checklist tối ưu Redmi / HyperOS</div>' +
-        '<div class="card-sub">Hoàn tất 3 mục sau để HyperOS không tự tắt bàn phím Kmoji khi chạy nền.</div>' +
+      art = ICONS.shield;
+      title = "Checklist tối ưu Redmi / HyperOS";
+      body = '<div class="card-sub">Hoàn tất 3 mục để HyperOS không tự tắt bàn phím Kmoji khi chạy nền.</div>' +
         checkItemHtml("autostart", "Tự khởi chạy (Autostart)", "Cài đặt > Ứng dụng > Kmoji > Tự khởi chạy: Bật", state.checkAutostart) +
         checkItemHtml("battery", "Tiết kiệm pin: Không hạn chế", "Thông tin ứng dụng > Tiết kiệm pin > Không hạn chế", state.checkBattery) +
-        checkItemHtml("margin", "Lề ngang chống cử chỉ Back", "Đang đặt lề ngang " + state.hyperOsMarginDp + "dp (khuyến nghị 3dp - 12dp)", state.checkEdgeMargin) +
-      '</div>';
+        checkItemHtml("margin", "Lề ngang chống cử chỉ Back", "Đang đặt lề ngang " + state.hyperOsMarginDp + "dp (khuyến nghị 3-12dp)", state.checkEdgeMargin);
     }
 
-    return '<div class="card" style="gap:8px;">' +
-        '<div class="row-between"><span class="card-title" style="color:var(--imeAccent);">Bước ' + state.onboardStep + ' / 3</span>' +
-        '<span class="card-sub">Redmi Note 13 Pro 5G</span></div>' +
-        '<div class="step-bars">' + bars + '</div>' +
+    return '<div class="onboard-hero-card">' +
+        '<div class="onboard-hero-band band-' + state.onboardStep + '">' +
+          '<span class="organic-tag-pill">Bước ' + state.onboardStep + ' / 3</span>' +
+          '<div class="onboard-art">' + art + '</div>' +
+        '</div>' +
+        '<div class="onboard-body">' +
+          '<div class="step-bars">' + bars + '</div>' +
+          '<div class="card-title" style="font-size:17px;">' + escapeHtml(title) + '</div>' +
+          body +
+        '</div>' +
       '</div>' +
-      body +
       '<div class="row-between">' +
         '<button type="button" class="btn btn-outline" id="onboard-prev" ' + (state.onboardStep === 1 ? 'disabled' : '') + '>Quay lại</button>' +
         '<button type="button" class="btn btn-primary" id="onboard-next">' + (state.onboardStep === 3 ? 'Hoàn tất' : 'Tiếp theo') + '</button>' +
@@ -2260,45 +3430,79 @@ input[type="range"] {
   function checkItemHtml(key, title, sub, done) {
     return '<div class="check-item' + (done ? ' done' : '') + '" data-check-item="' + key + '">' +
       '<span class="check-box">' + (done ? ICONS.check : '') + '</span>' +
-      '<div class="flex-1"><div style="font-size:13px;font-weight:600;">' + escapeHtml(title) + '</div>' +
+      '<div class="flex-1"><div style="font-size:12px;font-weight:700;">' + escapeHtml(title) + '</div>' +
       '<div class="card-sub">' + escapeHtml(sub) + '</div></div>' +
     '</div>';
   }
 
   function renderSettingsHtml() {
     const cacheLabel = state.cacheKb === 0 ? "0 KB" : (state.cacheKb / 1024).toFixed(1) + " MB";
-    return '<div class="card">' +
-        '<div class="card-title">Giao diện</div>' +
-        '<div class="seg-row">' +
-          '<button type="button" class="seg-btn ' + (state.theme === 'light' ? 'active' : '') + '" data-set-theme="light">Sáng (Light)</button>' +
-          '<button type="button" class="seg-btn ' + (state.theme === 'dark' ? 'active' : '') + '" data-set-theme="dark">Tối AMOLED</button>' +
+    const hillsSvg =
+      '<svg class="hero-hills" viewBox="0 0 400 82" preserveAspectRatio="none" fill="none">' +
+        '<path d="M0 58 Q90 12 200 44 T400 32 V82 H0Z" fill="#7D9E5C"/>' +
+        '<path d="M0 68 Q130 34 260 60 T400 50 V82 H0Z" fill="#5D7D3E"/>' +
+      '</svg>';
+
+    return '<div class="profile-hero-wrap">' +
+        '<div class="profile-sage-hero">' +
+          hillsSvg +
+          '<div class="profile-avatar-ring">K</div>' +
+          '<div class="profile-name">Kmoji v1.0.0</div>' +
+          '<div class="profile-stats">' +
+            '<div class="profile-stat"><strong>' + DATA.meta.bundledStickerCount + '</strong><span>Sticker sẵn</span></div>' +
+            '<div class="profile-stat"><strong>' + cacheLabel + '</strong><span>Cache GIF/PNG</span></div>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="card">' +
-        '<div class="card-title">Kích thước và lề bàn phím</div>' +
-        '<div class="row-between"><span class="card-sub">Chiều cao ngăn IME (260-340dp)</span><strong id="lbl-ime-h">' + state.imeHeightDp + 'dp</strong></div>' +
-        '<input type="range" id="set-ime-height" min="260" max="340" step="10" value="' + state.imeHeightDp + '">' +
-        '<div class="row-between"><span class="card-sub">Lề ngang HyperOS (0-12dp)</span><strong id="lbl-ime-m">' + state.hyperOsMarginDp + 'dp</strong></div>' +
-        '<input type="range" id="set-ime-margin" min="0" max="12" step="1" value="' + state.hyperOsMarginDp + '">' +
-      '</div>' +
-      '<div class="card">' +
-        '<div class="card-title">Tiện ích bàn phím</div>' +
-        '<div class="row-between">' +
-          '<div class="flex-1"><div style="font-weight:600;font-size:13px;">Tự quay lại Gboard</div><div class="card-sub">Tự chuyển về bàn phím chữ sau khi gửi sticker</div></div>' +
-          '<button type="button" class="switch ' + (state.autoReturnGboard ? 'on' : '') + '" id="set-autoreturn"></button>' +
+        '<div class="profile-sheet">' +
+          '<div class="profile-row" style="flex-direction:column;align-items:stretch;">' +
+            '<div class="row-gap">' +
+              '<span class="profile-icon-circle">' + ICONS.palette + '</span>' +
+              '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Chế độ giao diện</div><div class="card-sub">Organic Earthy Pastel / Warm Espresso AMOLED</div></div>' +
+            '</div>' +
+            '<div class="seg-row" style="margin-top:8px;">' +
+              '<button type="button" class="seg-btn ' + (state.theme === 'light' ? 'active' : '') + '" data-set-theme="light">Sáng Pastel</button>' +
+              '<button type="button" class="seg-btn ' + (state.theme === 'dark' ? 'active' : '') + '" data-set-theme="dark">Espresso AMOLED</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="profile-row" style="flex-direction:column;align-items:stretch;">' +
+            '<div class="row-gap">' +
+              '<span class="profile-icon-circle">' + ICONS.sliders + '</span>' +
+              '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Kích thước và lề HyperOS</div><div class="card-sub">Chiều cao ngăn IME & vùng tránh cử chỉ Back</div></div>' +
+            '</div>' +
+            '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' +
+              '<div class="row-between"><span class="card-sub">Chiều cao IME (260-340dp)</span><strong id="lbl-ime-h">' + state.imeHeightDp + 'dp</strong></div>' +
+              '<input type="range" id="set-ime-height" min="260" max="340" step="10" value="' + state.imeHeightDp + '">' +
+              '<div class="row-between"><span class="card-sub">Lề ngang HyperOS (0-12dp)</span><strong id="lbl-ime-m">' + state.hyperOsMarginDp + 'dp</strong></div>' +
+              '<input type="range" id="set-ime-margin" min="0" max="12" step="1" value="' + state.hyperOsMarginDp + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="profile-row">' +
+            '<span class="profile-icon-circle">' + ICONS.kbd + '</span>' +
+            '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Tự quay lại Gboard</div><div class="card-sub">Chuyển về bàn phím chữ sau khi gửi</div></div>' +
+            '<button type="button" class="switch ' + (state.autoReturnGboard ? 'on' : '') + '" id="set-autoreturn"></button>' +
+          '</div>' +
+          '<div class="profile-row">' +
+            '<span class="profile-icon-circle">' + ICONS.shield + '</span>' +
+            '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Clipboard Monitor an toàn</div><div class="card-sub">Tự bỏ qua OTP / ô nhập mật khẩu</div></div>' +
+            '<button type="button" class="switch ' + (state.clipboardEnabled ? 'on' : '') + '" id="set-clipboard"></button>' +
+          '</div>' +
+          '<button type="button" class="profile-row" style="width:100%;text-align:left;" id="open-qp-editor">' +
+            '<span class="profile-icon-circle">' + ICONS.message + '</span>' +
+            '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Mẫu câu nhanh</div><div class="card-sub">' + state.quickPhrases.length + ' mẫu đồng bộ với bàn phím IME</div></div>' +
+            ICONS.chevronRight +
+          '</button>' +
+          '<button type="button" class="profile-row" style="width:100%;text-align:left;" id="set-open-onboarding">' +
+            '<span class="profile-icon-circle">' + ICONS.setup + '</span>' +
+            '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Onboarding & Redmi Checklist</div><div class="card-sub">Xem lại hướng dẫn bật bàn phím & tối ưu pin</div></div>' +
+            ICONS.chevronRight +
+          '</button>' +
+          '<div class="profile-row">' +
+            '<span class="profile-icon-circle">' + ICONS.broom + '</span>' +
+            '<div class="flex-1"><div style="font-weight:700;font-size:13px;">Xóa bộ nhớ đệm</div><div class="card-sub">Hiện tại: ' + cacheLabel + '</div></div>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="set-clear-cache">Xóa</button>' +
+          '</div>' +
+          (state.cacheClearedNotice ? '<div class="banner banner-ok">' + ICONS.check + '<span>Đã xóa sạch cache GIF/PNG tạm (0 KB).</span></div>' : '') +
         '</div>' +
-        '<div class="row-between">' +
-          '<div class="flex-1"><div style="font-weight:600;font-size:13px;">Clipboard Monitor</div><div class="card-sub">Lưu lịch sử sao chép và bỏ qua OTP nhạy cảm</div></div>' +
-          '<button type="button" class="switch ' + (state.clipboardEnabled ? 'on' : '') + '" id="set-clipboard"></button>' +
-        '</div>' +
-        '<button type="button" class="btn btn-tonal btn-block" id="open-qp-editor">Chỉnh sửa Mẫu câu nhanh (' + state.quickPhrases.length + ')</button>' +
-      '</div>' +
-      '<div class="card">' +
-        '<div class="card-title">Bộ nhớ đệm và hướng dẫn</div>' +
-        '<div class="card-sub">Dung lượng cache GIF/PNG tạm: <strong>' + cacheLabel + '</strong></div>' +
-        (state.cacheClearedNotice ? '<div class="banner banner-ok">' + ICONS.check + '<span>Đã xóa sạch bộ nhớ đệm GIF/PNG tạm (0 KB).</span></div>' : '') +
-        '<button type="button" class="btn btn-outline btn-block" id="set-clear-cache">Xóa cache GIF/PNG</button>' +
-        '<button type="button" class="btn btn-outline btn-block" id="set-open-onboarding">Xem lại Onboarding & Redmi Checklist</button>' +
       '</div>';
   }
 
@@ -2327,7 +3531,7 @@ input[type="range"] {
         '</div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-title">Danh sách đang đồng bộ IME (' + state.quickPhrases.length + ')</div>' +
+        '<div class="card-title">Danh sách đồng bộ IME (' + state.quickPhrases.length + ')</div>' +
         (items || '<div class="empty-box">Chưa có mẫu câu nào.</div>') +
       '</div>';
   }
@@ -2383,6 +3587,34 @@ input[type="range"] {
     const openStudioBtn = root.querySelector("#comp-open-studio");
     if (openStudioBtn) openStudioBtn.addEventListener("click", function() {
       setSurface("studio");
+    });
+    const myPacksStudioBtn = root.querySelector("#mypacks-open-studio-btn");
+    if (myPacksStudioBtn) myPacksStudioBtn.addEventListener("click", function() {
+      setSurface("studio");
+    });
+    const hubScStudio = root.querySelector("#hub-sc-studio");
+    if (hubScStudio) hubScStudio.addEventListener("click", function() {
+      setSurface("studio");
+    });
+    const hubScKaomoji = root.querySelector("#hub-sc-kaomoji");
+    if (hubScKaomoji) hubScKaomoji.addEventListener("click", function() {
+      state.imeTab = "kaomoji";
+      setSurface("ime");
+    });
+    const hubScPhrases = root.querySelector("#hub-sc-phrases");
+    if (hubScPhrases) hubScPhrases.addEventListener("click", function() {
+      state.imeTab = "phrases";
+      setSurface("ime");
+    });
+    const hubSeeAllIme = root.querySelector("#hub-see-all-ime");
+    if (hubSeeAllIme) hubSeeAllIme.addEventListener("click", function() {
+      state.imeTab = "sticker";
+      setSurface("ime");
+    });
+    root.querySelectorAll("[data-hub-sticker]").forEach(function(tile) {
+      tile.addEventListener("click", function() {
+        showToast("Đã chọn \"" + tile.getAttribute("data-hub-sticker") + "\" — mở IME để gửi");
+      });
     });
 
     root.querySelectorAll("[data-comp-tab]").forEach(function(btn) {
@@ -2995,7 +4227,7 @@ input[type="range"] {
           '<div class="chip-row">' + layerChips + '</div>' +
           (activeLayer ? (
             '<input type="text" class="field-input" id="st-layer-text" placeholder="Nhập chữ trên sticker..." value="' + escapeHtml(activeLayer.text) + '">' +
-            '<div class="chip-row">' + fontBtns + '</div>' +
+            '<div class="font-chip-row">' + fontBtns + '</div>' +
             '<div class="row-between">' +
               '<div class="color-palette-row">' + textSwatches + '</div>' +
               '<button type="button" class="btn btn-sm ' + (activeLayer.stroke ? 'btn-primary' : 'btn-outline') + '" id="st-layer-stroke">Viền chữ</button>' +
@@ -3803,16 +5035,37 @@ input[type="range"] {
 
 
 def build_theme_css(light: dict[str, str], dark: dict[str, str]) -> str:
-    def vars_block(tokens: dict[str, str], shell_bg: str) -> str:
+    display_uri = encode_font_data_uri(DISPLAY_FONT_TTF)
+    body_uri = encode_font_data_uri(BODY_FONT_TTF)
+    font_css = (
+        "@font-face {\n"
+        "  font-family: 'KmojiDisplay';\n"
+        f"  src: url('{display_uri}') format('truetype');\n"
+        "  font-weight: 800;\n"
+        "  font-style: normal;\n"
+        "  font-display: swap;\n"
+        "}\n"
+        "@font-face {\n"
+        "  font-family: 'KmojiSans';\n"
+        f"  src: url('{body_uri}') format('truetype');\n"
+        "  font-weight: 700;\n"
+        "  font-style: normal;\n"
+        "  font-display: swap;\n"
+        "}\n"
+    )
+
+    def vars_block(tokens: dict[str, str], shell_bg: str, phone_shadow: str) -> str:
         lines = [f"  --{k}: {v};" for k, v in tokens.items()]
         lines.append(f"  --shell-bg: {shell_bg};")
+        lines.append(f"  --phone-shadow: {phone_shadow};")
         return "\n".join(lines)
 
     return (
-        ':root, html[data-theme="light"] {\n'
-        + vars_block(light, "#E6ECF5")
+        font_css
+        + ':root, html[data-theme="light"] {\n'
+        + vars_block(light, "#EDE6DA", "0 24px 64px rgba(61, 36, 28, 0.16), 0 0 0 2px rgba(61, 36, 28, 0.08)")
         + '\n}\nhtml[data-theme="dark"] {\n'
-        + vars_block(dark, "#07090D")
+        + vars_block(dark, "#0B0908", "0 24px 72px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 188, 112, 0.12)")
         + "\n}"
     )
 
@@ -3834,6 +5087,7 @@ def main() -> None:
     size_kb = OUTPUT_HTML.stat().st_size / 1024
     print(f"Generated {OUTPUT_HTML}")
     print(
+        f"Fonts embedded: 2 (Baloo 2 + Be Vietnam Pro) | "
         f"Bundled stickers: {payload['meta']['bundledStickerCount']} | "
         f"Catalog packs: {payload['meta']['catalogPackCount']} | "
         f"Catalog previews: {payload['meta']['catalogPreviewCount']} | "
