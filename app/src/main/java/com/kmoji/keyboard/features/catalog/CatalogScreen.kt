@@ -4,7 +4,9 @@ package com.kmoji.keyboard.features.catalog
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,10 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -32,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -51,7 +56,8 @@ fun CatalogScreen(
     viewModel: CatalogViewModel,
     onOpenPackDetail: (String) -> Unit,
     onOpenDemoHub: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenOnboarding: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     CatalogScreenContent(
@@ -64,7 +70,8 @@ fun CatalogScreen(
         onRetry = viewModel::retry,
         onDismissDownloadError = viewModel::dismissDownloadError,
         onOpenDemoHub = onOpenDemoHub,
-        modifier = modifier
+        modifier = modifier,
+        onOpenOnboarding = onOpenOnboarding
     )
 }
 
@@ -80,7 +87,8 @@ fun CatalogScreenContent(
     onRetry: () -> Unit,
     onDismissDownloadError: () -> Unit,
     onOpenDemoHub: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenOnboarding: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -103,7 +111,8 @@ fun CatalogScreenContent(
                 onSearchQueryChange = onSearchQueryChange,
                 onResetFilters = onResetFilters,
                 onRetry = onRetry,
-                onDismissDownloadError = onDismissDownloadError
+                onDismissDownloadError = onDismissDownloadError,
+                onOpenOnboarding = onOpenOnboarding
             )
         }
     }
@@ -117,11 +126,29 @@ private fun CatalogTopBar(
     val colors = KmojiTheme.colors
     TopAppBar(
         title = {
-            Text(
-                text = "Kho Sticker",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.testTag("catalog_top_bar_title")
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.cardApricot),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "K",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.appTextPrimary
+                    )
+                }
+                Text(
+                    text = "Kho Sticker",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("catalog_top_bar_title")
+                )
+            }
         },
         actions = {
             if (onOpenDemoHub != null) {
@@ -139,7 +166,7 @@ private fun CatalogTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.appSurface,
+            containerColor = colors.appBackground,
             titleContentColor = colors.appTextPrimary
         )
     )
@@ -192,7 +219,8 @@ private fun CatalogLoadedBody(
     onSearchQueryChange: (String) -> Unit,
     onResetFilters: () -> Unit,
     onRetry: () -> Unit,
-    onDismissDownloadError: () -> Unit
+    onDismissDownloadError: () -> Unit,
+    onOpenOnboarding: (() -> Unit)? = null
 ) {
     val hasActiveFilters = uiState.searchQuery.isNotBlank() ||
         !uiState.selectedCategoryId.equals(CatalogViewModel.CATEGORY_ALL, ignoreCase = true)
@@ -201,9 +229,14 @@ private fun CatalogLoadedBody(
         modifier = Modifier
             .fillMaxSize()
             .testTag("catalog_list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 92.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (onOpenOnboarding != null) {
+            item(key = "ime_status_banner") {
+                CatalogImeStatusBanner(onClick = onOpenOnboarding)
+            }
+        }
         catalogBannerItems(
             contentState = contentState,
             downloadError = uiState.downloadErrorMessage,
@@ -255,6 +288,52 @@ private fun LazyListScope.catalogBannerItems(
     }
 }
 
+@Composable
+private fun CatalogImeStatusBanner(onClick: () -> Unit) {
+    val colors = KmojiTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+        color = colors.heroTaupe
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(colors.cardApricot),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_kmoji_sticker),
+                    contentDescription = null,
+                    tint = colors.appTextPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Kmoji IME sẵn sàng!",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.appBackground
+                )
+                Text(
+                    text = "Chạm để mở checklist thiết lập Redmi / HyperOS",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.appBackground.copy(alpha = 0.85f)
+                )
+            }
+        }
+    }
+}
+
 @Suppress("LongParameterList")
 private fun LazyListScope.catalogPackItems(
     packs: List<CatalogPackUiModel>,
@@ -273,14 +352,15 @@ private fun LazyListScope.catalogPackItems(
             )
         }
     } else {
-        items(packs, key = { it.packId }) { pack ->
+        itemsIndexed(packs, key = { _, pack -> pack.packId }) { index, pack ->
             CatalogPackCard(
                 pack = pack,
                 onCardClick = { onOpenPackDetail(pack.packId) },
                 onActionClick = {
                     handlePackAction(pack, onDownloadPack, onOpenPackDetail)
                 },
-                modifier = Modifier.testTag("catalog_pack_${pack.packId}")
+                modifier = Modifier.testTag("catalog_pack_${pack.packId}"),
+                cardIndex = index
             )
         }
     }
@@ -324,7 +404,7 @@ private fun CatalogFilterHeader(
                 }
             },
             placeholder = { Text(text = "Tìm bộ sticker hoặc từ khóa...") },
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(999.dp)
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(categories, key = { it.id }) { category ->

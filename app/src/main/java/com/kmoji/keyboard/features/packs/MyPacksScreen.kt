@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -196,7 +197,7 @@ private fun MyPacksTopBar() {
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.appSurface,
+            containerColor = colors.appBackground,
             titleContentColor = colors.appTextPrimary
         )
     )
@@ -282,21 +283,50 @@ private fun LazyListScope.packListItems(
 
 @Composable
 private fun CreatePackHeaderAction(onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .testTag("create_custom_pack_button"),
-        shape = RoundedCornerShape(12.dp)
+    val colors = KmojiTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = colors.cardSage,
+        border = BorderStroke(1.dp, colors.appOutline)
     ) {
-        Icon(
-            painter = painterResource(id = R.drawable.ic_kmoji_add),
-            contentDescription = null,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(text = "Tạo bộ cá nhân mới", style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                Text(
+                    text = "Bộ sưu tập cá nhân",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.appTextPrimary
+                )
+                Text(
+                    text = "Sắp xếp tab hiển thị trên bàn phím IME",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.appTextSecondary
+                )
+            }
+            Button(
+                onClick = onClick,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("create_custom_pack_button"),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.imeAccent,
+                    contentColor = colors.imeKeyActionOn
+                )
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_kmoji_add),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = "Tạo bộ", style = MaterialTheme.typography.labelLarge)
+            }
+        }
     }
 }
 
@@ -318,7 +348,7 @@ private fun MyPackCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("my_pack_card_${pack.packId}"),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = colors.appSurface),
         border = BorderStroke(1.dp, colors.appOutline)
     ) {
@@ -355,9 +385,9 @@ private fun MyPackSummaryRow(pack: MyPackItemUiModel) {
             contentDescription = pack.name,
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(colors.appSurfaceVariant)
-                .padding(6.dp)
+                .clip(CircleShape)
+                .background(colors.cardSand)
+                .padding(8.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

@@ -124,6 +124,9 @@ private fun SettingsSectionsList(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item(key = "profile_hero") {
+            SettingsProfileHeroCard(cacheBytes = uiState.totalCacheBytes)
+        }
         item(key = "theme") {
             SettingsThemeCard(
                 selectedThemeMode = uiState.themeMode,
@@ -174,10 +177,52 @@ private fun SettingsTopBar() {
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.appSurface,
+            containerColor = colors.cardSage,
             titleContentColor = colors.appTextPrimary
         )
     )
+}
+
+@Composable
+private fun SettingsProfileHeroCard(cacheBytes: Long) {
+    val colors = KmojiTheme.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.cardSage,
+        border = BorderStroke(1.dp, colors.appOutline)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = colors.appBackground
+            ) {
+                Text(
+                    text = "K",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.appTextPrimary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Kmoji v${BuildConfig.VERSION_NAME}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.appTextPrimary
+                )
+                Text(
+                    text = "Cache tạm: ${formatCacheSize(cacheBytes)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.appTextSecondary
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -460,7 +505,7 @@ private fun SettingsSectionCard(
     val colors = KmojiTheme.colors
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(22.dp),
         color = colors.appSurface,
         border = BorderStroke(1.dp, colors.appOutline)
     ) {

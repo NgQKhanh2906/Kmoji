@@ -57,6 +57,10 @@ Bảng theo dõi tiến độ triển khai thực tế của dự án **Kmoji** 
 
 ## Nhật ký Mốc Quan trọng (Changelog)
 
+### 2026-12-30 — Thiết kế lại Bộ nhận diện Organic Earthy Pastel (Giai đoạn 1 & Giai đoạn 2)
+- Giai đoạn 1 (PR #52, `ebf5785`): ban hành [DESIGN.md](DESIGN.md) (thuần 100% Espresso, Apricot, Sage, Warm Taupe, Warm Cream; 25/25 cặp WCAG 2.1 AA/AAA) và làm mới bản xem trước tương tác [kmoji-preview.html](preview/kmoji-preview.html) (`1.69 MB`, nhúng offline 2 font `.ttf` + 57 ảnh `.webp`, đã kiểm chứng trực quan Light Pastel & Dark Espresso AMOLED trên trình duyệt).
+- Giai đoạn 2 (nhánh `feat/organic-earthy-compose-ui`): đồng bộ 1-1 hệ màu `Color.kt` (bổ sung 5 token `cardApricot`, `cardSage`, `cardSand`, `heroTaupe`, `caramelAccent`), `Type.kt` (`Baloo 2 ExtraBold` + `Be Vietnam Pro Bold`), `KmojiNavHost.kt` (Floating Bottom Bar vòng tròn active), `CatalogScreen.kt` (Header chữ `K` Apricot, Banner Warm Taupe, search pill, thẻ xen kẽ Apricot/Sage), `CatalogPackCard.kt`, `StateViews.kt`, `MyPacksScreen.kt`, `SettingsScreen.kt` (Profile Sage Header), `OnboardingScreen.kt` (band pastel theo bước), `StickerDrawerScreen.kt`, `FallbackBannerView.kt`, cập nhật `ThemeAndComponentsTest.kt` và nối lại `build_preview.py` đọc trực tiếp từ `Color.kt`.
+
 ### 2026-12-29 — Hoàn tất Phase 6 (`TASK-34`, `TASK-35`), Kiểm chứng R8 Dry-Run & Mở Release Candidate PR #50
 - Hoàn thành và merge `TASK-34` (PR #43, `fd3cc81`: `SecurityHardeningTest.kt` bao phủ 6 vector tấn công và bổ sung `resetFileProviderCache()`) cùng `TASK-35` (PR #45, `cf4a56e`: R8 Full Mode, `isShrinkResources = true`, ABI split `arm64-v8a`/`armeabi-v7a` + `universal`, `proguard-rules.pro`, `android-release.yml`, `.github/ISSUE_TEMPLATE/`, sửa duplicate trigger trên `android-ci.yml`).
 - Bổ sung trigger `pull_request: branches: [main]` chế độ unsigned dry-run cho `android-release.yml` (PR #49, `0d28521`), mở Release Candidate PR #50 (`develop -> main`, chưa merge và chưa gắn tag `v1.0.0`).

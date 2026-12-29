@@ -59,17 +59,19 @@ fun CatalogPackCard(
     pack: CatalogPackUiModel,
     onCardClick: () -> Unit,
     onActionClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cardIndex: Int = 0
 ) {
     val colors = KmojiTheme.colors
+    val containerColor = if (cardIndex % 2 == 0) colors.cardApricot else colors.cardSage
     Card(
         onClick = onCardClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = colors.appSurface),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         border = BorderStroke(1.dp, colors.appOutline)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             CatalogPreviewGrid(
                 packTitle = pack.title,
                 previewModels = pack.previewModels
@@ -113,8 +115,8 @@ private fun CatalogPreviewRow(
     secondModel: Any?,
     startIndex: Int
 ) {
-    val cellShape = RoundedCornerShape(10.dp)
-    val cellBg = KmojiTheme.colors.appSurfaceVariant
+    val cellShape = RoundedCornerShape(14.dp)
+    val cellBg = KmojiTheme.colors.appSurface.copy(alpha = 0.78f)
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -200,7 +202,7 @@ private fun CatalogPackActionButton(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor
