@@ -3,6 +3,13 @@
 package com.kmoji.keyboard.features.studio
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -27,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -103,6 +109,8 @@ private const val TEXT_SCALE_MIN = 0.5f
 private const val TEXT_SCALE_MAX = 2.0f
 private const val TEXT_ROTATION_RANGE = 45f
 private const val EXPORT_CANVAS_PX = 512f
+private const val STUDIO_STEP_ANIM_MS = 180
+private const val STUDIO_SLIDE_DIVISOR = 6
 
 @Immutable
 data class StickerStudioActions(
@@ -242,57 +250,69 @@ fun StickerStudioScreenContent(
                         )
                     }
                 }
-                studioStepBodyItems(uiState = uiState, actions = actions)
+                item(key = "studio_step_body") {
+                    StudioStepTransitionHost(uiState = uiState, actions = actions)
+                }
             }
         }
     }
 }
 
-private fun LazyListScope.studioStepBodyItems(
+@Composable
+private fun StudioStepTransitionHost(
     uiState: StickerStudioUiState,
     actions: StickerStudioActions
 ) {
-    when (uiState.currentStep) {
-        StickerStudioStep.PICK_IMAGE -> {
-            item(key = "pick_image_card") {
+    AnimatedContent(
+        targetState = uiState.currentStep,
+        transitionSpec = {
+            val forward = targetState.ordinal >= initialState.ordinal
+            val enter = slideInHorizontally(tween(STUDIO_STEP_ANIM_MS)) { w ->
+                if (forward) w / STUDIO_SLIDE_DIVISOR else -w / STUDIO_SLIDE_DIVISOR
+            } + fadeIn(tween(STUDIO_STEP_ANIM_MS))
+            val exit = slideOutHorizontally(tween(STUDIO_STEP_ANIM_MS)) { w ->
+                if (forward) -w / STUDIO_SLIDE_DIVISOR else w / STUDIO_SLIDE_DIVISOR
+            } + fadeOut(tween(STUDIO_STEP_ANIM_MS))
+            enter.togetherWith(exit)
+        },
+        label = "studio_step_body_transition"
+    ) { step ->
+        StudioStepBodyContent(step = step, uiState = uiState, actions = actions)
+    }
+}
+
+@Composable
+private fun StudioStepBodyContent(
+    step: StickerStudioStep,
+    uiState: StickerStudioUiState,
+    actions: StickerStudioActions
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        when (step) {
+            StickerStudioStep.PICK_IMAGE -> {
                 StudioPickImageCard(uiState = uiState, actions = actions)
-            }
-            item(key = "pick_guide_card") {
                 StudioImportGuideCard()
             }
-        }
-        StickerStudioStep.SEGMENT -> {
-            item(key = "segment_panel") {
+            StickerStudioStep.SEGMENT -> {
                 StudioSegmentationCard(uiState = uiState, actions = actions)
             }
-        }
-        StickerStudioStep.BRUSH_MASK -> {
-            if (uiState.isManualCutoutMode && uiState.segmentationNotice != null) {
-                item(key = "manual_fallback_banner") {
+            StickerStudioStep.BRUSH_MASK -> {
+                if (uiState.isManualCutoutMode && uiState.segmentationNotice != null) {
                     StudioManualFallbackBanner(message = uiState.segmentationNotice)
                 }
-            }
-            item(key = "brush_panel") {
                 StudioBrushControlsCard(uiState = uiState, actions = actions)
             }
-        }
-        StickerStudioStep.OUTLINE_AND_TEXT -> {
-            item(key = "outline_panel") {
+            StickerStudioStep.OUTLINE_AND_TEXT -> {
                 StudioOutlineCard(uiState = uiState, actions = actions)
-            }
-            item(key = "text_overlay_panel") {
                 StudioTextOverlayCard(uiState = uiState, actions = actions)
             }
-        }
-        StickerStudioStep.SAVE_SHEET -> {
-            item(key = "pack_selector_panel") {
+            StickerStudioStep.SAVE_SHEET -> {
                 StudioPackSelectorCard(uiState = uiState, actions = actions)
-            }
-            item(key = "save_sheet_panel") {
                 StudioSaveSheetCard(uiState = uiState, actions = actions)
-            }
-            if (uiState.savedStickerId != null && !uiState.closeAfterSave) {
-                item(key = "saved_confirmation") {
+                if (uiState.savedStickerId != null && !uiState.closeAfterSave) {
                     StudioSavedBanner(
                         packName = uiState.savedPackName ?: uiState.selectedPackName,
                         onCreateAnother = actions.onResetForNewSticker,
@@ -398,13 +418,13 @@ private fun StudioBottomActionBar(
                 onClick = actions.onPreviousStep,
                 enabled = currentIndex > 0 && !uiState.isSaving,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("studio_prev_button"),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(999.dp)
             ) { Text(text = "Quay lại") }
             Button(
                 onClick = { if (isLastStep) actions.onSaveSticker() else actions.onNextStep() },
                 enabled = canGoNext,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("studio_next_button"),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(999.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = KmojiTheme.colors.imeAccent,
                     contentColor = KmojiTheme.colors.imeKeyActionOn

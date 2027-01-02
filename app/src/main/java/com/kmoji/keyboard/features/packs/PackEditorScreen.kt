@@ -444,7 +444,7 @@ private fun PackEditorHeaderActions(
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .testTag("pack_editor_rename_button"),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(999.dp)
         ) {
             Text(text = "Đổi tên bộ", style = MaterialTheme.typography.labelLarge)
         }
@@ -453,7 +453,7 @@ private fun PackEditorHeaderActions(
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .testTag("pack_editor_studio_button"),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(999.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = colors.imeAccent,
                 contentColor = colors.imeKeyActionOn
@@ -664,7 +664,7 @@ private fun StickerSharePrimaryButton(onShare: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .testTag("sticker_action_share"),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.imeAccent,
             contentColor = colors.imeKeyActionOn

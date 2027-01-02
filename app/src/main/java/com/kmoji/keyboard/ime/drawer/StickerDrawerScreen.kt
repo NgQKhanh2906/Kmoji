@@ -2,6 +2,17 @@
 
 package com.kmoji.keyboard.ime.drawer
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +36,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +64,9 @@ import com.kmoji.keyboard.ui.theme.KmojiTheme
 
 private const val STICKER_GRID_COLUMNS = 4
 private const val SOURCE_TYPE_CUSTOM = "CUSTOM"
+private const val IME_TAB_ANIM_MS = 150
+private const val IME_BANNER_ANIM_MS = 160
+private const val IME_SLIDE_DIVISOR = 8
 
 @Immutable
 data class StickerDrawerCallbacks(
@@ -95,36 +111,100 @@ fun StickerDrawerScreen(
             onOpenStudio = callbacks.onOpenStudio
         )
         HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
-        val banner = uiState.fallbackBanner
-        if (banner != null) {
-            FallbackBannerView(
-                state = banner,
-                onQuickShare = callbacks.onQuickShare,
-                onDismiss = callbacks.onDismissFallbackBanner
-            )
-            HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
-        }
-        val errorMessage = uiState.errorMessage
-        if (!errorMessage.isNullOrBlank()) {
-            DrawerErrorBanner(message = errorMessage, onDismiss = callbacks.onDismissError)
-            HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
-        }
+        DrawerBannersSection(
+            uiState = uiState,
+            callbacks = callbacks
+        )
         DrawerTabSelector(
             activeTab = uiState.activeTab,
             onSelectTab = callbacks.onSelectTab
         )
         HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
-        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            when (uiState.activeTab) {
-                DrawerModeTab.STICKER -> StickerTabBody(
-                    uiState = uiState,
-                    callbacks = callbacks,
-                    stickerModelResolver = stickerModelResolver
+        DrawerTabContentHost(
+            uiState = uiState,
+            callbacks = callbacks,
+            stickerModelResolver = stickerModelResolver,
+            kaomojiContent = kaomojiContent,
+            clipboardContent = clipboardContent,
+            quickPhraseContent = quickPhraseContent,
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun DrawerBannersSection(
+    uiState: StickerDrawerUiState,
+    callbacks: StickerDrawerCallbacks
+) {
+    val colors = KmojiTheme.colors
+    val banner = uiState.fallbackBanner
+    AnimatedVisibility(
+        visible = banner != null,
+        enter = expandVertically(tween(IME_BANNER_ANIM_MS)) + fadeIn(tween(IME_BANNER_ANIM_MS)),
+        exit = shrinkVertically(tween(IME_BANNER_ANIM_MS)) + fadeOut(tween(IME_BANNER_ANIM_MS))
+    ) {
+        if (banner != null) {
+            Column {
+                FallbackBannerView(
+                    state = banner,
+                    onQuickShare = callbacks.onQuickShare,
+                    onDismiss = callbacks.onDismissFallbackBanner
                 )
-                DrawerModeTab.KAOMOJI -> kaomojiContent()
-                DrawerModeTab.CLIPBOARD -> clipboardContent()
-                DrawerModeTab.QUICK_PHRASE -> quickPhraseContent()
+                HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
             }
+        }
+    }
+    val errorMessage = uiState.errorMessage
+    AnimatedVisibility(
+        visible = !errorMessage.isNullOrBlank(),
+        enter = expandVertically(tween(IME_BANNER_ANIM_MS)) + fadeIn(tween(IME_BANNER_ANIM_MS)),
+        exit = shrinkVertically(tween(IME_BANNER_ANIM_MS)) + fadeOut(tween(IME_BANNER_ANIM_MS))
+    ) {
+        if (!errorMessage.isNullOrBlank()) {
+            Column {
+                DrawerErrorBanner(message = errorMessage, onDismiss = callbacks.onDismissError)
+                HorizontalDivider(thickness = 1.dp, color = colors.imeToolbarDivider)
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun DrawerTabContentHost(
+    uiState: StickerDrawerUiState,
+    callbacks: StickerDrawerCallbacks,
+    stickerModelResolver: (String) -> Any?,
+    kaomojiContent: @Composable () -> Unit,
+    clipboardContent: @Composable () -> Unit,
+    quickPhraseContent: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AnimatedContent(
+        targetState = uiState.activeTab,
+        modifier = modifier,
+        transitionSpec = {
+            val forward = targetState.ordinal >= initialState.ordinal
+            val enter = slideInHorizontally(tween(IME_TAB_ANIM_MS)) { w ->
+                if (forward) w / IME_SLIDE_DIVISOR else -w / IME_SLIDE_DIVISOR
+            } + fadeIn(tween(IME_TAB_ANIM_MS))
+            val exit = slideOutHorizontally(tween(IME_TAB_ANIM_MS)) { w ->
+                if (forward) -w / IME_SLIDE_DIVISOR else w / IME_SLIDE_DIVISOR
+            } + fadeOut(tween(IME_TAB_ANIM_MS))
+            enter.togetherWith(exit)
+        },
+        label = "ime_drawer_active_tab"
+    ) { tab ->
+        when (tab) {
+            DrawerModeTab.STICKER -> StickerTabBody(
+                uiState = uiState,
+                callbacks = callbacks,
+                stickerModelResolver = stickerModelResolver
+            )
+            DrawerModeTab.KAOMOJI -> kaomojiContent()
+            DrawerModeTab.CLIPBOARD -> clipboardContent()
+            DrawerModeTab.QUICK_PHRASE -> quickPhraseContent()
         }
     }
 }
@@ -347,6 +427,11 @@ private fun DrawerTabChip(
         DrawerModeTab.CLIPBOARD -> R.drawable.ic_kmoji_clipboard
         DrawerModeTab.QUICK_PHRASE -> R.drawable.ic_kmoji_quick_phrase
     }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface,
+        animationSpec = tween(IME_TAB_ANIM_MS),
+        label = "ime_tab_bg_${tab.name}"
+    )
     Surface(
         modifier = modifier
             .heightIn(min = 40.dp)
@@ -354,7 +439,7 @@ private fun DrawerTabChip(
             .clickable(onClick = onClick)
             .testTag("ime_tab_${tab.name.lowercase()}"),
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface
+        color = containerColor
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
@@ -464,11 +549,29 @@ private fun StickerGridEmptyState(
         modifier = modifier.padding(16.dp).testTag("ime_sticker_empty"),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodySmall,
-            color = KmojiTheme.colors.imeTextSecondary
-        )
+        if (uiState.isSearching) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp).testTag("ime_sticker_searching_indicator"),
+                    strokeWidth = 2.dp,
+                    color = KmojiTheme.colors.imeAccent
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = KmojiTheme.colors.imeTextSecondary
+                )
+            }
+        } else {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = KmojiTheme.colors.imeTextSecondary
+            )
+        }
     }
 }
 
@@ -536,6 +639,11 @@ private fun PackEntityChip(
     onClick: () -> Unit
 ) {
     val colors = KmojiTheme.colors
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface,
+        animationSpec = tween(IME_TAB_ANIM_MS),
+        label = "ime_pack_bg_${pack.packId}"
+    )
     Surface(
         modifier = Modifier
             .heightIn(min = 44.dp)
@@ -543,7 +651,7 @@ private fun PackEntityChip(
             .clickable(onClick = onClick)
             .testTag("ime_pack_${pack.packId}"),
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface
+        color = containerColor
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -584,6 +692,11 @@ private fun PackIconChip(
     onClick: () -> Unit
 ) {
     val colors = KmojiTheme.colors
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface,
+        animationSpec = tween(IME_TAB_ANIM_MS),
+        label = "ime_pack_icon_bg_$tag"
+    )
     Surface(
         modifier = Modifier
             .heightIn(min = 44.dp)
@@ -591,7 +704,7 @@ private fun PackIconChip(
             .clickable(onClick = onClick)
             .testTag(tag),
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) colors.imeAccentContainer else colors.imeToolbarSurface
+        color = containerColor
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),

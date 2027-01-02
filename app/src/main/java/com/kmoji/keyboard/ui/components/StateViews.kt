@@ -1,7 +1,10 @@
 package com.kmoji.keyboard.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,8 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +45,7 @@ import com.kmoji.keyboard.ui.theme.KmojiTheme
 private const val DEFAULT_LOADING_CARD_COUNT = 4
 private const val SHIMMER_MIN_ALPHA = 0.45f
 private const val SHIMMER_MAX_ALPHA = 0.90f
-private const val SHIMMER_HALF_CYCLE_MS = 600
-private const val SHIMMER_CYCLE_COUNT = 6
+private const val SHIMMER_HALF_CYCLE_MS = 650
 
 @Composable
 fun KmojiLoadingState(
@@ -52,20 +53,16 @@ fun KmojiLoadingState(
     modifier: Modifier = Modifier
 ) {
     val safeCount = cardCount.coerceAtLeast(1)
-    val shimmerAlpha = remember { Animatable(SHIMMER_MIN_ALPHA) }
-
-    LaunchedEffect(Unit) {
-        repeat(SHIMMER_CYCLE_COUNT) {
-            shimmerAlpha.animateTo(
-                targetValue = SHIMMER_MAX_ALPHA,
-                animationSpec = tween(durationMillis = SHIMMER_HALF_CYCLE_MS)
-            )
-            shimmerAlpha.animateTo(
-                targetValue = SHIMMER_MIN_ALPHA,
-                animationSpec = tween(durationMillis = SHIMMER_HALF_CYCLE_MS)
-            )
-        }
-    }
+    val infiniteTransition = rememberInfiniteTransition(label = "kmoji_loading_shimmer")
+    val shimmerAlpha by infiniteTransition.animateFloat(
+        initialValue = SHIMMER_MIN_ALPHA,
+        targetValue = SHIMMER_MAX_ALPHA,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = SHIMMER_HALF_CYCLE_MS),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "kmoji_loading_alpha"
+    )
 
     Column(
         modifier = modifier
@@ -81,13 +78,13 @@ fun KmojiLoadingState(
             ) {
                 LoadingPackPlaceholderCard(
                     cardIndex = index,
-                    alphaProvider = { shimmerAlpha.value },
+                    alphaProvider = { shimmerAlpha },
                     modifier = Modifier.weight(1f)
                 )
                 if (index + 1 < safeCount) {
                     LoadingPackPlaceholderCard(
                         cardIndex = index + 1,
-                        alphaProvider = { shimmerAlpha.value },
+                        alphaProvider = { shimmerAlpha },
                         modifier = Modifier.weight(1f)
                     )
                 } else {
@@ -138,7 +135,7 @@ private fun LoadingPackPlaceholderCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(999.dp))
                     .background(colors.appSurfaceVariant)
             )
         }
@@ -340,7 +337,7 @@ private fun StateMessageCard(
                 Button(
                     onClick = config.onButtonClick,
                     modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(999.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.imeAccent,
                         contentColor = colors.imeKeyActionOn

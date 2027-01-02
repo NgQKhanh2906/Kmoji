@@ -392,7 +392,7 @@ private fun PackDetailActionRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
                 .testTag("pack_detail_download_button"),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(999.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = style.containerColor,
                 contentColor = style.contentColor
@@ -416,7 +416,7 @@ private fun PackDetailDeleteButton(onClick: () -> Unit) {
         modifier = Modifier
             .heightIn(min = 48.dp)
             .testTag("pack_detail_delete_button"),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(999.dp),
         border = BorderStroke(1.dp, errorColor)
     ) {
         Icon(

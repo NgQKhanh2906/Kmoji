@@ -2,6 +2,12 @@
 
 package com.kmoji.keyboard.features.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -372,6 +378,8 @@ private fun SettingsSwitchRow(
     }
 }
 
+private const val SETTINGS_NOTICE_ANIM_MS = 180
+
 @Composable
 private fun SettingsMaintenanceCard(
     uiState: SettingsUiState,
@@ -392,7 +400,13 @@ private fun SettingsMaintenanceCard(
             style = MaterialTheme.typography.bodySmall,
             color = colors.appTextSecondary
         )
-        if (uiState.cacheClearedNotice) {
+        AnimatedVisibility(
+            visible = uiState.cacheClearedNotice,
+            enter = fadeIn(tween(SETTINGS_NOTICE_ANIM_MS)) +
+                expandVertically(tween(SETTINGS_NOTICE_ANIM_MS)),
+            exit = fadeOut(tween(SETTINGS_NOTICE_ANIM_MS)) +
+                shrinkVertically(tween(SETTINGS_NOTICE_ANIM_MS))
+        ) {
             Text(
                 text = "Đã xóa sạch bộ nhớ đệm GIF và PNG.",
                 style = MaterialTheme.typography.bodySmall,

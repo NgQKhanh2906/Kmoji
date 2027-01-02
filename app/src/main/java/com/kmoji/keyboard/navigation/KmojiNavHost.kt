@@ -6,6 +6,18 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,6 +143,10 @@ private val TOP_LEVEL_TABS = listOf(
 )
 
 private val TOP_LEVEL_ROUTES = TOP_LEVEL_TABS.map { it.route }.toSet()
+private const val TAB_FADE_IN_MS = 180
+private const val TAB_FADE_OUT_MS = 140
+private const val DETAIL_SLIDE_MS = 220
+private const val DETAIL_SLIDE_DIVISOR = 6
 
 @Suppress("LongParameterList")
 @Composable
@@ -144,62 +160,77 @@ fun KmojiNavHost(
     slots: KmojiNavSlots = KmojiNavSlots()
 ) {
     val effectiveOpenStudio = rememberOpenStudioAction(onOpenStudio)
-    val catalogViewModel: CatalogViewModel = viewModel(
-        factory = CatalogViewModel.factory(appContainer)
-    )
-    val myPacksViewModel: MyPacksViewModel = viewModel(
-        factory = MyPacksViewModel.factory(appContainer)
-    )
-    val settingsViewModel: SettingsViewModel = viewModel(
-        factory = SettingsViewModel.factory(appContainer)
-    )
+    val catalogViewModel: CatalogViewModel = viewModel(factory = CatalogViewModel.factory(appContainer))
+    val myPacksViewModel: MyPacksViewModel = viewModel(factory = MyPacksViewModel.factory(appContainer))
+    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(appContainer))
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: startDestination
-    val showBottomBar = currentRoute in TOP_LEVEL_ROUTES
-    val showStudioFab = currentRoute == KmojiRoutes.CATALOG || currentRoute == KmojiRoutes.MY_PACKS
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = KmojiTheme.colors.appBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (showBottomBar) {
-                KmojiBottomNavigationBar(
-                    currentRoute = currentRoute,
-                    onSelectTab = { route -> navigateToTopLevelTab(navController, route) }
-                )
-            }
+            KmojiAnimatedBottomBar(
+                visible = currentRoute in TOP_LEVEL_ROUTES,
+                currentRoute = currentRoute,
+                onSelectTab = { route -> navigateToTopLevelTab(navController, route) }
+            )
         },
         floatingActionButton = {
-            if (showStudioFab) {
-                KmojiStudioFab(onClick = { effectiveOpenStudio(null) })
-            }
+            KmojiAnimatedStudioFab(
+                visible = currentRoute == KmojiRoutes.CATALOG || currentRoute == KmojiRoutes.MY_PACKS,
+                onClick = { effectiveOpenStudio(null) }
+            )
         }
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = startDestination,
+            enterTransition = { fadeIn(animationSpec = tween(TAB_FADE_IN_MS)) },
+            exitTransition = { fadeOut(animationSpec = tween(TAB_FADE_OUT_MS)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(TAB_FADE_IN_MS)) },
+            popExitTransition = { fadeOut(animationSpec = tween(TAB_FADE_OUT_MS)) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            catalogDestinations(
-                navController = navController,
-                catalogViewModel = catalogViewModel,
-                onOpenDemoHub = onOpenDemoHub
-            )
-            myPacksDestinations(
-                navController = navController,
-                myPacksViewModel = myPacksViewModel,
-                onOpenStudio = effectiveOpenStudio,
-                slots = slots
-            )
-            settingsAndOnboardingDestinations(
-                navController = navController,
-                settingsViewModel = settingsViewModel,
-                slots = slots
-            )
+            catalogDestinations(navController, catalogViewModel, onOpenDemoHub)
+            myPacksDestinations(navController, myPacksViewModel, effectiveOpenStudio, slots)
+            settingsAndOnboardingDestinations(navController, settingsViewModel, slots)
         }
+    }
+}
+
+@Composable
+private fun KmojiAnimatedBottomBar(
+    visible: Boolean,
+    currentRoute: String,
+    onSelectTab: (String) -> Unit
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(tween(TAB_FADE_IN_MS)) { it } + fadeIn(tween(TAB_FADE_IN_MS)),
+        exit = slideOutVertically(tween(TAB_FADE_OUT_MS)) { it } + fadeOut(tween(TAB_FADE_OUT_MS))
+    ) {
+        KmojiBottomNavigationBar(
+            currentRoute = currentRoute,
+            onSelectTab = onSelectTab
+        )
+    }
+}
+
+@Composable
+private fun KmojiAnimatedStudioFab(
+    visible: Boolean,
+    onClick: () -> Unit
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(tween(TAB_FADE_IN_MS)) + fadeIn(tween(TAB_FADE_IN_MS)),
+        exit = scaleOut(tween(TAB_FADE_OUT_MS)) + fadeOut(tween(TAB_FADE_OUT_MS))
+    ) {
+        KmojiStudioFab(onClick = onClick)
     }
 }
 
@@ -224,7 +255,15 @@ private fun NavGraphBuilder.catalogDestinations(
             navArgument(KmojiRoutes.PACK_DETAIL_ARG_PACK_ID) {
                 type = NavType.StringType
             }
-        )
+        ),
+        enterTransition = {
+            slideInHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeIn(tween(DETAIL_SLIDE_MS))
+        },
+        popExitTransition = {
+            slideOutHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeOut(tween(DETAIL_SLIDE_MS))
+        }
     ) { backStackEntry ->
         val packId = backStackEntry.arguments
             ?.getString(KmojiRoutes.PACK_DETAIL_ARG_PACK_ID)
@@ -266,7 +305,15 @@ private fun NavGraphBuilder.myPacksDestinations(
             navArgument(KmojiRoutes.PACK_EDITOR_ARG_PACK_ID) {
                 type = NavType.StringType
             }
-        )
+        ),
+        enterTransition = {
+            slideInHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeIn(tween(DETAIL_SLIDE_MS))
+        },
+        popExitTransition = {
+            slideOutHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeOut(tween(DETAIL_SLIDE_MS))
+        }
     ) { backStackEntry ->
         val packId = backStackEntry.arguments
             ?.getString(KmojiRoutes.PACK_EDITOR_ARG_PACK_ID)
@@ -316,7 +363,17 @@ private fun NavGraphBuilder.settingsAndOnboardingDestinations(
             )
         }
     }
-    composable(KmojiRoutes.QUICK_PHRASE_EDITOR) {
+    composable(
+        route = KmojiRoutes.QUICK_PHRASE_EDITOR,
+        enterTransition = {
+            slideInHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeIn(tween(DETAIL_SLIDE_MS))
+        },
+        popExitTransition = {
+            slideOutHorizontally(tween(DETAIL_SLIDE_MS)) { it / DETAIL_SLIDE_DIVISOR } +
+                fadeOut(tween(DETAIL_SLIDE_MS))
+        }
+    ) {
         val customQuickPhrase = slots.quickPhraseEditorContent
         if (customQuickPhrase != null) {
             customQuickPhrase { navController.popBackStack() }
@@ -412,34 +469,45 @@ private fun FloatingNavItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        if (isSelected) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(colors.imeAccent),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = tab.iconRes),
-                    contentDescription = tab.label,
-                    tint = colors.imeKeyActionOn,
-                    modifier = Modifier.size(22.dp)
-                )
+        AnimatedContent(
+            targetState = isSelected,
+            transitionSpec = {
+                (fadeIn(tween(TAB_FADE_IN_MS)) + scaleIn(tween(TAB_FADE_IN_MS), initialScale = 0.88f))
+                    .togetherWith(fadeOut(tween(TAB_FADE_OUT_MS)))
+            },
+            label = "floating_nav_item_${tab.route}"
+        ) { selectedState ->
+            if (selectedState) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(colors.imeAccent),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = tab.iconRes),
+                        contentDescription = tab.label,
+                        tint = colors.imeKeyActionOn,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(id = tab.iconRes),
+                        contentDescription = tab.label,
+                        tint = colors.appTextSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.appTextSecondary,
+                        maxLines = 1
+                    )
+                }
             }
-        } else {
-            Icon(
-                painter = painterResource(id = tab.iconRes),
-                contentDescription = tab.label,
-                tint = colors.appTextSecondary,
-                modifier = Modifier.size(20.dp)
-            )
-            Text(
-                text = tab.label,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.appTextSecondary,
-                maxLines = 1
-            )
         }
     }
 }
