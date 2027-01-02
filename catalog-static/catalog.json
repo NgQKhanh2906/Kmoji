@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "catalog_version": 20261225,
+  "updated_at": "2026-12-25T00:00:00Z",
+  "categories": [
+    {
+      "id": "all",
+      "label": "Tất cả"
+    },
+    {
+      "id": "fluent_3d",
+      "label": "Biểu cảm 3D"
+    },
+    {
+      "id": "vn_meme",
+      "label": "Meme Việt Nam"
+    },
+    {
+      "id": "daily",
+      "label": "Đời sống"
+    },
+    {
+      "id": "cute",
+      "label": "Dễ thương"
+    }
+  ],
+  "packs": [
+    {
+      "pack_id": "pack_fluent_mood_extra",
+      "name": "Cảm xúc 3D Mở rộng",
+      "author": "Microsoft Fluent Emoji",
+      "license": "MIT",
+      "attribution_url": "https://github.com/microsoft/fluentui-emoji",
+      "category": "fluent_3d",
+      "version": 1,
+      "sticker_count": 24,
+      "size_bytes": 517849,
+      "sha256": "2a650b7d96af043582b1d9ad03f5ecb8aede984eb44c7aa902ba17cced97b5d1",
+      "cover_url": "packs/pack_fluent_mood_extra/cover.webp",
+      "manifest_url": "packs/pack_fluent_mood_extra/pack.json",
+      "download_url": "packs/pack_fluent_mood_extra/pack_fluent_mood_extra.zip",
+      "preview_urls": [
+        "packs/pack_fluent_mood_extra/previews/01_beaming_grin.webp",
+        "packs/pack_fluent_mood_extra/previews/02_wink_smile.webp",
+        "packs/pack_fluent_mood_extra/previews/03_kiss_heart.webp",
+        "packs/pack_fluent_mood_extra/previews/04_blush_shy.webp"
+      ],
+      "sample_tags": [
+        "cười",
+        "giận",
+        "khóc",
+        "ngạc nhiên",
+        "chill"
+      ]
+    },
+    {
+      "pack_id": "pack_fluent_animals",
+      "name": "Thú cưng 3D Đáng yêu",
+      "author": "Microsoft Fluent Emoji",
+      "license": "MIT",
+      "attribution_url": "https://github.com/microsoft/fluentui-emoji",
+      "category": "cute",
+      "version": 1,
+      "sticker_count": 20,
+      "size_bytes": 437339,
+      "sha256": "8dea2305642e96e96b087770a890e151e4ec066d6dccca25926aa0480a08c044",
+      "cover_url": "packs/pack_fluent_animals/cover.webp",
+      "manifest_url": "packs/pack_fluent_animals/pack.json",
+      "download_url": "packs/pack_fluent_animals/pack_fluent_animals.zip",
+      "preview_urls": [
+        "packs/pack_fluent_animals/previews/01_cat_happy.webp",
+        "packs/pack_fluent_animals/previews/02_dog_shiba.webp",
+        "packs/pack_fluent_animals/previews/03_bear_brown.webp",
+        "packs/pack_fluent_animals/previews/04_bunny_pink.webp"
+      ],
+      "sample_tags": [
+        "mèo",
+        "chó",
+        "gấu",
+        "thỏ",
+        "vịt",
+        "cute"
+      ]
+    },
+    {
+      "pack_id": "pack_noto_hand_gestures",
+      "name": "Cử chỉ Tay & Phản ứng",
+      "author": "Google Noto Emoji",
+      "license": "Apache-2.0",
+      "attribution_url": "https://github.com/googlefonts/noto-emoji",
+      "category": "fluent_3d",
+      "version": 1,
+      "sticker_count": 18,
+      "size_bytes": 314455,
+      "sha256": "bf2997d50734def908f8609e9f3dc995f2e24e22f6d465c9a36dd5358af42889",
+      "cover_url": "packs/pack_noto_hand_gestures/cover.webp",
+      "manifest_url": "packs/pack_noto_hand_gestures/pack.json",
+      "download_url": "packs/pack_noto_hand_gestures/pack_noto_hand_gestures.zip",
+      "preview_urls": [
+        "packs/pack_noto_hand_gestures/previews/01_ok.webp",
+        "packs/pack_noto_hand_gestures/previews/02_thumbs_up.webp",
+        "packs/pack_noto_hand_gestures/previews/03_thumbs_down.webp",
+        "packs/pack_noto_hand_gestures/previews/04_clap.webp"
+      ],
+      "sample_tags": [
+        "ok",
+        "vỗ tay",
+        "xin lỗi",
+        "cố lên",
+        "hi"
+      ]
+    },
+    {
+      "pack_id": "pack_openmoji_food_vn",
+      "name": "Ăn vặt & Trà sữa",
+      "author": "OpenMoji Project",
+      "license": "CC-BY-SA-4.0",
+      "attribution_url": "https://openmoji.org/",
+      "category": "daily",
+      "version": 1,
+      "sticker_count": 20,
+      "size_bytes": 447747,
+      "sha256": "72f8461b0a2d9931568eff358074e8bab70ea2de7bf9d396c1f1365f7bae4519",
+      "cover_url": "packs/pack_openmoji_food_vn/cover.webp",
+      "manifest_url": "packs/pack_openmoji_food_vn/pack.json",
+      "download_url": "packs/pack_openmoji_food_vn/pack_openmoji_food_vn.zip",
+      "preview_urls": [
+        "packs/pack_openmoji_food_vn/previews/01_tra_sua.webp",
+        "packs/pack_openmoji_food_vn/previews/02_pho_bo.webp",
+        "packs/pack_openmoji_food_vn/previews/03_banh_mi.webp",
+        "packs/pack_openmoji_food_vn/previews/04_cafe_sua.webp"
+      ],
+      "sample_tags": [
+        "trà sữa",
+        "phở",
+        "cơm",
+        "đói",
+        "cafe",
+        "ăn"
+      ]
+    },
+    {
+      "pack_id": "pack_kmoji_student_pack",
+      "name": "Sinh viên & Deadline",
+      "author": "Kmoji Original",
+      "license": "CC0",
+      "attribution_url": "https://github.com/NgQKhanh2906/Kmoji",
+      "category": "vn_meme",
+      "version": 1,
+      "sticker_count": 16,
+      "size_bytes": 334782,
+      "sha256": "b79828dd855808aeb40c63e3c6478ea8ada3830a2ade4df169c937fdcd09b78a",
+      "cover_url": "packs/pack_kmoji_student_pack/cover.webp",
+      "manifest_url": "packs/pack_kmoji_student_pack/pack.json",
+      "download_url": "packs/pack_kmoji_student_pack/pack_kmoji_student_pack.zip",
+      "preview_urls": [
+        "packs/pack_kmoji_student_pack/previews/01_chay_deadline.webp",
+        "packs/pack_kmoji_student_pack/previews/02_qua_mon.webp",
+        "packs/pack_kmoji_student_pack/previews/03_het_tien.webp",
+        "packs/pack_kmoji_student_pack/previews/04_ngu_gat.webp"
+      ],
+      "sample_tags": [
+        "deadline",
+        "thi",
+        "điểm",
+        "qua môn",
+        "ngủ",
+        "nghèo"
+      ]
+    }
+  ]
+}

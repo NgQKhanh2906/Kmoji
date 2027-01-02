@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "pack_id": "pack_fluent_mood_extra",
+  "name": "Cảm xúc 3D Mở rộng",
+  "author": "Microsoft Fluent Emoji",
+  "license": "MIT",
+  "attribution_url": "https://github.com/microsoft/fluentui-emoji",
+  "category": "fluent_3d",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "pack_fluent_mood_extra_01",
+      "file": "01_beaming_grin.webp",
+      "sha256": "f2427991d796f89a43bb25b278fc22dc8e6a577a5b49735a90fcf3896ec45c62",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20350,
+      "position": 1,
+      "tags": [
+        "cười tươi",
+        "hạnh phúc",
+        "vui",
+        "happy",
+        "grin"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_02",
+      "file": "02_wink_smile.webp",
+      "sha256": "35c781c621051e3cb7e972fadadff5a27f39a64e4ddc7fc2cde015f668d4b226",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20318,
+      "position": 2,
+      "tags": [
+        "nháy mắt",
+        "tinh nghịch",
+        "thả thính",
+        "wink",
+        "flirt"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_03",
+      "file": "03_kiss_heart.webp",
+      "sha256": "f0cf3c64464b60723e91a4abff29cee3d1ee8f3f680a3823ac330a83818be845",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20500,
+      "position": 3,
+      "tags": [
+        "hôn",
+        "yêu",
+        "thả tim",
+        "kiss",
+        "love"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_04",
+      "file": "04_blush_shy.webp",
+      "sha256": "62b73ec0e1779d5e510b9de026187a83b6469f5e46eb47968949407020ecc800",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19614,
+      "position": 4,
+      "tags": [
+        "ngại",
+        "đỏ mặt",
+        "e thẹn",
+        "blush",
+        "shy"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_05",
+      "file": "05_chill_shades.webp",
+      "sha256": "bdd1690557219fb2aa4b9c942f48cb5eef3183c8f0e56a7b71ff98d97ec103d6",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19690,
+      "position": 5,
+      "tags": [
+        "ngầu",
+        "chill",
+        "chất",
+        "cool",
+        "sunglasses"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_06",
+      "file": "06_star_struck.webp",
+      "sha256": "46d5c2eaa9606ec410bf6d2c687d7250dc53aa41d5fe7f95c8b841c0867c9fbd",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19924,
+      "position": 6,
+      "tags": [
+        "mê",
+        "lấp lánh",
+        "đỉnh",
+        "star",
+        "wow"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_07",
+      "file": "07_relieved_calm.webp",
+      "sha256": "dc3d84bb310082fab43c11d8ce27a44b333686e39f3a5eaa3d48e15058b7c3f2",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19676,
+      "position": 7,
+      "tags": [
+        "nhẹ nhõm",
+        "bình yên",
+        "ổn",
+        "relieved",
+        "calm"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_08",
+      "file": "08_side_eye.webp",
+      "sha256": "a3314a956a3ecbd22f8448d396912e80d0af4839612d0e482ff4d95ff88034ed",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19936,
+      "position": 8,
+      "tags": [
+        "liếc",
+        "nghi ngờ",
+        "ủa",
+        "sus",
+        "side eye"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_09",
+      "file": "09_raised_brow.webp",
+      "sha256": "e0bea90d5b4f617d85d87de61421a3c640a285b5d737707bf1969865860935ec",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19182,
+      "position": 9,
+      "tags": [
+        "thắc mắc",
+        "nghi vấn",
+        "hả",
+        "hmm",
+        "skeptic"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_10",
+      "file": "10_thinking_deep.webp",
+      "sha256": "cd72573ab978cea3d65352581b548bcb85fae5ba4d20b309c3952f211ce16de8",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21896,
+      "position": 10,
+      "tags": [
+        "suy nghĩ",
+        "tính toán",
+        "hmm",
+        "think",
+        "wonder"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_11",
+      "file": "11_sleepy_zzz.webp",
+      "sha256": "76a596a6760eee68fbb5c906545d278add3070dc3c33159e6909e8356d11960e",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20302,
+      "position": 11,
+      "tags": [
+        "buồn ngủ",
+        "ngủ",
+        "zzz",
+        "mệt",
+        "sleepy"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_12",
+      "file": "12_dizzy_spiral.webp",
+      "sha256": "17d9e6511c81baf6b6f453f86b6528b44a967fabc87f7a13c4c00b008e898163",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21520,
+      "position": 12,
+      "tags": [
+        "chóng mặt",
+        "choáng",
+        "lag",
+        "dizzy",
+        "spiral"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_13",
+      "file": "13_shock_gasp.webp",
+      "sha256": "0a3274b187ccd8019060eacfb825ccdbc8c34344c4d00eacae031c61a4b6146a",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20394,
+      "position": 13,
+      "tags": [
+        "ngạc nhiên",
+        "sốc",
+        "hả",
+        "omg",
+        "shock"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_14",
+      "file": "14_mind_blown.webp",
+      "sha256": "bb64b88cc81908c61cffa38236a1b850aa4c27c736d39a7d42336d5bbf0cc0f7",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20932,
+      "position": 14,
+      "tags": [
+        "nổ não",
+        "bất ngờ",
+        "đỉnh quá",
+        "mind blown",
+        "boom"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_15",
+      "file": "15_nervous_sweat.webp",
+      "sha256": "23a2b841bffe5a25c832ab7b693962df6f66904fa1fec8bb57729874c721d588",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19826,
+      "position": 15,
+      "tags": [
+        "lo lắng",
+        "hồi hộp",
+        "ngại",
+        "nervous",
+        "sweat"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_16",
+      "file": "16_sad_frown.webp",
+      "sha256": "d4fbedc3e5f594d3eea20d4a023292c5ae7a06b0598191b99106af7d20def7ed",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19128,
+      "position": 16,
+      "tags": [
+        "buồn",
+        "xỉu",
+        "chán",
+        "sad",
+        "frown"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_17",
+      "file": "17_cry_stream.webp",
+      "sha256": "7f7a6d1ecc2d7a33d950358daa4c24efc8ec87abb3f1ffdd6f8f51cca7c9c376",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19332,
+      "position": 17,
+      "tags": [
+        "khóc",
+        "huhu",
+        "tủi thân",
+        "cry",
+        "tears"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_18",
+      "file": "18_pleading_puppy.webp",
+      "sha256": "34fe4886ec5860883070aac2d87344ab3d241fee8121920f18489f1a0e1dedf9",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20734,
+      "position": 18,
+      "tags": [
+        "năn nỉ",
+        "làm ơn",
+        "tội",
+        "pleading",
+        "cute"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_19",
+      "file": "19_angry_steam.webp",
+      "sha256": "8e259866ed30da3bfa9271ad4a0ede2d82c94d2f551ecfd7196c9288045940ed",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21486,
+      "position": 19,
+      "tags": [
+        "giận",
+        "tức",
+        "bực",
+        "angry",
+        "steam"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_20",
+      "file": "20_devil_smirk.webp",
+      "sha256": "61f70e5c82dfa49981bc18826af5ef4aa8563ceacb65c24034e4472e495e3700",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 23954,
+      "position": 20,
+      "tags": [
+        "lầy",
+        "tinh quái",
+        "cà khịa",
+        "devil",
+        "mischief"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_21",
+      "file": "21_angel_halo.webp",
+      "sha256": "26e8a5279958ff6912099dae5b328f0563d6bafd4b097851387175ab3a65e6e8",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22808,
+      "position": 21,
+      "tags": [
+        "ngoan",
+        "thiên thần",
+        "hiền",
+        "angel",
+        "halo"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_22",
+      "file": "22_nerd_glasses.webp",
+      "sha256": "206af0011ea67b57c11fdfb7dc607efabb80bcbfb6c9c4165c4f3e33d4625539",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22102,
+      "position": 22,
+      "tags": [
+        "mọt sách",
+        "học bài",
+        "smart",
+        "nerd",
+        "glasses"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_23",
+      "file": "23_party_horn.webp",
+      "sha256": "46e550d212b5f71b536c460470b0499b174e5281e7387eaa30d116c320be57cc",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24122,
+      "position": 23,
+      "tags": [
+        "chúc mừng",
+        "quẩy",
+        "party",
+        "sinh nhật",
+        "yay"
+      ]
+    },
+    {
+      "sticker_id": "pack_fluent_mood_extra_24",
+      "file": "24_mask_care.webp",
+      "sha256": "68f4ed993b542fdf17b02329c8a65d18935bbe7bdd22fec9c1cc41fb4dd8d1f7",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 18916,
+      "position": 24,
+      "tags": [
+        "khẩu trang",
+        "ốm",
+        "cảm cúm",
+        "mask",
+        "sick"
+      ]
+    }
+  ]
+}

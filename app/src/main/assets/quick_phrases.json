@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Cảm ơn",
+    "content": "Cảm ơn bạn nhiều nha!",
+    "sort_order": 1
+  },
+  {
+    "label": "Để xem lại",
+    "content": "Ok la, để mình xem rồi báo lại nhé.",
+    "sort_order": 2
+  },
+  {
+    "label": "Đang bận",
+    "content": "Mình đang bận xíu, lát nhắn lại nha.",
+    "sort_order": 3
+  },
+  {
+    "label": "Chờ 5 phút",
+    "content": "Bạn chờ mình khoảng 5 phút nhé!",
+    "sort_order": 4
+  },
+  {
+    "label": "Đã nhận",
+    "content": "Đã nhận được rồi, cảm ơn bạn.",
+    "sort_order": 5
+  },
+  {
+    "label": "Lời chúc",
+    "content": "Chúc bạn một ngày tốt lành!",
+    "sort_order": 6
+  },
+  {
+    "label": "Ngủ ngon",
+    "content": "Chúc ngủ ngon nhé.",
+    "sort_order": 7
+  },
+  {
+    "label": "Đã tới",
+    "content": "Mình tới nơi rồi, ra nhận giúp mình nha.",
+    "sort_order": 8
+  }
+]

@@ -2,7 +2,7 @@ name: Kmoji Android CI
 
 on:
   push:
-    branches: [develop, main, "feature/**"]
+    branches: [develop, main]
   pull_request:
     branches: [develop, main]
 

@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "pack_id": "pack_openmoji_food_vn",
+  "name": "Ăn vặt & Trà sữa",
+  "author": "OpenMoji Project",
+  "license": "CC-BY-SA-4.0",
+  "attribution_url": "https://openmoji.org/",
+  "category": "daily",
+  "version": 1,
+  "cover_file": "cover.webp",
+  "stickers": [
+    {
+      "sticker_id": "pack_openmoji_food_vn_01",
+      "file": "01_tra_sua.webp",
+      "sha256": "c3cece2fc4fca72e468a30bbf13105ca3b411c3ecbe124f14a35e9f8ec9280c4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21660,
+      "position": 1,
+      "tags": [
+        "trà sữa",
+        "trân châu",
+        "uống",
+        "boba",
+        "ngọt"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_02",
+      "file": "02_pho_bo.webp",
+      "sha256": "e7c43dea75ed772d2cb845edfd31fb5fe884f555db16c30ee19ea7f01b46fa3c",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22054,
+      "position": 2,
+      "tags": [
+        "phở",
+        "phở bò",
+        "ăn sáng",
+        "nóng",
+        "đói"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_03",
+      "file": "03_banh_mi.webp",
+      "sha256": "9b986120548a6bb37acee3cd84f72b9d7a595a318ab7148494057a9284a7c9d6",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22614,
+      "position": 3,
+      "tags": [
+        "bánh mì",
+        "ăn vặt",
+        "giòn",
+        "sáng",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_04",
+      "file": "04_cafe_sua.webp",
+      "sha256": "5e3308861a215ff7835b8cb34f5d28354dd67c60392e89134a2111aa88b2bd02",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19810,
+      "position": 4,
+      "tags": [
+        "cà phê",
+        "cafe",
+        "sữa đá",
+        "tỉnh ngủ",
+        "sáng"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_05",
+      "file": "05_com_tam.webp",
+      "sha256": "9e59a48fcf1b859e4acdc69f8ff91287e46d4e0d30d6d1b80ca153bd3e7a8a54",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20814,
+      "position": 5,
+      "tags": [
+        "cơm tấm",
+        "cơm",
+        "trưa",
+        "đói",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_06",
+      "file": "06_bun_cha.webp",
+      "sha256": "bc5d1c47a439f9ce577d98ef1d150ea5d7b0b509115d28f9eec874eb47c6a40b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22886,
+      "position": 6,
+      "tags": [
+        "bún chả",
+        "bún",
+        "hà nội",
+        "ăn",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_07",
+      "file": "07_banh_xeo.webp",
+      "sha256": "2e5da21f7a02273e122643ae8cd181fc9520936443181b80b6e649c84da2f7e3",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20118,
+      "position": 7,
+      "tags": [
+        "bánh xèo",
+        "miền tây",
+        "giòn",
+        "ăn vặt",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_08",
+      "file": "08_goi_cuon.webp",
+      "sha256": "9a2fdafb077f43279d181e0b5e56c8c268206eed8b3df1dfcdbda34f78ad5576",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19488,
+      "position": 8,
+      "tags": [
+        "gỏi cuốn",
+        "healthy",
+        "chấm",
+        "ăn",
+        "tươi"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_09",
+      "file": "09_nuoc_dua.webp",
+      "sha256": "f1566d455289ec96bba8027b0050eec9d4dce35c5f415e8ea4de208a5536712b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20832,
+      "position": 9,
+      "tags": [
+        "nước dừa",
+        "mát",
+        "giải khát",
+        "uống",
+        "hè"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_10",
+      "file": "10_tra_chanh.webp",
+      "sha256": "11c82e1a5609dbff541e8ec87f0ad70caec4b9de17435a3dfd0137ab5c253fb1",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21744,
+      "position": 10,
+      "tags": [
+        "trà chanh",
+        "vỉa hè",
+        "chém gió",
+        "uống",
+        "mát"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_11",
+      "file": "11_mi_goi.webp",
+      "sha256": "9079565fe01d54c7858e991d705035a62c8561aabdeaf91158fe260d25c9cf6d",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 24540,
+      "position": 11,
+      "tags": [
+        "mì gói",
+        "mì tôm",
+        "khuya",
+        "đói",
+        "sinh viên"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_12",
+      "file": "12_ga_ran.webp",
+      "sha256": "bb76b2e97e17ddc3f4e36d5030223f8053d9e7ce36c1ac7ba8ac88715ce39c7b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20686,
+      "position": 12,
+      "tags": [
+        "gà rán",
+        "ăn vặt",
+        "chiên",
+        "giòn",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_13",
+      "file": "13_pizza.webp",
+      "sha256": "af60c0a83ed24fabe1df9aee7ce3d0b887ed9e8a85d55f611e5de430984b75c4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19744,
+      "position": 13,
+      "tags": [
+        "pizza",
+        "phô mai",
+        "ăn",
+        "party",
+        "đói"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_14",
+      "file": "14_burger.webp",
+      "sha256": "befc0c26ec6245029bc1f19667dc16ab35e7dc8a560c7e3eea94f70c77de2785",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19982,
+      "position": 14,
+      "tags": [
+        "burger",
+        "fast food",
+        "no",
+        "ăn",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_15",
+      "file": "15_kem_oc_que.webp",
+      "sha256": "765004f438f90849ae3cf1ce5163c22d010db20108294146d8dfc911a4c1c048",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19462,
+      "position": 15,
+      "tags": [
+        "kem",
+        "ốc quế",
+        "lạnh",
+        "ngọt",
+        "hè"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_16",
+      "file": "16_dua_hau.webp",
+      "sha256": "5a1b17add4bc75cf06b696ebfc6f159e51bc92751ab2d0d4bae03ffe061675aa",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 19850,
+      "position": 16,
+      "tags": [
+        "dưa hấu",
+        "trái cây",
+        "mát",
+        "ngọt",
+        "ăn"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_17",
+      "file": "17_xoai_lac.webp",
+      "sha256": "abf2ccccb7ab71dc54f4ade818f358f9021f7616c20b9fe424ca77ea100722b4",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 20576,
+      "position": 17,
+      "tags": [
+        "xoài lắc",
+        "ăn vặt",
+        "chua cay",
+        "ngon",
+        "chiều"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_18",
+      "file": "18_banh_trang.webp",
+      "sha256": "09e186b3964d156329ca11a984a39f0a32b5c671cfd0f0b0599d902dbfb2b05b",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 21488,
+      "position": 18,
+      "tags": [
+        "bánh tráng",
+        "bánh tráng trộn",
+        "ăn vặt",
+        "cay",
+        "ngon"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_19",
+      "file": "19_lau_thai.webp",
+      "sha256": "882010a0a749ef8091647deccc5fbe11164f0b0349ce85b7528b9a4f4f454a43",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 26080,
+      "position": 19,
+      "tags": [
+        "lẩu",
+        "ăn lẩu",
+        "tụ tập",
+        "nóng",
+        "cuối tuần"
+      ]
+    },
+    {
+      "sticker_id": "pack_openmoji_food_vn_20",
+      "file": "20_sinh_to.webp",
+      "sha256": "fced6896c5e1e3ef40650299e25110da3c0d187bc7cf3b1c93b29d170844a136",
+      "mime_type": "image/webp",
+      "width": 512,
+      "height": 512,
+      "size_bytes": 22840,
+      "position": 20,
+      "tags": [
+        "sinh tố",
+        "trái cây",
+        "mát",
+        "uống",
+        "ngon"
+      ]
+    }
+  ]
+}
