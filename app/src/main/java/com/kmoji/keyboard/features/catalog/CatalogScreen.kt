@@ -2,6 +2,8 @@
 
 package com.kmoji.keyboard.features.catalog
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +53,10 @@ import com.kmoji.keyboard.ui.components.KmojiOfflineBanner
 import com.kmoji.keyboard.ui.components.PackDownloadUiState
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
+private enum class CatalogBodyPhase { LOADING, ERROR, LOADED }
+
+private const val CATALOG_STATE_FADE_MS = 180
+
 @Composable
 fun CatalogScreen(
     viewModel: CatalogViewModel,
@@ -96,24 +102,43 @@ fun CatalogScreenContent(
             .background(KmojiTheme.colors.appBackground)
     ) {
         CatalogTopBar(onOpenDemoHub = onOpenDemoHub)
-        when (val contentState = uiState.contentState) {
-            CatalogContentState.Loading -> CatalogLoadingBody()
-            is CatalogContentState.Error -> CatalogErrorBody(
-                message = contentState.message,
-                onRetry = onRetry
-            )
-            is CatalogContentState.Loaded -> CatalogLoadedBody(
-                uiState = uiState,
-                contentState = contentState,
-                onOpenPackDetail = onOpenPackDetail,
-                onDownloadPack = onDownloadPack,
-                onSelectCategory = onSelectCategory,
-                onSearchQueryChange = onSearchQueryChange,
-                onResetFilters = onResetFilters,
-                onRetry = onRetry,
-                onDismissDownloadError = onDismissDownloadError,
-                onOpenOnboarding = onOpenOnboarding
-            )
+        val bodyPhase = when (uiState.contentState) {
+            CatalogContentState.Loading -> CatalogBodyPhase.LOADING
+            is CatalogContentState.Error -> CatalogBodyPhase.ERROR
+            is CatalogContentState.Loaded -> CatalogBodyPhase.LOADED
+        }
+        Crossfade(
+            targetState = bodyPhase,
+            animationSpec = tween(durationMillis = CATALOG_STATE_FADE_MS),
+            label = "catalog_body_phase"
+        ) { phase ->
+            when (phase) {
+                CatalogBodyPhase.LOADING -> CatalogLoadingBody()
+                CatalogBodyPhase.ERROR -> {
+                    val errorState = uiState.contentState as? CatalogContentState.Error
+                    CatalogErrorBody(
+                        message = errorState?.message ?: "Không thể tải danh mục sticker.",
+                        onRetry = onRetry
+                    )
+                }
+                CatalogBodyPhase.LOADED -> {
+                    val loadedState = uiState.contentState as? CatalogContentState.Loaded
+                    if (loadedState != null) {
+                        CatalogLoadedBody(
+                            uiState = uiState,
+                            contentState = loadedState,
+                            onOpenPackDetail = onOpenPackDetail,
+                            onDownloadPack = onDownloadPack,
+                            onSelectCategory = onSelectCategory,
+                            onSearchQueryChange = onSearchQueryChange,
+                            onResetFilters = onResetFilters,
+                            onRetry = onRetry,
+                            onDismissDownloadError = onDismissDownloadError,
+                            onOpenOnboarding = onOpenOnboarding
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -9,6 +9,14 @@ import android.content.Intent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -63,6 +71,8 @@ import com.kmoji.keyboard.ime.redmi.XiaomiDeviceDetector
 import com.kmoji.keyboard.ui.theme.KmojiTheme
 
 private const val TOTAL_ONBOARDING_STEPS = 3
+private const val ONBOARDING_STEP_TRANSITION_MS = 200
+private const val ONBOARDING_SLIDE_DIVISOR = 5
 
 object OnboardingImeHelper {
 
@@ -276,23 +286,38 @@ private fun OnboardingStepContent(
     onTestInputChange: (String) -> Unit,
     callbacks: OnboardingCallbacks
 ) {
-    when (currentStep) {
-        1 -> OnboardingStepOneCard(
-            imeEnabled = imeEnabled,
-            onEnableIme = callbacks.onOpenImeSettings
-        )
-        2 -> OnboardingStepTwoCard(
-            imeSelected = imeSelected,
-            testInputText = testInputText,
-            onPickIme = callbacks.onShowImePicker,
-            onTestInputChange = onTestInputChange
-        )
-        else -> OnboardingStepThreeCard(
-            redmiAcknowledged = redmiAcknowledged,
-            horizontalMarginDp = horizontalMarginDp,
-            deviceDetector = deviceDetector,
-            onRedmiAcknowledgedChange = callbacks.onRedmiAcknowledgedChange
-        )
+    AnimatedContent(
+        targetState = currentStep,
+        transitionSpec = {
+            val forward = targetState >= initialState
+            val enter = slideInHorizontally(tween(ONBOARDING_STEP_TRANSITION_MS)) { width ->
+                if (forward) width / ONBOARDING_SLIDE_DIVISOR else -width / ONBOARDING_SLIDE_DIVISOR
+            } + fadeIn(tween(ONBOARDING_STEP_TRANSITION_MS))
+            val exit = slideOutHorizontally(tween(ONBOARDING_STEP_TRANSITION_MS)) { width ->
+                if (forward) -width / ONBOARDING_SLIDE_DIVISOR else width / ONBOARDING_SLIDE_DIVISOR
+            } + fadeOut(tween(ONBOARDING_STEP_TRANSITION_MS))
+            enter.togetherWith(exit)
+        },
+        label = "onboarding_step_content"
+    ) { step ->
+        when (step) {
+            1 -> OnboardingStepOneCard(
+                imeEnabled = imeEnabled,
+                onEnableIme = callbacks.onOpenImeSettings
+            )
+            2 -> OnboardingStepTwoCard(
+                imeSelected = imeSelected,
+                testInputText = testInputText,
+                onPickIme = callbacks.onShowImePicker,
+                onTestInputChange = onTestInputChange
+            )
+            else -> OnboardingStepThreeCard(
+                redmiAcknowledged = redmiAcknowledged,
+                horizontalMarginDp = horizontalMarginDp,
+                deviceDetector = deviceDetector,
+                onRedmiAcknowledgedChange = callbacks.onRedmiAcknowledgedChange
+            )
+        }
     }
 }
 
@@ -311,7 +336,11 @@ private fun OnboardingProgressHeader(currentStep: Int) {
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             for (step in 1..TOTAL_ONBOARDING_STEPS) {
-                val activeColor = if (step <= currentStep) colors.imeAccent else colors.appOutline
+                val activeColor by animateColorAsState(
+                    targetValue = if (step <= currentStep) colors.imeAccent else colors.appOutline,
+                    animationSpec = tween(ONBOARDING_STEP_TRANSITION_MS),
+                    label = "onboarding_progress_$step"
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)

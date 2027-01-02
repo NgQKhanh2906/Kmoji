@@ -2,6 +2,8 @@
 
 package com.kmoji.keyboard.features.packs
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -203,6 +205,8 @@ private fun MyPacksTopBar() {
     )
 }
 
+private const val MY_PACKS_FADE_MS = 180
+
 @Composable
 private fun MyPacksBody(
     uiState: MyPacksUiState,
@@ -211,41 +215,46 @@ private fun MyPacksBody(
     onRequestRename: (MyPackItemUiModel) -> Unit,
     onRequestDelete: (MyPackItemUiModel) -> Unit
 ) {
-    if (uiState.isLoading) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("my_packs_loading_list"),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { KmojiLoadingState(cardCount = 2) }
+    Crossfade(
+        targetState = uiState.isLoading,
+        animationSpec = tween(durationMillis = MY_PACKS_FADE_MS),
+        label = "my_packs_body_state"
+    ) { isLoading ->
+        if (isLoading) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("my_packs_loading_list"),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item { KmojiLoadingState(cardCount = 2) }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("my_packs_list"),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                statusBannerItems(
+                    feedbackMessage = uiState.feedbackMessage,
+                    errorMessage = uiState.errorMessage,
+                    onDismissFeedback = callbacks.onDismissFeedback,
+                    onDismissError = callbacks.onDismissError
+                )
+                item(key = "create_custom_pack_action") {
+                    CreatePackHeaderAction(onClick = onOpenCreateDialog)
+                }
+                packListItems(
+                    packs = uiState.packs,
+                    callbacks = callbacks,
+                    onRequestRename = onRequestRename,
+                    onRequestDelete = onRequestDelete
+                )
+            }
         }
-        return
-    }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("my_packs_list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 92.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        statusBannerItems(
-            feedbackMessage = uiState.feedbackMessage,
-            errorMessage = uiState.errorMessage,
-            onDismissFeedback = callbacks.onDismissFeedback,
-            onDismissError = callbacks.onDismissError
-        )
-        item(key = "create_custom_pack_action") {
-            CreatePackHeaderAction(onClick = onOpenCreateDialog)
-        }
-        packListItems(
-            packs = uiState.packs,
-            callbacks = callbacks,
-            onRequestRename = onRequestRename,
-            onRequestDelete = onRequestDelete
-        )
     }
 }
 
